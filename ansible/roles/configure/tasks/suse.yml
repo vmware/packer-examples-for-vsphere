@@ -11,7 +11,15 @@
     - SUSEConnect --cleanup
 
 # Tasks for configuring SSH for public key authentication.
+# SUSE Linux Enterprise Server 16 ships the default configuration in /usr/etc/ssh and reads overrides from
+# /etc/ssh/sshd_config.d, so /etc/ssh/sshd_config only exists on earlier releases.
+- name: Checking for the SSH daemon configuration file.
+  ansible.builtin.stat:
+    path: /etc/ssh/sshd_config
+  register: configure_sshd_config
+
 - name: Configuring SSH for Public Key Authentication.
+  when: configure_sshd_config.stat.exists
   block:
     - name: Disable root login
       ansible.builtin.lineinfile:
@@ -23,6 +31,17 @@
         path: /etc/ssh/sshd_config
         regexp: ^PubkeyAuthentication
         line: PubkeyAuthentication yes
+
+- name: Configuring SSH for Public Key Authentication.
+  when: not configure_sshd_config.stat.exists
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-packer.conf
+    content: |
+      PermitRootLogin no
+      PubkeyAuthentication yes
+    owner: root
+    group: root
+    mode: "0600"
 
 # Tasks for setting the hostname.
 - name: Setting the hostname.

@@ -24,7 +24,9 @@
       ansible.builtin.set_fact:
         base_full_module_path: "{{ base_sle_module_name }}/{{ base_sle_module_version }}/{{ base_sle_architecture }}"
 
+    # SUSE Linux Enterprise Server 16 provides cloud-init without a module.
     - name: "Check if already registered for: {{ base_full_module_path }}."
+      when: ansible_facts['distribution_major_version'] == '15'
       ansible.builtin.command: SUSEConnect --status-text
       register: base_suseconnect_status
       changed_when: false
@@ -33,6 +35,7 @@
     - name: "Activating: {{ base_full_module_path }}."
       when:
         - enable_cloudinit == 'true'
+        - ansible_facts['distribution_major_version'] == '15'
         - base_full_module_path not in base_suseconnect_status.stdout
       ansible.builtin.command: SUSEConnect -p {{ base_full_module_path }}
       register: base_suseconnect_register
