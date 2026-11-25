@@ -1,0 +1,17 @@
+---
+# Tasks to remove the transcripts written by the Windows first logon scripts.
+- name: Finding the Packer transcripts.
+  ansible.windows.win_find:
+    paths: C:\Windows\Temp
+    patterns:
+      - packer-*.log
+  register: clean_packer_transcripts
+
+- name: Removing the Packer transcripts.
+  ansible.windows.win_file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ clean_packer_transcripts.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+  when: clean_packer_transcripts.files | length > 0
