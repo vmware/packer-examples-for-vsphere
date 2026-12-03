@@ -517,6 +517,8 @@ select_distribution() {
         if [[ $dist_input == [qQ] ]]; then
             exit 0
         elif [[ $dist_input == [bB] ]]; then
+            os=""
+            dist=""
             select_os
             break
         elif ((dist_input >= 1 && dist_input <= ${#dist_array[@]})); then
@@ -577,6 +579,8 @@ select_version() {
         if [[ "$version_input" == [qQ] ]]; then
             exit 0
         elif [[ $version_input == [bB] ]]; then
+            dist=""
+            version=""
             select_distribution
             break
         elif [[ $version_input =~ ^[0-9]+$ ]] && ((version_input >= 1 && version_input <= ${#version_array[@]})); then
@@ -629,6 +633,8 @@ select_edition() {
         if [[ "$edition_input" == [qQ] ]]; then
             exit 0
         elif [[ $edition_input == [bB] ]]; then
+            version=""
+            edition=""
             select_version
             break
         elif [[ $edition_input =~ ^[0-9]+$ ]] && ((edition_input >= 1 && edition_input <= ${#edition_array[@]})); then
@@ -689,8 +695,9 @@ select_build() {
                 read -r action
                 case $action in
                 [bB]*)
-                    select_version  # Go back to version selection.
-                    break
+                    version=""
+                    select_version
+                    return
                     ;;
                 [qQ]*)
                     exit 0
@@ -730,9 +737,15 @@ select_build() {
             exit 0
             ;;
         [Bb]*)
-            # Go back to the menu.
-            select_version
-            break
+            # Drop this level's choice. The previous menu is skipped while it is still set.
+            if [[ "$dist" == *"Windows"* ]]; then
+                edition=""
+                select_edition
+            else
+                version=""
+                select_version
+            fi
+            return
             ;;
         esac
     done
@@ -1009,6 +1022,10 @@ while true; do
     log_message "info" "User selected: $action"
     case $action in
     [cC]*)
+        os=""
+        dist=""
+        version=""
+        edition=""
         select_os
         ;;
     [qQ]*) exit ;;
