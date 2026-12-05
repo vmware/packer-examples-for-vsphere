@@ -63,6 +63,8 @@ skipx
 ### Packages selection.
 %packages --ignoremissing --excludedocs
 @core
+# Ansible requires Python 3.9 or newer. EL8 platform-python is 3.6.
+python3.11
 -iwl*firmware
 %end
 
