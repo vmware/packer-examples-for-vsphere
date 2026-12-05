@@ -23,6 +23,14 @@
         photon.repo photon-updates.repo photon-extras.repo photon-debuginfo.repo
       changed_when: false
 
+    - name: Importing Photon repository keys.
+      ansible.builtin.rpm_key:
+        state: present
+        key: "{{ item }}"
+      loop:
+        - https://raw.githubusercontent.com/vmware/photon/4.0/SPECS/photon-repos/VMWARE-RPM-GPG-KEY
+        - https://raw.githubusercontent.com/vmware/photon/4.0/SPECS/photon-repos/VMWARE-RPM-GPG-KEY-4096
+
     - name: Updating the photon-repos.
       ansible.builtin.command: tdnf -y update photon-repos
       changed_when: false
