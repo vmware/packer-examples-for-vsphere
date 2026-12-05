@@ -56,10 +56,12 @@
     name: localhost
 
 # Task for disabling SELinux.
+# Edit the config directly. EL8 has no libselinux bindings for Python 3.11.
 - name: Disabling SELinux.
-  ansible.posix.selinux:
-    state: disabled
-    policy: targeted
+  ansible.builtin.lineinfile:
+    path: /etc/selinux/config
+    regexp: '^SELINUX='
+    line: SELINUX=disabled
 
 # Task for restarting the SSH daemon.
 - name: Restarting the SSH daemon.

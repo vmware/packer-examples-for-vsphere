@@ -17,13 +17,13 @@
         org_id: "{{ rhsm_organization }}"
         force_register: true
 
-    - name: Enabling CodeReady Builder repository for RHEL 10.
+    - name: Enabling CodeReady Builder repository.
       when: (ansible_facts['distribution_major_version'] | int) >= 10
       community.general.rhsm_repository:
         name: "codeready-builder-for-rhel-{{ ansible_facts['distribution_major_version'] }}-x86_64-rpms"
         state: enabled
 
-    - name: Enabling CodeReady Builder repository for RHEL 8-9.
+    - name: Enabling CodeReady Builder repository.
       when: (ansible_facts['distribution_major_version'] | int) >= 8 and (ansible_facts['distribution_major_version'] | int) < 10
       community.general.rhsm_repository:
         name: "codeready-builder-for-rhel-{{ ansible_facts['distribution_major_version'] }}-{{ ansible_facts['architecture'] }}-rpms"
