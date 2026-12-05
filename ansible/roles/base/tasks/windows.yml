@@ -1,42 +1,10 @@
 ---
 # Microsoft Windows specific tasks.
 
-# Tasks for updating the operating system and installing additional packages.
+# Tasks for updating the operating system.
 - name: Getting guest operating system information.
   ansible.builtin.debug:
     msg: "OS: {{ ansible_facts['os_name'] }}"
-
-- name: Ensure .NET Framework 4.8 requirement is satisfied for Chocolatey v2.0.0 and later.
-  when: ansible_facts['os_installation_type'] != "Server Core"
-  block:
-    - name: Install Chocolatey CLI
-      chocolatey.chocolatey.win_chocolatey:
-        name: chocolatey
-        state: present
-        version: 1.4.0
-
-    - name: Install Microsoft .NET Framework 4.8.
-      chocolatey.chocolatey.win_chocolatey:
-        name: netfx-4.8
-        state: present
-
-    - name: Reboot the host to complete .NET Framework 4.8 install.
-      ansible.windows.win_reboot:
-
-    - name: Install latest version of Chocolatey.
-      chocolatey.chocolatey.win_chocolatey:
-        name: chocolatey
-        state: latest
-
-    - name: Installing additional packages using Chocolatey.
-      chocolatey.chocolatey.win_chocolatey:
-        name:
-          - googlechrome
-          - putty
-          - winscp
-          - 7zip
-        state: latest
-        ignore_checksums: true
 
 - name: Updating the operating system.
   ansible.windows.win_updates:
