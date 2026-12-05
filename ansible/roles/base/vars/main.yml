@@ -16,7 +16,6 @@ base_additional_packages:
     - openssl-c_rehash
     - parted
     - tar
-    - unzip
     - wget
 
   # OS family: Debian
@@ -26,7 +25,6 @@ base_additional_packages:
     - curl
     - git
     - net-tools
-    - unzip
     - wget
 
   # OS family: RedHat
@@ -35,7 +33,6 @@ base_additional_packages:
     - curl
     - git
     - net-tools
-    - unzip
     - vim
     - wget
 
@@ -46,5 +43,4 @@ base_additional_packages:
     - curl
     - git-core
     - net-tools
-    - unzip
     - wget
