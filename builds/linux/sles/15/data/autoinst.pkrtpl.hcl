@@ -452,14 +452,33 @@
       <dhclient_hostname_option>AUTO</dhclient_hostname_option>
     </dhcp_options>
     <dns t="map">
+%{ if ip != null && gateway != null && netmask != null ~}
+      <dhcp_hostname t="boolean">false</dhcp_hostname>
+      <hostname>localhost</hostname>
+%{ if length(dns) > 0 ~}
+      <nameservers t="list">
+%{ for nameserver in dns ~}
+        <nameserver>${nameserver}</nameserver>
+%{ endfor ~}
+      </nameservers>
+%{ endif ~}
+      <resolv_conf_policy>auto</resolv_conf_policy>
+%{ else ~}
       <dhcp_hostname t="boolean">true</dhcp_hostname>
       <hostname>localhost</hostname>
       <resolv_conf_policy>auto</resolv_conf_policy>
+%{ endif ~}
     </dns>
     <interfaces t="list">
       <interface t="map">
+%{ if ip != null && gateway != null && netmask != null ~}
+        <bootproto>static</bootproto>
+        <ipaddr>${ip}</ipaddr>
+        <prefixlen>${netmask}</prefixlen>
+%{ else ~}
         <bootproto>dhcp</bootproto>
-        <name>eth0</name>
+%{ endif ~}
+        <name>${device}</name>
         <startmode>auto</startmode>
       </interface>
     </interfaces>
@@ -469,6 +488,16 @@
     <routing t="map">
       <ipv4_forward t="boolean">false</ipv4_forward>
       <ipv6_forward t="boolean">false</ipv6_forward>
+%{ if ip != null && gateway != null && netmask != null ~}
+      <routes t="list">
+        <route t="map">
+          <destination>default</destination>
+          <device>${device}</device>
+          <gateway>${gateway}</gateway>
+          <netmask>-</netmask>
+        </route>
+      </routes>
+%{ endif ~}
     </routing>
   </networking>
   <ntp-client t="map">

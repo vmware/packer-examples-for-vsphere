@@ -62,12 +62,27 @@ locals {
       vm_guest_os_timezone     = var.vm_guest_os_timezone
       vm_guest_os_cloudinit    = var.vm_guest_os_cloudinit
       additional_packages      = var.additional_packages
+      device                   = var.vm_network_device
+      ip                       = var.vm_ip_address
+      netmask                  = var.vm_ip_netmask
+      gateway                  = var.vm_ip_gateway
+      dns                      = var.vm_dns_list
     })
   }
-  data_source_command = var.common_data_source == "http" ? " autoyast=http://{{ .HTTPIP }}:{{ .HTTPPort }}/autoinst.xml" : " netsetup=dhcp autoyast=device://sr1/autoinst.xml"
-  vm_name             = "${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}-${local.build_version}"
-  bucket_name         = replace("${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}", ".", "")
-  bucket_description  = "${var.vm_guest_os_family} ${var.vm_guest_os_name} ${var.vm_guest_os_version}"
+  static_ip           = var.vm_ip_address != null && var.vm_ip_gateway != null && var.vm_ip_netmask != null
+  data_source_command = var.common_data_source == "http" ? " autoyast=http://{{ .HTTPIP }}:{{ .HTTPPort }}/autoinst.xml" : "${local.static_ip ? "" : " netsetup=dhcp"} autoyast=device://sr1/autoinst.xml"
+  // Static IP for the installer, in linuxrc 'ifcfg=' format.
+  network_command = local.static_ip ? format(
+    " ifcfg=\"%s=%s/%s,%s,%s\"",
+    var.vm_network_device,
+    var.vm_ip_address,
+    var.vm_ip_netmask,
+    var.vm_ip_gateway,
+    join(" ", var.vm_dns_list)
+  ) : ""
+  vm_name            = "${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}-${local.build_version}"
+  bucket_name        = replace("${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}", ".", "")
+  bucket_description = "${var.vm_guest_os_family} ${var.vm_guest_os_name} ${var.vm_guest_os_version}"
 }
 
 //  BLOCK: source
@@ -133,8 +148,8 @@ source "vsphere-iso" "linux-sles" {
     "e",
     // This sends four "down arrow" keys and then the "end" key. This is used to navigate to a specific line in the boot menu option's configuration.
     "<down><down><down><down><end>",
-    // This types the value of the 'data_source_command' local variable. This is used to specify the kickstart data source configured in the common variables.
-    "${local.data_source_command}",
+    // This types the value of the 'data_source_command' local variable. This is used to specify the AutoYaST data source configured in the common variables and, if set, a static IP address.
+    "${local.data_source_command}${local.network_command}",
     // This sends the "F10" key. In the GRUB boot loader, this is used to save the changes and exit the boot menu option's configuration, and then continue the boot process.
     "<f10>"
   ]
