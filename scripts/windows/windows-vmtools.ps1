@@ -28,7 +28,7 @@ Function Get-VMToolsInstall {
         return $true
       }
     } catch {
-      Write-Error ("Failed to access registry path: {0}. {1}" -f $path, $_)
+      Write-Warning ("Failed to access registry path: {0}. {1}" -f $path, $_)
     }
   }
 
@@ -41,17 +41,17 @@ Function Get-VMToolsService {
     [int]$RetryInterval
   )
 
-  Write-Output "Checking $VMToolsName service status..."
+  Write-Host "Checking $VMToolsName service status..."
   for ($i = 0; $i -lt $MaxRetries; $i++) {
     Start-Sleep -Seconds $RetryInterval
     try {
       $Service = Get-Service $VMToolsServiceName -ErrorAction Stop
       if ($Service.Status -eq "Running") {
-        Write-Output "$VMToolsName service is in a running state."
+        Write-Host "$VMToolsName service is in a running state."
         return $true
       }
     } catch {
-      Write-Error ("Failed to get service status: {0}" -f $_)
+      Write-Warning ("Failed to get service status: {0}" -f $_)
     }
   }
   return $false
@@ -69,54 +69,61 @@ Function Install-VMTool {
   } elseif (Test-Path "$SetupPath\setup64.exe") {
     $setupFile = "$SetupPath\setup64.exe"
   } else {
-    Write-Error "Neither setup.exe nor setup64.exe found in $SetupPath"
+    Write-Warning "Neither setup.exe nor setup64.exe found in $SetupPath"
     return $false
   }
 
-  Write-Output "Installing $VMToolsName using $setupFile..."
+  Write-Host "Installing $VMToolsName using $setupFile..."
   try {
     Start-Process -FilePath $setupFile -ArgumentList $Arguments -Wait
     return $true
   } catch {
-    Write-Error ("Failed to install {0}: {1}" -f $VMToolsName, $_)
+    Write-Warning ("Failed to install {0}: {1}" -f $VMToolsName, $_)
     return $false
   }
 }
 
-# Check if VMware Tools is installed
-$vmToolsInstalled = Get-VMToolsInstall
+Function Uninstall-VMTool {
+  try {
+    $GUID = (Get-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction Stop | Where-Object { $_.DisplayName -Like "*$VMToolsName*" }).PSChildName
+    foreach ($id in @($GUID)) {
+      Start-Process -FilePath msiexec.exe -ArgumentList "/X $id /quiet /norestart" -Wait
+    }
+    return $true
+  } catch {
+    Write-Warning ("Failed to uninstall {0}: {1}" -f $VMToolsName, $_)
+    return $false
+  }
+}
 
-if ($vmToolsInstalled) {
-  # Check if VMware Tools service is running
-  $vmToolsServiceRunning = Get-VMToolsService -MaxRetries $MaxRetries -RetryInterval $RetryInterval
-
-  if ($vmToolsServiceRunning) {
-    Write-Output "$VMToolsName is already installed and running."
-    exit 0
-  } else {
-    Write-Output "$VMToolsName service is not running. Uninstalling and reinstalling..."
-    try {
-      $GUID = (Get-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction Stop | Where-Object { $_.DisplayName -Like "*$VMToolsName*" }).PSChildName
-      Start-Process -FilePath msiexec.exe -ArgumentList "/X $GUID /quiet /norestart" -Wait
-    } catch {
-      Write-Error ("Failed to uninstall {0}: {1}" -f $VMToolsName, $_)
+# The first installation can report success without registering a running service, for example when the
+# installer schedules a reboot to replace drivers that are in use. Reinstall until the service is running.
+$MaxAttempts = 3
+for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
+  if (Get-VMToolsInstall) {
+    if (Get-VMToolsService -MaxRetries $MaxRetries -RetryInterval $RetryInterval) {
+      Write-Host "$VMToolsName is installed and the service is running."
+      exit 0
+    }
+    Write-Host "$VMToolsName is installed but the service is not running. Uninstalling (attempt $attempt of $MaxAttempts)..."
+    if (-not (Uninstall-VMTool)) {
       exit 1
     }
+  } else {
+    Write-Host "$VMToolsName is not installed. Proceeding with installation (attempt $attempt of $MaxAttempts)..."
   }
-} else {
-  Write-Output "$VMToolsName is not installed. Proceeding with installation..."
+
+  if (Install-VMTool -SetupPath $SetupPath -Arguments '/s /v "/qb REBOOT=R"') {
+    Write-Host "$VMToolsName installer completed."
+  } else {
+    Write-Warning "Failed to install $VMToolsName"
+  }
 }
 
-# Install VMware Tools
-if (-not (Install-VMTool -SetupPath $SetupPath -Arguments '/s /v "/qb REBOOT=R"')) {
-  Write-Error "Failed to install $VMToolsName"
-} else {
-  Write-Output "$VMToolsName installed successfully."
+# Check if VMware Tools service is running after the final attempt
+if (Get-VMToolsService -MaxRetries $MaxRetries -RetryInterval $RetryInterval) {
+  Write-Host "$VMToolsName service is running."
+  exit 0
 }
-
-# Check if VMware Tools service is running after installation
-if (-not (Get-VMToolsService -MaxRetries $MaxRetries -RetryInterval $RetryInterval)) {
-  Write-Error "$VMToolsName service is not running"
-} else {
-  Write-Output "$VMToolsName service is running."
-}
+Write-Warning "$VMToolsName service is not running"
+exit 1
