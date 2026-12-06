@@ -4,6 +4,8 @@
       ethernets:
 %{ if ip != null ~}
         ${device}:
+          match:
+            name: "en*"
           dhcp4: false
           addresses:
             - ${ip}/${netmask}
@@ -17,5 +19,8 @@
 %{ endfor ~}
 %{ else ~}
         ${device}:
+          match:
+            name: "en*"
           dhcp4: true
+          dhcp-identifier: mac
 %{ endif ~}

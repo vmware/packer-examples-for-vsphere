@@ -3,4 +3,7 @@
       version: 2
       ethernets:
         ens192:
+          match:
+            name: "en*"
           dhcp4: true
+          dhcp-identifier: mac
