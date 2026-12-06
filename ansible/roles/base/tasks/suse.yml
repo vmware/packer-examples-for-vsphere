@@ -30,13 +30,13 @@
       changed_when: false
 
     # cloud-init is provided by the Public Cloud Module, which is not activated during the installation.
-    - name: "Activating: {{ full_module_path }}."
+    - name: "Activating: {{ base_full_module_path }}."
       when:
         - enable_cloudinit == 'true'
-        - full_module_path not in suseconnect_status.stdout
-      ansible.builtin.command: SUSEConnect -p {{ full_module_path }}
-      register: suseconnect_register
-      changed_when: suseconnect_register.rc == 0
+        - base_full_module_path not in base_suseconnect_status.stdout
+      ansible.builtin.command: SUSEConnect -p {{ base_full_module_path }}
+      register: base_suseconnect_register
+      changed_when: base_suseconnect_register.rc == 0
 
     - name: Installing cloud-init.
       when: enable_cloudinit == 'true'
