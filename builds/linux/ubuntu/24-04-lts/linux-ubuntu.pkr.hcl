@@ -59,13 +59,7 @@ locals {
       vm_guest_os_language     = var.vm_guest_os_language
       vm_guest_os_keyboard     = var.vm_guest_os_keyboard
       vm_guest_os_timezone     = var.vm_guest_os_timezone
-      network = templatefile("${abspath(path.root)}/data/network.pkrtpl.hcl", {
-        device  = var.vm_network_device
-        ip      = var.vm_ip_address
-        netmask = var.vm_ip_netmask
-        gateway = var.vm_ip_gateway
-        dns     = var.vm_dns_list
-      })
+      network                  = local.network_config
       storage = templatefile("${abspath(path.root)}/data/storage.pkrtpl.hcl", {
         device     = var.vm_disk_device
         swap       = var.vm_disk_use_swap
@@ -75,10 +69,21 @@ locals {
       additional_packages = var.additional_packages
     })
   }
-  data_source_command = var.common_data_source == "http" ? "ds=\"nocloud-net;seedfrom=http://{{.HTTPIP}}:{{.HTTPPort}}/\"" : "ds=\"nocloud\""
-  vm_name             = "${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}-${local.build_version}"
-  bucket_name         = replace("${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}", ".", "")
-  bucket_description  = "${var.vm_guest_os_family} ${var.vm_guest_os_name} ${var.vm_guest_os_version}"
+  network_config = templatefile("${abspath(path.root)}/data/network.pkrtpl.hcl", {
+    device  = var.vm_network_device
+    ip      = var.vm_ip_address
+    netmask = var.vm_ip_netmask
+    gateway = var.vm_ip_gateway
+    dns     = var.vm_dns_list
+  })
+  // The same network configuration is passed to cloud-init in the installer environment on the kernel command line.
+  // Without it, the installer leases an address with a different DHCP client identifier before the autoinstall
+  // network configuration is applied, and Packer connects to an address that the installed system does not use.
+  network_config_command = "network-config=${base64encode(jsonencode(yamldecode(local.network_config).network.network))}"
+  data_source_command    = var.common_data_source == "http" ? "ds=\"nocloud-net;seedfrom=http://{{.HTTPIP}}:{{.HTTPPort}}/\"" : "ds=\"nocloud\""
+  vm_name                = "${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}-${local.build_version}"
+  bucket_name            = replace("${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}", ".", "")
+  bucket_description     = "${var.vm_guest_os_family} ${var.vm_guest_os_name} ${var.vm_guest_os_version}"
 }
 
 //  BLOCK: source
@@ -141,10 +146,10 @@ source "vsphere-iso" "linux-ubuntu" {
   boot_command = [
     // This waits for 3 seconds, sends the "c" key, and then waits for another 3 seconds. In the GRUB boot loader, this is used to enter command line mode.
     "<wait3s>c<wait3s>",
-    // This types a command to load the Linux kernel from the specified path with the 'autoinstall' option and the value of the 'data_source_command' local variable.
+    // This types a command to load the Linux kernel from the specified path with the 'network_config_command', the 'autoinstall' option, and the value of the 'data_source_command' local variable.
     // The 'autoinstall' option is used to automate the installation process.
     // The 'data_source_command' local variable is used to specify the kickstart data source configured in the common variables.
-    "linux /casper/vmlinuz --- autoinstall ${local.data_source_command}",
+    "linux /casper/vmlinuz ${local.network_config_command} --- autoinstall ${local.data_source_command}",
     // This sends the "enter" key and then waits. This is typically used to execute the command and give the system time to process it.
     "<enter><wait>",
     // This types a command to load the initial RAM disk from the specified path.
