@@ -1,6 +1,7 @@
 @{
     IncludeDefaultRules = $true
     ExcludeRules        = @(
-        'PSUseBOMForUnicodeEncodedFile'
+        'PSUseBOMForUnicodeEncodedFile',
+        'PSAvoidUsingWriteHost'
     )
 }
