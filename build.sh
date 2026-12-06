@@ -214,6 +214,16 @@ version=""
 edition=""
 auto_continue=false
 
+# Branch names that contain "/" can break artifact paths.
+branch_name=""
+branch_contains_slash=false
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    branch_name=$(git rev-parse --abbrev-ref HEAD)
+    if [[ "$branch_name" == *"/"* ]]; then
+        branch_contains_slash=true
+    fi
+fi
+
 # Script options.
 while (("$#")); do
     case "$1" in
@@ -387,19 +397,9 @@ print_title() {
     padding_title=$(((line_width - ${#title}) / 2))
     padding_subtitle=$(((line_width - ${#subtitle}) / 2))
 
-    # Check if the current directory is a git repository
-    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-        # Get the current branch name
-        branch_name=$(git rev-parse --abbrev-ref HEAD)
+    if [[ -n "$branch_name" ]]; then
         title="${title} (Branch: ${branch_name})"
         padding_title=$(((line_width - ${#title}) / 2))
-
-        # Check if the branch name contains a /
-        if [[ "$branch_name" == *"/"* ]]; then
-            branch_contains_slash=true
-        else
-            branch_contains_slash=false
-        fi
     fi
 
     printf "\033[34m%*s%s\033[0m\n" $padding_title '' "$title"
@@ -712,8 +712,7 @@ select_build() {
 
     echo -e "\nBuild a $dist $version virtual machine image for VMware vSphere?"
 
-    # Check if the branch_contains_slash variable is true
-    if $branch_contains_slash; then
+    if [[ "$branch_contains_slash" == true ]]; then
         printf "\n\033[33mWarning:\033[0m The branch name contains a slash ('\033[33m/\033[0m') which may cause issues with the build.\n\n"
     fi
 
