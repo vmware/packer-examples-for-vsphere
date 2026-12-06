@@ -261,7 +261,8 @@ build {
     playbook_file          = "${path.cwd}/ansible/windows-playbook.yml"
     roles_path             = "${path.cwd}/ansible/roles"
     ansible_env_vars = [
-      "ANSIBLE_CONFIG=${path.cwd}/ansible/ansible.cfg"
+      "ANSIBLE_CONFIG=${path.cwd}/ansible/ansible.cfg",
+      "OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES"
     ]
     extra_arguments = [
       "--extra-vars", "use_proxy=false",
