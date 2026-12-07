@@ -1004,7 +1004,7 @@
                 "name": "Red Hat",
                 "url": "https://redhat.com"
             },
-            "version_requirement": ">= 2.15.0"
+            "version_requirement": ">= 2.19.0"
         },
         {
             "name": "git",
