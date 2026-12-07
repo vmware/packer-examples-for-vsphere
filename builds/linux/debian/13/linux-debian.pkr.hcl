@@ -77,6 +77,16 @@ locals {
     })
   }
   data_source_command = var.common_data_source == "http" ? "url=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ks.cfg" : "file=/media/ks.cfg"
+  static_ip           = var.vm_ip_address != null && var.vm_ip_netmask != null && var.vm_ip_gateway != null
+  network_boot_options = local.static_ip ? join(" ", [
+    "netcfg/disable_autoconfig=true",
+    "netcfg/choose_interface=${var.vm_network_device != null ? var.vm_network_device : "auto"}",
+    "netcfg/get_ipaddress=${var.vm_ip_address}",
+    "netcfg/get_netmask=${cidrnetmask("${var.vm_ip_address}/${var.vm_ip_netmask}")}",
+    "netcfg/get_gateway=${var.vm_ip_gateway}",
+    "netcfg/get_nameservers=\"${join(" ", var.vm_dns_list)}\"",
+    "netcfg/confirm_static=true",
+  ]) : ""
   mount_cdrom_command = "<leftAltOn><f2><leftAltOff> <enter><wait> mount /dev/sr1 /media<enter> <leftAltOn><f1><leftAltOff>"
   mount_cdrom         = var.common_data_source == "http" ? " " : local.mount_cdrom_command
   vm_name             = "${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}-${local.build_version}"
@@ -151,6 +161,8 @@ source "vsphere-iso" "linux-debian" {
     " debconf/priority=critical",
     // This types the value of the 'data_source_command' local variable. This is used to specify the kickstart data source configured in the common variables.
     " ${local.data_source_command}",
+    // This types the static network settings, if any.
+    " ${local.network_boot_options}",
     // This types a string that sets the noprompt option and then sends the "enter" key. This is used to prevent the installer from pausing for user input.
     " noprompt --<enter>",
     // This types a command to load the initial RAM disk from the specified path and then sends the "enter" key.
