@@ -30,10 +30,11 @@ data "vsphere_datastore" "datastore" {
 }
 
 data "hcp_packer_artifact" "image" {
-  bucket_name  = var.hcp_packer_bucket_name
-  channel_name = var.hcp_packer_channel
-  platform     = "vsphere"
-  region       = var.vsphere_datacenter
+  bucket_name    = var.hcp_packer_bucket_name
+  channel_name   = var.hcp_packer_channel
+  platform       = "vsphere"
+  region         = var.vsphere_datacenter
+  component_type = var.hcp_packer_component_type
 }
 
 data "vsphere_virtual_machine" "template" {

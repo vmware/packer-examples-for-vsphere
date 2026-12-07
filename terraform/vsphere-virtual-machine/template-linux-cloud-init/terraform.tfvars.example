@@ -16,7 +16,7 @@ vsphere_cluster    = "sfo-w01-cl01"
 vsphere_datastore  = "sfo-w01-cl01-ds-vsan01"
 vsphere_folder     = "workloads"
 vsphere_network    = "w01-172.16.100.0"
-vsphere_template   = "tpl-ubuntu-server-20-04-lts"
+vsphere_template   = "linux-ubuntu-26.04-lts-v0.22.1"
 
 # Virtual Machines Settings
 

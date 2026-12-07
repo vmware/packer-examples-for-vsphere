@@ -55,6 +55,11 @@ variable "hcp_packer_channel" {
   type = string
 }
 
+variable "hcp_packer_component_type" {
+  type        = string
+  description = "The Packer source that built the artifact. A Windows build publishes one artifact for each edition and experience to the same bucket."
+}
+
 # Virtual Machine Settings
 
 variable "vm_name" {
