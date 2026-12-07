@@ -13,8 +13,8 @@
 
 variable "vm_network_device" {
   type        = string
-  description = "The network device of the VM."
-  default     = "ens192"
+  description = "The network device of the VM (e.g. ens192). By default, the first device with a link."
+  default     = null
 }
 
 variable "vm_ip_address" {

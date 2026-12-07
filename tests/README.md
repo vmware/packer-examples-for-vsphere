@@ -26,7 +26,9 @@ The `network/` and `storage/` directories render the `data/network.pkrtpl.hcl` a
 `data/storage.pkrtpl.hcl` template of every Linux build with Packer, and compare each one with the golden
 file for its installer (Autoinstall, Kickstart, Preseed, or Photon). A new distribution must be added to
 `installer()` in the `test` script. To update the golden files after an intended template change, run
-`UPDATE_GOLDEN=1 bats tests/network/test tests/storage/test`, then review the diff.
+`UPDATE_GOLDEN=1 bats tests/network/test tests/storage/test`, then review the diff. The network tests also
+render the Kickstart template with a static IP and neither DNS servers nor a device name, and check that
+every Kickstart build passes the static IP to the installer at boot (`ip=`) in the same way.
 
 ## Folder Structure
 
