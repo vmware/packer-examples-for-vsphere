@@ -103,6 +103,31 @@ check() {
   check preseed test-static.pkrvars.hcl static-preseed
 }
 
+@test "network with Preseed using static IP without DNS servers or a device name" {
+  # Without a device name, the installer chooses the first interface with a link.
+  check preseed test-static-no-dns.pkrvars.hcl static-no-dns-preseed
+}
+
+@test "every Preseed build sets a static IP at boot in the same way" {
+  # The preseed file is downloaded after the network is set up, so the static settings must also be on
+  # the kernel command line, or the installer uses DHCP and the installed system keeps the DHCP address.
+  local file first="" failed=()
+  for file in "$ROOT"/builds/linux/debian/*/linux-debian.pkr.hcl; do
+    block=$(awk '/^  static_ip +=/, /^  \]\) : ""/' "$file")
+    if [[ "$block" != *'netcfg/disable_autoconfig=true'* ]] || ! grep -qF '${local.network_boot_options}' "$file"; then
+      failed+=("${file#"$ROOT"/}: no static network settings on the boot command")
+    elif [ -z "$first" ]; then
+      first=$block
+    elif [ "$block" != "$first" ]; then
+      failed+=("${file#"$ROOT"/}: differs from the other builds")
+    fi
+  done
+  [ "${#failed[@]}" -eq 0 ] || {
+    printf '%s\n' "${failed[@]}"
+    return 1
+  }
+}
+
 @test "network with Photon using static IP" {
   check photon test-static.pkrvars.hcl static-photon
 }

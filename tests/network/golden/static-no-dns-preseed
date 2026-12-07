@@ -1,0 +1,7 @@
+d-i netcfg/choose_interface select auto
+d-i netcfg/disable_autoconfig boolean true
+d-i netcfg/get_ipaddress string 172.16.100.192
+d-i netcfg/get_netmask string 255.255.255.0
+d-i netcfg/get_gateway string 172.16.100.1
+d-i netcfg/get_nameservers string 
+d-i netcfg/confirm_static boolean true
