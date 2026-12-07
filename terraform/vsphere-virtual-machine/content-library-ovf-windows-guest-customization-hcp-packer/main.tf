@@ -1,3 +1,7 @@
+# © Broadcom. All Rights Reserved.
+# The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-2-Clause
+
 provider "vsphere" {
   vsphere_server       = var.vsphere_server
   user                 = var.vsphere_username

@@ -1,3 +1,7 @@
+# © Broadcom. All Rights Reserved.
+# The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-2-Clause
+
 ##################################################################################
 # VARIABLES
 ##################################################################################
@@ -107,13 +111,19 @@ variable "domain" {
 }
 
 variable "domain_admin_username" {
-  type = string
+  type        = string
+  description = "The username of an account that can join the virtual machine to the domain."
+  sensitive   = true
 }
 
 variable "domain_admin_password" {
-  type = string
+  type        = string
+  description = "The password of the account that joins the virtual machine to the domain."
+  sensitive   = true
 }
 
 variable "vm_admin_password" {
-  type = string
+  type        = string
+  description = "The password for the local Administrator account of the virtual machine."
+  sensitive   = true
 }

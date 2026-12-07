@@ -1,3 +1,7 @@
+# © Broadcom. All Rights Reserved.
+# The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-2-Clause
+
 ##################################################################################
 # VARIABLES
 ##################################################################################
@@ -36,5 +40,5 @@ variable "packer_vsphere_role" {
 
 variable "packer_vsphere_privileges" {
   type        = list(string)
-  description = "The vSphere privledges for the HashiCorp Packer to VMware vSphere custom role."
+  description = "The vSphere privileges for the HashiCorp Packer to VMware vSphere custom role."
 }
