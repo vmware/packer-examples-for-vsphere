@@ -1,0 +1,183 @@
+---
+# Runs the checks from the Lint, Validate, and Tests workflows locally.
+#
+#   make pre-commit-install    Install the Git hook that runs the checks on each commit.
+#   make pre-commit            Run the checks on every file.
+#   make pre-commit-manual     Also run the tests.
+#
+# The hooks with "language: system" use the tools on the PATH. Refer to the contributing guidelines
+# for the tools to install.
+
+minimum_pre_commit_version: "3.2.0"
+
+repos:
+  # General
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-json
+        # The Visual Studio Code settings allow comments.
+        exclude: ^\.vscode/
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+        # Bats runs the test files, so they do not need to be executable.
+        exclude: ^tests/[^/]+/test$
+      # Matches .editorconfig, where whitespace in the templates and golden files can be significant.
+      # The gitlab-ci hook checks the generated .gitlab-ci.yml.
+      - id: end-of-file-fixer
+        exclude: ^(\.gitlab-ci\.yml|build-ci\.tmpl|builds/.*/data/.*|tests/[^/]+/golden/.*)$
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+        exclude: ^(build-ci\.tmpl|builds/.*/data/.*|tests/[^/]+/golden/.*)$
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        exclude: ^build-ci\.tmpl$
+
+  # Shell (Lint: BASH)
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+        args: [--external-sources, --source-path=SCRIPTDIR]
+
+  # GitHub Actions (Lint: GITHUB_ACTIONS)
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+
+  # Dockerfile (Lint: DOCKERFILE_HADOLINT)
+  - repo: https://github.com/AleksaC/hadolint-py
+    rev: v2.15.1
+    hooks:
+      - id: hadolint
+        args: [--config, .github/linters/.hadolint.yml]
+
+  # YAML (Lint: YAML)
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--config-file, .github/linters/.yaml-lint.yml]
+
+  # Ansible (Validate: Lint Ansible)
+  # Install the collections first: ansible-galaxy collection install -r ansible/<os>-requirements.yml
+  - repo: https://github.com/ansible/ansible-lint
+    rev: v26.11.0
+    hooks:
+      - id: ansible-lint
+        args: [--offline, --project-dir, ., -c, .github/linters/.ansible-lint.yml, ansible]
+        files: ^(ansible/|\.github/linters/\.ansible-lint)
+        always_run: false
+
+  - repo: local
+    hooks:
+      # Markdown (Lint: NATURAL_LANGUAGE)
+      - id: textlint
+        name: textlint
+        language: node
+        entry: textlint --config .github/linters/.textlintrc
+        files: \.md$
+        additional_dependencies:
+          - textlint@15.8.0
+          - textlint-filter-rule-comments@1.3.0
+          - textlint-rule-terminology@5.2.16
+
+      # PowerShell (Lint: POWERSHELL)
+      # Requires PowerShell (pwsh) and the PSScriptAnalyzer module.
+      - id: psscriptanalyzer
+        name: psscriptanalyzer
+        language: system
+        # pwsh appends the file names to the command, so they become the script block arguments.
+        entry: >-
+          pwsh -NoLogo -NoProfile -NonInteractive -Command '& {
+          $results = $args | ForEach-Object {
+          Invoke-ScriptAnalyzer -Path $_ -Settings .github/linters/.powershell-psscriptanalyzer.psd1 };
+          $results | Format-Table -AutoSize -Wrap ScriptName, Line, Severity, RuleName, Message;
+          exit [int][bool]$results }'
+        files: \.(ps1|psm1|psd1)$
+
+      # Packer (Validate: Check Formatting)
+      - id: packer-fmt
+        name: packer fmt
+        language: system
+        # packer fmt skips the .example files, so format them through stdin.
+        entry: >-
+          bash -c 'for file in "$@"; do
+          if [[ "$file" == *.example ]]; then
+          formatted=$(mktemp) && packer fmt - <"$file" >"$formatted" || exit 1;
+          cmp -s "$formatted" "$file" || cat "$formatted" >"$file"; rm -f "$formatted";
+          else packer fmt "$file" >/dev/null || exit 1; fi; done' --
+        files: ^builds/.*\.pkr(vars)?\.hcl(\.example)?$
+
+      # Packer (Validate: Validate Builds)
+      # Validates the builds that contain the changed files. Requires Packer and ansible-core, and
+      # downloads the Packer plugins on the first run.
+      - id: packer-validate
+        name: packer validate
+        language: system
+        entry: .github/scripts/packer-validate.sh
+        files: ^(builds/|config\.sh$)
+        require_serial: true
+
+      # Terraform (Lint: TERRAFORM_FMT)
+      - id: terraform-fmt
+        name: terraform fmt
+        language: system
+        entry: terraform fmt
+        files: \.(tf|tfvars)$
+
+      # Terraform (Lint: TERRAFORM_TFLINT)
+      - id: tflint
+        name: tflint
+        language: system
+        entry: bash -c 'tflint --recursive --chdir=terraform --config="$PWD/.github/linters/.tflint.hcl"'
+        files: ^(terraform/.*\.tf|\.github/linters/\.tflint\.hcl)$
+        pass_filenames: false
+
+      # Terraform (Validate: Validate Terraform)
+      # Validates the modules that contain the changed files, and downloads the providers on the
+      # first run.
+      - id: terraform-validate
+        name: terraform validate
+        language: system
+        entry: >-
+          bash -c 'export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-$HOME/.terraform.d/plugin-cache}";
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"; failed=0;
+          for module in $(for file; do dirname -- "$file"; done | sort -u); do
+          { terraform -chdir="$module" init -backend=false -input=false >/dev/null &&
+          terraform -chdir="$module" validate; } || failed=1; done; exit $failed' --
+        files: ^terraform/.*\.tf$
+        require_serial: true
+
+      # GitLab CI (Validate: Check GitLab CI)
+      - id: gitlab-ci
+        name: generate .gitlab-ci.yml
+        language: system
+        entry: gomplate -c build-ci.yaml -f build-ci.tmpl -o .gitlab-ci.yml
+        files: ^(build-ci\.(tmpl|yaml)|\.gitlab-ci\.yml)$
+        pass_filenames: false
+
+      # Tests (Tests: Run Tests)
+      # Requires Bats, Packer, and Zsh. The tests that need a missing tool are skipped.
+      - id: bats
+        name: bats
+        language: system
+        entry: bash -c 'bats tests/*/test'
+        pass_filenames: false
+        always_run: true
+        stages: [manual]
+
+      # Tests (Tests: Run PowerShell Tests)
+      # Requires PowerShell (pwsh) and Pester 6. The workflow runs the tests in Windows PowerShell 5.1.
+      - id: pester
+        name: pester
+        language: system
+        entry: >-
+          pwsh -NoLogo -NoProfile -NonInteractive -Command '$config = New-PesterConfiguration;
+          $config.Run.Path = "tests/windows"; $config.Run.Exit = $true; Invoke-Pester -Configuration $config'
+        pass_filenames: false
+        always_run: true
+        stages: [manual]

@@ -22,3 +22,14 @@ docs-uninstall:
 
 update-gitlab-ci:
 	gomplate -c build-ci.yaml -f build-ci.tmpl -o .gitlab-ci.yml
+
+.PHONY: pre-commit-install pre-commit pre-commit-manual
+
+pre-commit-install:
+	pre-commit install
+
+pre-commit:
+	pre-commit run --all-files
+
+pre-commit-manual:
+	pre-commit run --all-files --hook-stage manual

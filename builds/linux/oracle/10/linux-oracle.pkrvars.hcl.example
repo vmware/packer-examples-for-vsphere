@@ -22,4 +22,3 @@ vm_firmware = "efi-secure"
 iso_datastore_path       = "iso/linux/oracle-linux/10/amd64"
 iso_content_library_item = "OracleLinux-R10-U3-x86_64-dvd"
 iso_file                 = "OracleLinux-R10-U3-x86_64-dvd.iso"
-

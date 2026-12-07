@@ -70,6 +70,52 @@ git commit --signoff --message "feat: add support for x
 git push origin feat/add-x
 ```
 
+### Checking Changes Locally
+
+The project includes a [pre-commit][pre-commit] configuration that runs the formatting, linting, and
+validation checks from the GitHub Actions workflows on the files in each commit.
+
+Install pre-commit and the Git hook:
+
+```shell
+brew install pre-commit # Or: pipx install pre-commit
+make pre-commit-install
+```
+
+| Command                  | Description                                    |
+| ------------------------ | ---------------------------------------------- |
+| `make pre-commit`        | Runs the checks on every file.                 |
+| `make pre-commit-manual` | Runs the checks and the Bats and Pester tests. |
+
+pre-commit installs ShellCheck, actionlint, Hadolint, yamllint, ansible-lint, and textlint. The other
+hooks use the tools on the `PATH`:
+
+| Tool                            | Hooks                                           |
+| ------------------------------- | ----------------------------------------------- |
+| Packer and ansible-core         | `packer-fmt`, `packer-validate`                 |
+| Terraform and TFLint            | `terraform-fmt`, `terraform-validate`, `tflint` |
+| gomplate                        | `gitlab-ci`                                     |
+| PowerShell and PSScriptAnalyzer | `psscriptanalyzer`                              |
+| Bats, Zsh, and Pester 6         | `bats`, `pester` (manual)                       |
+
+On macOS, install the tools with Homebrew and the PowerShell modules from the PowerShell Gallery:
+
+```shell
+brew install ansible bats-core gomplate hashicorp/tap/packer hashicorp/tap/terraform tflint zsh
+brew install --cask powershell
+pwsh -Command 'Install-Module PSScriptAnalyzer, Pester -Scope CurrentUser'
+```
+
+ansible-lint runs offline, so install the Ansible collections first:
+
+```shell
+for requirements in ansible/*-requirements.yml; do
+  ansible-galaxy collection install -r "$requirements"
+done
+```
+
+To skip a hook for a commit, set `SKIP`, for example `SKIP=packer-validate git commit`.
+
 ### Formatting Commit Messages
 
 Follow the conventions on [How to Write a Git Commit Message][git-commit] and use
@@ -133,3 +179,4 @@ Request a review from the maintainers when you are ready for a follow-up review.
 [gh-forks]: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo
 [gh-issues]: https://github.com/vmware/packer-examples-for-vsphere/issues
 [git-commit]: https://cbea.ms/git-commit
+[pre-commit]: https://pre-commit.com

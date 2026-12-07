@@ -77,6 +77,14 @@ git commit --signoff --message "feat: add support for x
 git push origin feat/add-x
 ```
 
+### Checking Changes Locally
+
+The [pre-commit][pre-commit] configuration runs the formatting, linting, and validation checks from
+the GitHub Actions workflows on the files in each commit. Install pre-commit, then run
+`make pre-commit-install`. Run `make pre-commit` to check every file, or `make pre-commit-manual` to
+also run the tests. Refer to the [contributing documentation][docs-contributing] for the tools that
+the hooks use.
+
 ### Formatting Commit Messages
 
 We follow the conventions on [How to Write a Git Commit Message][git-commit] and [Conventional Commits][conventional-commits].
@@ -157,3 +165,5 @@ for larger changes.
 [gh-pull-requests]: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request
 [git-commit]: https://cbea.ms/git-commit
 [license]: ../LICENSE
+[docs-contributing]: ../docs/community/contributing.md#checking-changes-locally
+[pre-commit]: https://pre-commit.com

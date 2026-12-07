@@ -96,7 +96,7 @@ jobs:
             args=()
             # Pass a shared file only when the build declares one of its variables.
             for file in "${shared[@]}"; do
-              if sed -n 's/^\([a-z0-9_]*\) *=.*/\1/p' "$config/$file" | grep -qxF "$declared"; then
+              if grep -qxF "$declared" < <(sed -n 's/^\([a-z0-9_]*\) *=.*/\1/p' "$config/$file"); then
                 args+=(-var-file="$config/$file")
               fi
             done

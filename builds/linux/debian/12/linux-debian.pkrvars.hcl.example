@@ -22,4 +22,3 @@ vm_firmware = "efi-secure"
 iso_datastore_path       = "iso/linux/debian/12/amd64"
 iso_content_library_item = "debian-12.15.0-amd64-netinst"
 iso_file                 = "debian-12.15.0-amd64-netinst.iso"
-
