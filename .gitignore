@@ -10,11 +10,14 @@
 ## Ignore public key files
 **/*.pub
 
+# HashiCorp Packer and Terraform
+## Ignore crash log files.
+crash.log
+crash.*.log
+
 # HashiCorp Packer
 ## Ignore cache directories.
 packer_cache/
-## Ignore crash log files.
-crash.log
 
 # HashiCorp Terraform
 ## Ignore .terraform directories.
@@ -24,9 +27,6 @@ crash.log
 ## Ignore .tfstate files
 *.tfstate
 *.tfstate.*
-## Ignore crash.log files.
-crash.log
-crash.*.log
 ## Ignore .tfvars files.
 *.tfvars
 *.tfvars.json
@@ -64,15 +64,6 @@ manifests/*.json
 # JetBrains
 ## Ignore idea directory.
 .idea/
-
-# Trunk.io
-## Ignore trunk directory.
-.trunk/actions
-.trunk/logs
-.trunk/notifications
-.trunk/out
-.trunk/plugins/trunk
-.trunk/trunk.yaml
 
 # Python virtual environments
 ## Ignore venv directory.
