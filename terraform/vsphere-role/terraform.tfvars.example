@@ -9,10 +9,6 @@ vsphere_username = "svc-terraform-vsphere@example.com"
 vsphere_password = "************"
 vsphere_insecure = false
 
-# vSphere Settings
-
-vsphere_datacenter = "sfo-m01-dc01"
-
 # Roles
 
 packer_vsphere_role = "Packer to vSphere Integration"

@@ -17,7 +17,7 @@ vsphere_datastore           = "sfo-w01-cl01-ds-vsan01"
 vsphere_folder              = "workloads"
 vsphere_network             = "w01-172.16.100.0"
 vsphere_content_library     = "sfo-w01-lib01"
-vsphere_content_library_ovf = "windows-server-2022-standard"
+vsphere_content_library_ovf = "windows-server-2025-standard-dexp-v0.22.1"
 
 # Virtual Machines Settings
 
@@ -27,8 +27,6 @@ vm_memory                  = 4096
 vm_disk_size               = 100
 vm_firmware                = "efi"
 vm_efi_secure_boot_enabled = true
-vm_hostname                = "windows-server"
-vm_domain                  = "example.com"
 vm_ipv4_address            = "172.16.100.192"
 vm_ipv4_netmask            = "24"
 vm_ipv4_gateway            = "172.16.11.1"

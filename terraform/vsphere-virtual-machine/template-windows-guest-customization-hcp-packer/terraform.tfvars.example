@@ -19,8 +19,9 @@ vsphere_network    = "w01-172.16.100.0"
 
 # HCP Packer Settings
 
-hcp_packer_bucket_name = "windows-server-2022-standard"
-hcp_packer_channel     = "stable"
+hcp_packer_bucket_name    = "windows-server-2025"
+hcp_packer_channel        = "stable"
+hcp_packer_component_type = "vsphere-iso.windows-server-standard-dexp"
 
 # Virtual Machines Settings
 
@@ -29,8 +30,6 @@ vm_cpus                    = 2
 vm_memory                  = 4096
 vm_firmware                = "efi"
 vm_efi_secure_boot_enabled = true
-vm_hostname                = "windows-server"
-vm_domain                  = "example.com"
 vm_ipv4_address            = "172.16.100.10"
 vm_ipv4_netmask            = "24"
 vm_ipv4_gateway            = "172.16.100.1"
