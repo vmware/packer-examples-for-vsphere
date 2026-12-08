@@ -78,23 +78,19 @@ locals {
     })
   }
   http_ks_command = "inst.ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ks.cfg"
-  http_ks_command_with_ip = format(
-    "inst.ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ks.cfg ip=%s::%s:%s:hostname:%s:none",
-    var.vm_ip_address != null ? var.vm_ip_address : "",
-    var.vm_ip_gateway != null ? var.vm_ip_gateway : "",
-    var.vm_ip_netmask != null ? var.vm_ip_netmask : "",
-    var.vm_network_device
-  )
-  data_source_command = var.common_data_source == "http" ? (
-    var.vm_ip_address != null && var.vm_ip_gateway != null && var.vm_ip_netmask != null ?
-    local.http_ks_command_with_ip :
-    local.http_ks_command
-    ) : (
-    var.common_data_source == "disk" ? "inst.ks=cdrom:/ks.cfg" : ""
-  )
-  vm_name            = "${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}-${local.build_version}"
-  bucket_name        = replace("${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}", ".", "")
-  bucket_description = "${var.vm_guest_os_family} ${var.vm_guest_os_name} ${var.vm_guest_os_version}"
+  static_ip       = var.vm_ip_address != null && var.vm_ip_netmask != null && var.vm_ip_gateway != null
+  http_data_source_command = local.static_ip ? format(
+    "%s ip=%s::%s:%s::%s:none",
+    local.http_ks_command,
+    var.vm_ip_address,
+    var.vm_ip_gateway,
+    cidrnetmask("${var.vm_ip_address}/${var.vm_ip_netmask}"),
+    var.vm_network_device != null ? var.vm_network_device : ""
+  ) : local.http_ks_command
+  data_source_command = var.common_data_source == "http" ? local.http_data_source_command : "inst.ks=cdrom:/ks.cfg"
+  vm_name             = "${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}-${local.build_version}"
+  bucket_name         = replace("${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}", ".", "")
+  bucket_description  = "${var.vm_guest_os_family} ${var.vm_guest_os_name} ${var.vm_guest_os_version}"
 }
 
 //  BLOCK: source

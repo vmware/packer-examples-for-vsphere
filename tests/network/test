@@ -99,6 +99,31 @@ check() {
   check kickstart test-static.pkrvars.hcl static-kickstart
 }
 
+@test "network with Kickstart using static IP without DNS servers or a device name" {
+  # An empty --nameserver= is invalid, and without a device name the first device with a link is used.
+  check kickstart test-static-no-dns.pkrvars.hcl static-no-dns-kickstart
+}
+
+@test "every Kickstart build sets a static IP at boot in the same way" {
+  # The installer needs the address on the kernel command line (ip=) to download the kickstart without
+  # DHCP, so each build must define the same command as the others.
+  local file first="" failed=()
+  for file in "$ROOT"/builds/linux/{almalinux,centos,fedora,oracle,rhel,rocky}/*/linux-*.pkr.hcl; do
+    block=$(awk '/^  http_ks_command +=/, /^  data_source_command +=/' "$file")
+    if [[ "$block" != *'ip=%s::%s:%s::%s:none'* ]]; then
+      failed+=("${file#"$ROOT"/}: no ip= boot argument")
+    elif [ -z "$first" ]; then
+      first=$block
+    elif [ "$block" != "$first" ]; then
+      failed+=("${file#"$ROOT"/}: differs from the other builds")
+    fi
+  done
+  [ "${#failed[@]}" -eq 0 ] || {
+    printf '%s\n' "${failed[@]}"
+    return 1
+  }
+}
+
 @test "network with Preseed using static IP" {
   check preseed test-static.pkrvars.hcl static-preseed
 }

@@ -1,0 +1,1 @@
+network --device=link --bootproto=static --ip=172.16.100.192 --netmask=255.255.255.0 --gateway=172.16.100.1
