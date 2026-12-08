@@ -1,3 +1,10 @@
 ---
 # The SELinux state of Red Hat Enterprise Linux and derivative templates: enforcing, permissive, or disabled.
 configure_selinux_state: enforcing
+
+# Require Network Level Authentication for Remote Desktop on Windows.
+configure_windows_rdp_nla: true
+
+# Turn off Windows Remote Management Basic authentication and unencrypted traffic when a virtual machine first
+# starts from the template. The build itself still uses them.
+configure_windows_winrm_secure: true
