@@ -27,6 +27,12 @@ where other users of the build host can see it. A build passes a secret in `ansi
 it with an escaped `lookup('ansible.builtin.env', ...)` in `extra_arguments`, as the Windows and RHEL
 builds do.
 
+The `project/` directory checks `project.json` with `jq`: that every `enabled` flag is a boolean, that
+each build has the fields `build.sh` and `download.sh` read, that architectures, checksum algorithms, and
+version requirements have values the scripts accept, that every configuration file it names has an example in
+`builds/`, and that each build's example `iso_file` is the file that `download.sh` saves. `project.schema.json`
+describes the file for editors; the tests don't validate against it.
+
 The `network/` and `storage/` directories render the `data/network.pkrtpl.hcl` and
 `data/storage.pkrtpl.hcl` template of every Linux build with Packer, and compare each one with the golden
 file for its installer (Autoinstall, Kickstart, Preseed, or Photon). A new distribution must be added to
