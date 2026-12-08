@@ -33,11 +33,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends bats zsh
+          command -v ansible >/dev/null || pipx install ansible-core
       - name: Show Versions
         run: |
           bats --version
           packer version
           zsh --version
+          ansible --version
       - name: Run Tests
         shell: bash
         run: |

@@ -262,14 +262,15 @@ build {
     roles_path             = "${path.cwd}/ansible/roles"
     ansible_env_vars = [
       "ANSIBLE_CONFIG=${path.cwd}/ansible/ansible.cfg",
-      "OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES"
+      "OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES",
+      "BUILD_PASSWORD=${var.build_password}",
     ]
     extra_arguments = [
       "--extra-vars", "use_proxy=false",
       "--extra-vars", "ansible_connection=winrm",
       "--extra-vars", "ansible_shell_type=cmd",
       "--extra-vars", "ansible_user='${var.build_username}'",
-      "--extra-vars", "ansible_password='${var.build_password}'",
+      "--extra-vars", "ansible_password=\"\\u007b\\u007b lookup('ansible.builtin.env', 'BUILD_PASSWORD') \\u007d\\u007d\"",
       "--extra-vars", "ansible_port='${var.communicator_port}'",
       "--extra-vars", "build_username='${var.build_username}'",
     ]

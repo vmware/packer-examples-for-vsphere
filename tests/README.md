@@ -22,6 +22,11 @@ The `config/`, `download/`, `manifest/`, and `set-envvars/` directories test `co
 The `Tests` workflow (`.github/workflows/tests.yml`) runs every suite on pull requests and fails if any
 test is skipped.
 
+The `secrets/` directory checks that no build passes a sensitive variable on the Ansible command line,
+where other users of the build host can see it. A build passes a secret in `ansible_env_vars`, and reads
+it with an escaped `lookup('ansible.builtin.env', ...)` in `extra_arguments`, as the Windows and RHEL
+builds do.
+
 The `network/` and `storage/` directories render the `data/network.pkrtpl.hcl` and
 `data/storage.pkrtpl.hcl` template of every Linux build with Packer, and compare each one with the golden
 file for its installer (Autoinstall, Kickstart, Preseed, or Photon). A new distribution must be added to
