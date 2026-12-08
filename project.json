@@ -1,4 +1,5 @@
 {
+    "$schema": "./project.schema.json",
     "project": {
         "name": "Packer Examples for vSphere",
         "version": "v0.23.0-dev",
@@ -901,7 +902,7 @@
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://go.microsoft.com/fwlink/?linkid=2334167&clcid=0x409&culture=en-us&country=us",
-                                        "filename": "windows-11-evaluation.iso",
+                                        "filename": "windows-desktop-11-evaluation.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "",
                                         "comments": "Evaluation"

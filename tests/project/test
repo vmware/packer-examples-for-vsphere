@@ -1,0 +1,105 @@
+#!/usr/bin/env bats
+# shellcheck disable=SC2016 # The single-quoted jq programs use $ for jq variables, not the shell.
+
+# Checks project.json, which build.sh and download.sh read: its structure, the configuration files it
+# names, and that each build's example ISO is the one the download script saves.
+
+setup() {
+  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." >/dev/null 2>&1 && pwd)"
+  PROJECT="$ROOT/project.json"
+}
+
+# Prints each problem that jq finds, and fails if there are any.
+check() {
+  local problems
+  problems=$(jq -r "$1" "$PROJECT")
+  if [ -n "$problems" ]; then
+    printf '%s\n' "$problems"
+    return 1
+  fi
+}
+
+# project.schema.json describes project.json for editors. These tests check the rules that the scripts
+# rely on with jq, so the Tests workflow needs no schema validator.
+
+@test "project.json refers to project.schema.json, which is valid JSON" {
+  jq empty "$ROOT/project.schema.json"
+  [ "$(jq -r '."$schema"' "$PROJECT")" = "./project.schema.json" ]
+}
+
+@test "every enabled flag in project.json is a boolean" {
+  check 'paths(objects and has("enabled")) as $p | getpath($p) | select(.enabled | type != "boolean")
+    | "\(.name // .description // .version // .edition): enabled is \(.enabled | tojson)"'
+}
+
+@test "every build in project.json has the fields the scripts read" {
+  check '
+    .os[] | .name as $os | (.distributions // .types)[] | . as $d |
+    (["description", "enabled", "versions"] - keys | .[] | "\($os) \($d.description // "?"): no \(.)"),
+    (.versions[][] | . as $v |
+      (["version", "enabled", "architectures"] - keys | .[] | "\($d.description) \($v.version // "?"): no \(.)"),
+      (if $os == "Windows" then
+        (if has("editions") then .editions[] else empty end | . as $e |
+          (["edition", "enabled", "build_files"] - keys | .[] | "\($d.description) \($v.version) \($e.edition // "?"): no \(.)"),
+          (.build_files[0] // {} | ["vsphere", "build", "ansible", "proxy", "common"] - keys | .[]
+            | "\($d.description) \($v.version) \($e.edition): no \(.) in build_files"))
+      else
+        (.build_files[0] // {} | ["vsphere", "build", "ansible", "proxy", "common"] - keys | .[]
+          | "\($d.description) \($v.version): no \(.) in build_files")
+      end))'
+}
+
+@test "every download in project.json has a known architecture and checksum algorithm" {
+  check '
+    .os[] | (.distributions // .types)[] | .description as $d | .versions[][] | .version as $v |
+    .architectures[] |
+    (select(.architecture | IN("amd64", "arm64") | not) | "\($d) \($v): architecture \(.architecture | tojson)"),
+    (select(.checksum_algorithm | ascii_downcase | IN("md5", "sha1", "sha256", "sha512") | not)
+      | "\($d) \($v): checksum_algorithm \(.checksum_algorithm | tojson)"),
+    # The checksum can be empty for a download without a published checksum, but it must be there.
+    (select(has("checksum") | not) | "\($d) \($v) \(.architecture): no checksum field")'
+}
+
+@test "every dependency in project.json has a version requirement that build.sh can read" {
+  check '.dependencies[] | select(.version_requirement | test("^>= [0-9]+(\\.[0-9]+)*$") | not)
+    | "\(.name): version_requirement \(.version_requirement | tojson)"'
+}
+
+@test "every configuration file in build_files has an example" {
+  missing=()
+  while IFS= read -r file; do
+    # Shared files are in builds/, and the build's own file is named after its directory.
+    [ -f "$ROOT/builds/$file.example" ] || missing+=("$file")
+  done < <(jq -r '[.. | objects | select(has("build_files")) | .build_files[] | .[]] | unique | .[]' "$PROJECT")
+  if [ "${#missing[@]}" -ne 0 ]; then
+    printf 'No builds/%s.example\n' "${missing[@]}"
+    return 1
+  fi
+}
+
+@test "each example ISO is the file that download.sh saves" {
+  # The file name that download.sh saves for each download: the filename field, or the last part of the
+  # download link.
+  isos=$(jq -r '
+    .os[] | (.distributions // .types)[] | .versions[][] | .architectures[] |
+    if .filename then .filename
+    elif .download_link then (.download_link | split("?")[0] | split("/") | last)
+    else empty end' "$PROJECT")
+  failed=()
+  for example in "$ROOT"/builds/*/*/*/*.pkrvars.hcl.example; do
+    build=${example#"$ROOT/builds/"}
+    case "$build" in
+    # Red Hat Enterprise Linux is downloaded through the Red Hat API, and SUSE Linux Enterprise Server
+    # by hand, so project.json doesn't name their files.
+    linux/rhel/* | linux/sles/*) continue ;;
+    esac
+    iso=$(sed -n 's/^iso_file *= *"\(.*\)"/\1/p' "$example")
+    if ! grep -qxF "$iso" <<<"$isos"; then
+      failed+=("$build: iso_file \"$iso\" isn't a download in project.json")
+    fi
+  done
+  if [ "${#failed[@]}" -ne 0 ]; then
+    printf '%s\n' "${failed[@]}"
+    return 1
+  fi
+}
