@@ -124,10 +124,34 @@
     name: "{{ build_username }}"
     password_never_expires: true
 
-# Enable Remote Desktop.
+# Enable Remote Desktop. Network Level Authentication is required unless configure_windows_rdp_nla is false.
 - name: Enabling Remote Desktop...
   ansible.windows.win_powershell:
     script: |
       Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections" -Value 0 | Out-Null
-      Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -name "UserAuthentication" -Value 0
+      $rdpTcp = 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
+      Set-ItemProperty -Path $rdpTcp -Name "UserAuthentication" -Value {{ 1 if configure_windows_rdp_nla | bool else 0 }}
       Enable-NetFirewallRule -Group '@FirewallAPI.dll,-28752'
+
+# Secure Windows Remote Management. The build connects with Basic authentication over HTTP, so the settings
+# change when a virtual machine first starts from the template: a startup task turns off Basic authentication
+# and unencrypted traffic, then removes itself. If it fails, it runs again at the next start.
+- name: Securing Windows Remote Management at the first start...
+  when: configure_windows_winrm_secure | bool
+  ansible.windows.win_powershell:
+    script: |
+      $taskName = 'Secure Windows Remote Management'
+      $scriptPath = Join-Path $env:ProgramData 'Packer\secure-winrm.ps1'
+      New-Item -ItemType Directory -Path (Split-Path $scriptPath) -Force | Out-Null
+      Set-Content -Path $scriptPath -Encoding UTF8 -Value @"
+      `$ErrorActionPreference = 'Stop'
+      Start-Service -Name WinRM
+      Set-Item -Path WSMan:\localhost\Service\AllowUnencrypted -Value `$false -Force
+      Set-Item -Path WSMan:\localhost\Service\Auth\Basic -Value `$false -Force
+      Unregister-ScheduledTask -TaskName '$taskName' -Confirm:`$false
+      Remove-Item -Path '$scriptPath' -Force
+      "@
+      $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$scriptPath`""
+      $trigger = New-ScheduledTaskTrigger -AtStartup
+      $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+      Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Force | Out-Null
