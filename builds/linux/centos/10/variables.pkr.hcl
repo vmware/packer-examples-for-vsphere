@@ -135,12 +135,20 @@ variable "vm_firmware" {
   type        = string
   description = "The virtual machine firmware."
   default     = "efi-secure"
+  validation {
+    condition     = contains(["bios", "efi", "efi-secure"], var.vm_firmware)
+    error_message = "The vm_firmware must be \"bios\", \"efi\", or \"efi-secure\"."
+  }
 }
 
 variable "vm_cdrom_type" {
   type        = string
   description = "The virtual machine CD-ROM type."
   default     = "sata"
+  validation {
+    condition     = contains(["ide", "sata"], var.vm_cdrom_type)
+    error_message = "The vm_cdrom_type must be \"ide\" or \"sata\"."
+  }
 }
 
 variable "vm_cdrom_count" {
@@ -153,12 +161,20 @@ variable "vm_cpu_count" {
   type        = number
   description = "The number of virtual CPUs."
   default     = 2
+  validation {
+    condition     = var.vm_cpu_count >= 1
+    error_message = "The vm_cpu_count must be at least 1."
+  }
 }
 
 variable "vm_cpu_cores" {
   type        = number
   description = "The number of virtual CPUs cores per socket."
   default     = 1
+  validation {
+    condition     = var.vm_cpu_cores >= 1
+    error_message = "The vm_cpu_cores must be at least 1."
+  }
 }
 
 variable "vm_cpu_hot_add" {
@@ -171,6 +187,10 @@ variable "vm_mem_size" {
   type        = number
   description = "The size for the virtual memory in MB."
   default     = 2048
+  validation {
+    condition     = var.vm_mem_size >= 1
+    error_message = "The vm_mem_size must be a positive number of MB."
+  }
 }
 
 variable "vm_mem_hot_add" {
@@ -183,12 +203,20 @@ variable "vm_disk_size" {
   type        = number
   description = "The size for the virtual disk in MB."
   default     = 40960
+  validation {
+    condition     = var.vm_disk_size >= 1
+    error_message = "The vm_disk_size must be a positive number of MB."
+  }
 }
 
 variable "vm_disk_controller_type" {
   type        = list(string)
   description = "The virtual disk controller types in sequence."
   default     = ["pvscsi"]
+  validation {
+    condition     = length(var.vm_disk_controller_type) > 0 && alltrue([for type in var.vm_disk_controller_type : contains(["pvscsi", "lsilogic", "lsilogic-sas", "scsi", "nvme", "sata"], type)])
+    error_message = "Each vm_disk_controller_type must be \"pvscsi\", \"lsilogic\", \"lsilogic-sas\", \"scsi\", \"nvme\", or \"sata\"."
+  }
 }
 
 variable "vm_disk_thin_provisioned" {
@@ -201,6 +229,10 @@ variable "vm_network_card" {
   type        = string
   description = "The virtual network card type."
   default     = "vmxnet3"
+  validation {
+    condition     = contains(["vmxnet3", "e1000e", "e1000", "pcnet32", "vmxnet2", "vmxnet"], var.vm_network_card)
+    error_message = "The vm_network_card must be a vSphere network adapter type, such as \"vmxnet3\" or \"e1000e\"."
+  }
 }
 
 variable "common_vm_version" {
@@ -316,6 +348,10 @@ variable "iso_content_library_item" {
 variable "common_data_source" {
   type        = string
   description = "The provisioning data source. One of `http` or `disk`."
+  validation {
+    condition     = contains(["http", "disk"], var.common_data_source)
+    error_message = "The common_data_source must be \"http\" or \"disk\"."
+  }
 }
 
 variable "common_http_ip" {
@@ -327,11 +363,19 @@ variable "common_http_ip" {
 variable "common_http_port_min" {
   type        = number
   description = "The start of the HTTP port range."
+  validation {
+    condition     = var.common_http_port_min >= 1 && var.common_http_port_min <= 65535
+    error_message = "The common_http_port_min must be a port number from 1 to 65535."
+  }
 }
 
 variable "common_http_port_max" {
   type        = number
   description = "The end of the HTTP port range."
+  validation {
+    condition     = var.common_http_port_max >= 1 && var.common_http_port_max <= 65535
+    error_message = "The common_http_port_max must be a port number from 1 to 65535."
+  }
 }
 
 variable "vm_boot_order" {
@@ -368,6 +412,10 @@ variable "build_username" {
   type        = string
   description = "The username to login to the guest operating system."
   sensitive   = true
+  validation {
+    condition     = can(regex("^[a-z_]([a-z0-9_-]{0,31}|[a-z0-9_-]{0,30}\\$)$", var.build_username))
+    error_message = "The build_username must start with a lowercase letter or an underscore, followed by up to 31 lowercase letters, digits, underscores, or hyphens."
+  }
 }
 
 variable "build_password" {
@@ -417,6 +465,10 @@ variable "communicator_port" {
   type        = number
   description = "The port for the communicator protocol."
   default     = 22
+  validation {
+    condition     = var.communicator_port >= 1 && var.communicator_port <= 65535
+    error_message = "The communicator_port must be a port number from 1 to 65535."
+  }
 }
 
 variable "communicator_timeout" {
@@ -431,6 +483,10 @@ variable "ansible_username" {
   type        = string
   description = "The username for Ansible to login to the guest operating system."
   sensitive   = true
+  validation {
+    condition     = can(regex("^[a-z_]([a-z0-9_-]{0,31}|[a-z0-9_-]{0,30}\\$)$", var.ansible_username))
+    error_message = "The ansible_username must start with a lowercase letter or an underscore, followed by up to 31 lowercase letters, digits, underscores, or hyphens."
+  }
 }
 
 variable "ansible_key" {
