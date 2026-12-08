@@ -17,10 +17,6 @@ trim_trailing_whitespace = true
 [*.{sh,ps1,psd1}]
 indent_size = 4
 
-# Still indented with 2 spaces (PS-07).
-[scripts/windows/windows-vmtools.ps1]
-indent_size = 2
-
 [Dockerfile]
 indent_size = 4
 

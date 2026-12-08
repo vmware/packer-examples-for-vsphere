@@ -16,6 +16,7 @@ permissions:
 
 env:
   PACKER_VERSION: 1.16.2
+  PESTER_VERSION: 6.2.0
 
 jobs:
   bats:
@@ -49,3 +50,29 @@ jobs:
             echo "::error::Tests were skipped. Install the missing tools in this workflow."
             exit 1
           fi
+
+  pester:
+    name: Run PowerShell Tests
+    # The Windows scripts run in Windows PowerShell 5.1, so test them there.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7.0.1
+      - name: Install Pester
+        run: Install-Module Pester -RequiredVersion $env:PESTER_VERSION -Scope CurrentUser -Force -SkipPublisherCheck
+      - name: Show Versions
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          (Get-Module Pester -ListAvailable | Where-Object Version -EQ $env:PESTER_VERSION).Version.ToString()
+      - name: Run Tests
+        run: |
+          Import-Module Pester -RequiredVersion $env:PESTER_VERSION
+          $config = New-PesterConfiguration
+          $config.Run.Path = "tests/windows"
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = "Detailed"
+          Invoke-Pester -Configuration $config

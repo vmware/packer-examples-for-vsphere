@@ -13,8 +13,21 @@
       </component>
       <component xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Microsoft-Windows-PnpCustomizationsWinPE" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
          <DriverPaths>
+            <!-- Windows Setup skips a path that does not exist, so each letter covers a shifted CD-ROM order. -->
             <PathAndCredentials wcm:action="add" wcm:keyValue="1">
+               <Path>D:\Program Files\VMware\VMware Tools\Drivers\pvscsi\Win8\amd64</Path>
+            </PathAndCredentials>
+            <PathAndCredentials wcm:action="add" wcm:keyValue="2">
                <Path>E:\Program Files\VMware\VMware Tools\Drivers\pvscsi\Win8\amd64</Path>
+            </PathAndCredentials>
+            <PathAndCredentials wcm:action="add" wcm:keyValue="3">
+               <Path>F:\Program Files\VMware\VMware Tools\Drivers\pvscsi\Win8\amd64</Path>
+            </PathAndCredentials>
+            <PathAndCredentials wcm:action="add" wcm:keyValue="4">
+               <Path>G:\Program Files\VMware\VMware Tools\Drivers\pvscsi\Win8\amd64</Path>
+            </PathAndCredentials>
+            <PathAndCredentials wcm:action="add" wcm:keyValue="5">
+               <Path>H:\Program Files\VMware\VMware Tools\Drivers\pvscsi\Win8\amd64</Path>
             </PathAndCredentials>
          </DriverPaths>
       </component>
@@ -188,12 +201,12 @@
                <RequiresUserInput>true</RequiresUserInput>
             </SynchronousCommand>
             <SynchronousCommand wcm:action="add">
-               <CommandLine>%SystemRoot%\system32\WindowsPowerShell\v1.0\powershell.exe -File F:\windows-vmtools.ps1</CommandLine>
+               <CommandLine>cmd.exe /c "for %d in (D E F G H) do @if exist %d:\windows-vmtools.ps1 %SystemRoot%\system32\WindowsPowerShell\v1.0\powershell.exe -File %d:\windows-vmtools.ps1"</CommandLine>
                <Order>3</Order>
                <Description>Install VMware Tools</Description>
             </SynchronousCommand>
             <SynchronousCommand wcm:action="add">
-               <CommandLine>%SystemRoot%\system32\WindowsPowerShell\v1.0\powershell.exe -File F:\windows-init.ps1</CommandLine>
+               <CommandLine>cmd.exe /c "for %d in (D E F G H) do @if exist %d:\windows-init.ps1 %SystemRoot%\system32\WindowsPowerShell\v1.0\powershell.exe -File %d:\windows-init.ps1"</CommandLine>
                <Order>4</Order>
                <Description>Initial Configuration</Description>
             </SynchronousCommand>

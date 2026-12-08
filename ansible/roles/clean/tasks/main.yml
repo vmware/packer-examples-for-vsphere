@@ -6,3 +6,7 @@
 - name: "{{ clean_task_name }}"
   ansible.builtin.include_tasks: "{{ ansible_facts['lsb']['codename'] | lower }}.yml"
   when: ansible_facts['distribution'] == 'VMware Photon OS'
+
+- name: "{{ clean_task_name }}"
+  ansible.builtin.include_tasks: windows.yml
+  when: ansible_facts['os_family'] == "Windows"
