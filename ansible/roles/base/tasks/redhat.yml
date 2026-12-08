@@ -16,6 +16,7 @@
         activationkey: "{{ rhsm_activation_key }}"
         org_id: "{{ rhsm_organization }}"
         force_register: true
+      no_log: true
 
     - name: Enabling CodeReady Builder repository.
       when: (ansible_facts['distribution_major_version'] | int) >= 10
