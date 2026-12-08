@@ -71,8 +71,8 @@ python3.11
 ### Post-installation commands.
 %post
 dnf install -y sudo open-vm-tools perl
-echo "${build_username} ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers.d/${build_username}
-sed -i "s/^.*requiretty/#Defaults requiretty/" /etc/sudoers
+echo "${build_username} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/${build_username}
+chmod 0440 /etc/sudoers.d/${build_username}
 %end
 
 ### Reboot after the installation is complete.
