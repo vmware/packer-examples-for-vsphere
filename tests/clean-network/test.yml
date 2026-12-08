@@ -1,0 +1,9 @@
+---
+# Runs the network reset of the clean role against a fixture directory instead of the system.
+- name: Reset a static IP address in a fixture
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Resetting the static IP address
+      ansible.builtin.include_tasks: ../../ansible/roles/clean/tasks/network.yml

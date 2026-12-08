@@ -32,9 +32,10 @@ trim_trailing_whitespace = false
 # Lists and code blocks use their own indentation.
 indent_size = unset
 
-# Templates for guest operating system configuration files and the expected test output. Whitespace
-# can be significant, and templates inserted into another file have no final newline.
-[{builds/**/data/**,tests/*/golden/**}]
+# Templates for guest operating system configuration files, and the test fixtures and expected test
+# output. Whitespace can be significant, and templates inserted into another file have no final newline.
+[{builds/**/data/**,tests/*/golden/**,tests/*/fixtures/**}]
+indent_style = unset
 indent_size = unset
 insert_final_newline = unset
 trim_trailing_whitespace = false

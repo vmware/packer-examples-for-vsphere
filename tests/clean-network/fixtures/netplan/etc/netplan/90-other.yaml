@@ -1,0 +1,6 @@
+network:
+  version: 2
+  ethernets:
+    ens224:
+      addresses:
+        - 10.0.0.5/24

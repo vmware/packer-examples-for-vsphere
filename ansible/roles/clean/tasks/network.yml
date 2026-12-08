@@ -1,0 +1,177 @@
+---
+# Resets a static IPv4 address to DHCP, so that virtual machines deployed from the template don't start
+# with the address that was used to build it.
+#
+# Only the configuration files change. The running network keeps the static address, so Packer can still
+# connect to shut the virtual machine down, and the template uses DHCP from its next boot.
+#
+# Inputs:
+#   reset_static_ip         The static IPv4 address used for the build. The tasks only run when it is set.
+#   enable_cloudinit        Whether cloud-init manages the network of deployed virtual machines.
+#   clean_network_renderer  Optional. The network configuration to reset: networkmanager, netplan, ifupdown,
+#                           networkd, or wicked. Detected from the facts when not set.
+#   clean_network_root      Optional. A directory to treat as the root of the file system, for tests.
+
+- name: Selecting the network configuration to reset.
+  ansible.builtin.set_fact:
+    clean_network_renderer: >-
+      {{
+        clean_network_renderer if clean_network_renderer is defined else
+        'netplan' if ansible_facts['distribution'] == 'Ubuntu' else
+        'ifupdown' if ansible_facts['distribution'] == 'Debian' else
+        'networkd' if ansible_facts['distribution'] == 'VMware Photon OS' else
+        'wicked' if ansible_facts['os_family'] == 'Suse' and (ansible_facts['distribution_major_version'] | int) < 16 else
+        'networkmanager'
+      }}
+    clean_network_root: "{{ clean_network_root | default('') }}"
+
+- name: "Message: Resetting the static IP address to DHCP"
+  ansible.builtin.debug:
+    msg: "Resetting {{ reset_static_ip }} to DHCP in the {{ clean_network_renderer }} configuration."
+
+# NetworkManager: the Red Hat family, Fedora, and SUSE Linux Enterprise Server 16.
+- name: Resetting the static IP address with NetworkManager.
+  when: clean_network_renderer == 'networkmanager'
+  block:
+    - name: Finding the NetworkManager connections with the static IP address.
+      ansible.builtin.shell:
+        cmd: |
+          set -o pipefail
+          nmcli -g UUID connection show | while read -r uuid; do
+            if nmcli -g ipv4.addresses connection show "$uuid" | tr ',' '\n' | sed 's/^ *//; s|/.*||' | grep -qxF "$IP"; then
+              printf '%s\n' "$uuid"
+            fi
+          done
+        executable: /bin/bash
+      environment:
+        IP: "{{ reset_static_ip }}"
+      register: clean_network_connections
+      changed_when: false
+
+    # Modifying a connection profile doesn't change the active connection until it's activated again.
+    - name: Setting the NetworkManager connections to DHCP.
+      ansible.builtin.command:
+        argv: [nmcli, connection, modify, "{{ item }}", ipv4.method, auto, ipv4.addresses, "", ipv4.gateway, "", ipv4.dns, ""]
+      loop: "{{ clean_network_connections.stdout_lines }}"
+      changed_when: true
+
+# Netplan: Ubuntu.
+- name: Resetting the static IP address in netplan.
+  when: clean_network_renderer == 'netplan'
+  block:
+    - name: Finding the netplan files with the static IP address.
+      ansible.builtin.find:
+        paths: "{{ clean_network_root }}/etc/netplan"
+        patterns: ["*.yaml", "*.yml"]
+        contains: ".*{{ reset_static_ip | regex_escape }}.*"
+      register: clean_network_netplan
+
+    # Cloud-init regenerates its own netplan file on the first boot, so this only matters without it.
+    - name: Setting the netplan files to DHCP.
+      ansible.builtin.copy:
+        dest: "{{ item.path }}"
+        content: |
+          network:
+            version: 2
+            ethernets:
+              primary:
+                match:
+                  name: "en*"
+                dhcp4: true
+                dhcp-identifier: mac
+        mode: "0600"
+      loop: "{{ clean_network_netplan.files }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+# ifupdown: Debian.
+- name: Resetting the static IP address in /etc/network/interfaces.
+  when: clean_network_renderer == 'ifupdown'
+  # With cloud-init, the configure role removes the DHCP stanza so that cloud-init manages the network.
+  # The static stanza is removed for the same reason.
+  ansible.builtin.replace:
+    path: "{{ clean_network_root }}/etc/network/interfaces"
+    regexp: '^iface (\S+) inet static\n(?:[ \t]+\S.*(?:\n|$))*'
+    replace: "{{ '' if (enable_cloudinit | default('false') | bool) else 'iface \\1 inet dhcp\\n' }}"
+
+# systemd-networkd: VMware Photon OS.
+- name: Resetting the static IP address in systemd-networkd.
+  when: clean_network_renderer == 'networkd'
+  block:
+    - name: Finding the systemd-networkd files with the static IP address.
+      ansible.builtin.find:
+        paths: "{{ clean_network_root }}/etc/systemd/network"
+        patterns: ["*.network"]
+        contains: ".*{{ reset_static_ip | regex_escape }}.*"
+      register: clean_network_networkd
+
+    - name: Removing the systemd-networkd files with the static IP address.
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ clean_network_networkd.files }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: Adding a systemd-networkd file for DHCP.
+      ansible.builtin.copy:
+        dest: "{{ clean_network_root }}/etc/systemd/network/99-dhcp-en.network"
+        content: |
+          [Match]
+          Name=e*
+
+          [Network]
+          DHCP=yes
+          IPv6AcceptRA=no
+        mode: "0644"
+
+# wicked: SUSE Linux Enterprise Server 15.
+- name: Resetting the static IP address in wicked.
+  when: clean_network_renderer == 'wicked'
+  block:
+    - name: Finding the interface files with the static IP address.
+      ansible.builtin.find:
+        paths: "{{ clean_network_root }}/etc/sysconfig/network"
+        patterns: ["ifcfg-*"]
+        excludes: ["ifcfg-lo"]
+        contains: ".*{{ reset_static_ip | regex_escape }}.*"
+      register: clean_network_ifcfg
+
+    - name: Setting the interfaces to DHCP.
+      ansible.builtin.replace:
+        path: "{{ item.path }}"
+        regexp: "^BOOTPROTO=.*$"
+        replace: "BOOTPROTO='dhcp'"
+      loop: "{{ clean_network_ifcfg.files }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: Removing the static addresses from the interfaces.
+      ansible.builtin.replace:
+        path: "{{ item.path }}"
+        regexp: "^(IPADDR|NETMASK|PREFIXLEN|BROADCAST)(_[0-9A-Za-z]+)?=.*\n?"
+        replace: ""
+      loop: "{{ clean_network_ifcfg.files }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: Finding the route files.
+      ansible.builtin.find:
+        paths: "{{ clean_network_root }}/etc/sysconfig/network"
+        patterns: ["routes", "ifroute-*"]
+      register: clean_network_routes
+
+    - name: Removing the default routes.
+      ansible.builtin.lineinfile:
+        path: "{{ item.path }}"
+        regexp: '^default\s'
+        state: absent
+      loop: "{{ clean_network_routes.files }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: Removing the static DNS servers.
+      ansible.builtin.lineinfile:
+        path: "{{ clean_network_root }}/etc/sysconfig/network/config"
+        regexp: "^NETCONFIG_DNS_STATIC_SERVERS="
+        line: 'NETCONFIG_DNS_STATIC_SERVERS=""'

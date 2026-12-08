@@ -36,6 +36,10 @@ version requirements have values the scripts accept, that every configuration fi
 `builds/`, and that each build's example `iso_file` is the file that `download.sh` saves. `project.schema.json`
 describes the file for editors; the tests don't validate against it.
 
+The `clean-network/` directory runs the Ansible tasks that reset a static IP address to DHCP at the end of a
+Linux build (`ansible/roles/clean/tasks/network.yml`) against fixture files for netplan, ifupdown,
+systemd-networkd, and wicked, and against a fake `nmcli` for NetworkManager. It needs `ansible-playbook`.
+
 The `network/` and `storage/` directories render the `data/network.pkrtpl.hcl` and
 `data/storage.pkrtpl.hcl` template of every Linux build with Packer, and compare each one with the golden
 file for its installer (Autoinstall, Kickstart, Preseed, or Photon). A new distribution must be added to
