@@ -6,6 +6,25 @@
   ansible.builtin.debug:
     msg: "OS: {{ ansible_facts['os_name'] }}"
 
+# Turn off sleep before the updates. Windows Desktop goes to sleep when it is idle, which stops the build
+# during a long Windows Update and leaves a virtual machine started from the template asleep.
+- name: Turning off sleep.
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      foreach ($setting in 'STANDBYIDLE', 'HIBERNATEIDLE') {
+          $current = powercfg /query SCHEME_CURRENT SUB_SLEEP $setting | Out-String
+          if ($current -notmatch 'Current AC Power Setting Index: 0x00000000' -or
+              $current -notmatch 'Current DC Power Setting Index: 0x00000000') {
+              powercfg /setacvalueindex SCHEME_CURRENT SUB_SLEEP $setting 0
+              powercfg /setdcvalueindex SCHEME_CURRENT SUB_SLEEP $setting 0
+              $Ansible.Changed = $true
+          }
+      }
+      if ($Ansible.Changed) {
+          powercfg /setactive SCHEME_CURRENT
+      }
+
 - name: Updating the operating system.
   ansible.windows.win_updates:
     category_names:
