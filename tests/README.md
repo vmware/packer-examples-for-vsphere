@@ -16,8 +16,8 @@ The tests are written in [Bats](https://bats-core.readthedocs.io/en/stable/).
   - `brew install bats-core` on macOS
 - Run `bats test` on each directory
 
-The `config/`, `download/`, `manifest/`, and `set-envvars/` directories test `config.sh`,
-`download.sh`, the build manifests, and `set-envvars.sh`. Run them from the project root, for example
+The `build/`, `config/`, `download/`, `manifest/`, and `set-envvars/` directories test `build.sh`,
+`config.sh`, `download.sh`, the build manifests, and `set-envvars.sh`. Run them from the project root, for example
 `bats tests/download/test`. The Zsh and Packer tests are skipped when those tools are missing.
 The `Tests` workflow (`.github/workflows/tests.yml`) runs every suite on pull requests and fails if any
 test is skipped.
@@ -39,6 +39,9 @@ The `windows/` directory tests `scripts/windows/windows-init.ps1` and `scripts/w
 with [Pester](https://pester.dev/) 6, mocking the commands that change the system. Run
 `Invoke-Pester tests/windows` in PowerShell. The `Tests` workflow runs them in Windows PowerShell 5.1, which
 runs the scripts during the Windows builds.
+
+`tests/build/golden/commands.txt` records the Packer commands for every build in `project.json`.
+After an intended change, regenerate it with `UPDATE_GOLDEN=1 bats tests/build/test` and review the diff.
 
 ## Folder Structure
 

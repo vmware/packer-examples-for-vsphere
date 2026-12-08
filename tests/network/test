@@ -139,6 +139,7 @@ check() {
   local file first="" failed=()
   for file in "$ROOT"/builds/linux/debian/*/linux-debian.pkr.hcl; do
     block=$(awk '/^  static_ip +=/, /^  \]\) : ""/' "$file")
+    # shellcheck disable=SC2016 # ${ is HCL interpolation, not a shell expansion.
     if [[ "$block" != *'netcfg/disable_autoconfig=true'* ]] || ! grep -qF '${local.network_boot_options}' "$file"; then
       failed+=("${file#"$ROOT"/}: no static network settings on the boot command")
     elif [ -z "$first" ]; then
