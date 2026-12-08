@@ -162,7 +162,7 @@ source "vsphere-iso" "linux-oracle" {
   ]
   ip_wait_timeout   = var.common_ip_wait_timeout
   ip_settle_timeout = var.common_ip_settle_timeout
-  shutdown_command  = "echo '${var.build_password}' | sudo -S -E shutdown -P now"
+  shutdown_command  = "sudo shutdown -P now"
   shutdown_timeout  = var.common_shutdown_timeout
 
   // Communicator Settings and Credentials
