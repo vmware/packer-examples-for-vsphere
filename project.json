@@ -26,7 +26,7 @@
                 {
                     "name": "debian",
                     "description": "Debian",
-                    "enabled": "true",
+                    "enabled": true,
                     "publisher": {
                         "name": "Debian",
                         "url": "https://debian.org"
@@ -35,7 +35,7 @@
                         "13": [
                             {
                                 "version": "13",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -60,7 +60,7 @@
                         "12": [
                             {
                                 "version": "12",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -87,7 +87,7 @@
                 {
                     "name": "ubuntu-server",
                     "description": "Ubuntu Server",
-                    "enabled": "true",
+                    "enabled": true,
                     "publisher": {
                         "name": "Canonical",
                         "url": "https://ubuntu.com"
@@ -96,7 +96,7 @@
                         "26.04": [
                             {
                                 "version": "26-04-LTS",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -121,7 +121,7 @@
                         "24.04": [
                             {
                                 "version": "24-04-LTS",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -146,7 +146,7 @@
                         "22.04": [
                             {
                                 "version": "22-04-LTS",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -173,7 +173,7 @@
                 {
                     "name": "rhel",
                     "description": "Red Hat Enterprise Linux",
-                    "enabled": "true",
+                    "enabled": true,
                     "publisher": {
                         "name": "Red Hat",
                         "url": "https://redhat.com"
@@ -182,7 +182,7 @@
                         "10": [
                             {
                                 "version": "10",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -207,7 +207,7 @@
                         "9": [
                             {
                                 "version": "9",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -232,7 +232,7 @@
                         "8": [
                             {
                                 "version": "8",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -259,7 +259,7 @@
                 {
                     "name": "rocky-linux",
                     "description": "Rocky Linux",
-                    "enabled": "true",
+                    "enabled": true,
                     "publisher": {
                         "name": "Rocky Linux",
                         "url": "https://rockylinux.org"
@@ -268,7 +268,7 @@
                         "10": [
                             {
                                 "version": "10",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -293,7 +293,7 @@
                         "9": [
                             {
                                 "version": "9",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -318,7 +318,7 @@
                         "8": [
                             {
                                 "version": "8",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -345,7 +345,7 @@
                 {
                     "name": "almalinux",
                     "description": "AlmaLinux OS",
-                    "enabled": "true",
+                    "enabled": true,
                     "publisher": {
                         "name": "AlmaLinux",
                         "url": "https://almalinux.org"
@@ -354,7 +354,7 @@
                         "10": [
                             {
                                 "version": "10",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -379,7 +379,7 @@
                         "9": [
                             {
                                 "version": "9",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -404,7 +404,7 @@
                         "8": [
                             {
                                 "version": "8",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -431,7 +431,7 @@
                 {
                     "name": "oracle-linux",
                     "description": "Oracle Linux",
-                    "enabled": "true",
+                    "enabled": true,
                     "publisher": {
                         "name": "Oracle",
                         "url": "https://oracle.com/linux/"
@@ -440,7 +440,7 @@
                         "10": [
                             {
                                 "version": "10",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -465,7 +465,7 @@
                         "9": [
                             {
                                 "version": "9",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -490,7 +490,7 @@
                         "8": [
                             {
                                 "version": "8",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -517,7 +517,7 @@
                 {
                     "name": "centos",
                     "description": "CentOS Stream",
-                    "enabled": "true",
+                    "enabled": true,
                     "publisher": {
                         "name": "CentOS",
                         "url": "https://centos.org"
@@ -526,7 +526,7 @@
                         "10": [
                             {
                                 "version": "10",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -551,7 +551,7 @@
                         "9": [
                             {
                                 "version": "9",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -578,7 +578,7 @@
                 {
                     "name": "fedora-server",
                     "description": "Fedora Server",
-                    "enabled": "true",
+                    "enabled": true,
                     "publisher": {
                         "name": "Fedora Project",
                         "url": "https://fedoraproject.org"
@@ -587,7 +587,7 @@
                         "45": [
                             {
                                 "version": "45",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -614,7 +614,7 @@
                 {
                     "name": "sles",
                     "description": "SUSE Linux Enterprise Server",
-                    "enabled": "true",
+                    "enabled": true,
                     "publisher": {
                         "name": "SUSE",
                         "url": "https://suse.com"
@@ -623,7 +623,7 @@
                         "15": [
                             {
                                 "version": "15",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -648,7 +648,7 @@
                         "16": [
                             {
                                 "version": "16",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -675,7 +675,7 @@
                 {
                     "name": "photon",
                     "description": "VMware Photon OS",
-                    "enabled": "true",
+                    "enabled": true,
                     "publisher": {
                         "name": "VMware",
                         "url": "https://vmware.com"
@@ -684,7 +684,7 @@
                         "5": [
                             {
                                 "version": "5",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -708,7 +708,7 @@
                         "4": [
                             {
                                 "version": "4",
-                                "enabled": "true",
+                                "enabled": true,
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -739,7 +739,7 @@
             "types": [
                 {
                     "type": "server",
-                    "enabled": "true",
+                    "enabled": true,
                     "description": "Windows Server",
                     "publisher": {
                         "name": "Microsoft",
@@ -749,7 +749,7 @@
                         "2025": [
                             {
                                 "version": "2025",
-                                "enabled": "true",
+                                "enabled": true,
                                 "description": "Windows Server 2025",
                                 "architectures": [
                                     {
@@ -764,7 +764,7 @@
                                 "editions": [
                                     {
                                         "edition": "Standard",
-                                        "enabled": "true",
+                                        "enabled": true,
                                         "build_files": [
                                             {
                                                 "vsphere": "vsphere.pkrvars.hcl",
@@ -777,7 +777,7 @@
                                     },
                                     {
                                         "edition": "Datacenter",
-                                        "enabled": "true",
+                                        "enabled": true,
                                         "build_files": [
                                             {
                                                 "vsphere": "vsphere.pkrvars.hcl",
@@ -794,7 +794,7 @@
                         "2022": [
                             {
                                 "version": "2022",
-                                "enabled": "true",
+                                "enabled": true,
                                 "description": "Windows Server 2022",
                                 "architectures": [
                                     {
@@ -809,7 +809,7 @@
                                 "editions": [
                                     {
                                         "edition": "Standard",
-                                        "enabled": "true",
+                                        "enabled": true,
                                         "build_files": [
                                             {
                                                 "vsphere": "vsphere.pkrvars.hcl",
@@ -822,7 +822,7 @@
                                     },
                                     {
                                         "edition": "Datacenter",
-                                        "enabled": "true",
+                                        "enabled": true,
                                         "build_files": [
                                             {
                                                 "vsphere": "vsphere.pkrvars.hcl",
@@ -839,7 +839,7 @@
                         "2019": [
                             {
                                 "version": "2019",
-                                "enabled": "true",
+                                "enabled": true,
                                 "description": "Windows Server 2019",
                                 "architectures": [
                                     {
@@ -854,7 +854,7 @@
                                 "editions": [
                                     {
                                         "edition": "Standard",
-                                        "enabled": "true",
+                                        "enabled": true,
                                         "build_files": [
                                             {
                                                 "vsphere": "vsphere.pkrvars.hcl",
@@ -867,7 +867,7 @@
                                     },
                                     {
                                         "edition": "Datacenter",
-                                        "enabled": "true",
+                                        "enabled": true,
                                         "build_files": [
                                             {
                                                 "vsphere": "vsphere.pkrvars.hcl",
@@ -886,7 +886,7 @@
                 {
                     "type": "desktop",
                     "description": "Windows Desktop",
-                    "enabled": "true",
+                    "enabled": true,
                     "publisher": {
                         "name": "Microsoft",
                         "url": "https://microsoft.com"
@@ -895,7 +895,7 @@
                         "11": [
                             {
                                 "version": "11",
-                                "enabled": "true",
+                                "enabled": true,
                                 "description": "Windows 11",
                                 "architectures": [
                                     {
@@ -910,7 +910,7 @@
                                 "editions": [
                                     {
                                         "edition": "Enterprise",
-                                        "enabled": "true",
+                                        "enabled": true,
                                         "build_files": [
                                             {
                                                 "vsphere": "vsphere.pkrvars.hcl",
@@ -923,7 +923,7 @@
                                     },
                                     {
                                         "edition": "Professional",
-                                        "enabled": "true",
+                                        "enabled": true,
                                         "build_files": [
                                             {
                                                 "vsphere": "vsphere.pkrvars.hcl",
@@ -946,7 +946,6 @@
         "iso_base_path": "iso",
         "rename_iso": false,
         "cleanup_failed_iso_verification": false,
-        "check_for_existing_iso": false,
         "download_logging_enabled": false,
         "download_logging_path": "",
         "download_logging_filename": "download.log",
