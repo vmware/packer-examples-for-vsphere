@@ -56,13 +56,18 @@
   ansible.builtin.hostname:
     name: localhost
 
-# Task for disabling SELinux.
-# Edit the config directly. EL8 has no libselinux bindings for Python 3.11.
-- name: Disabling SELinux.
+# Task for setting the SELinux state.
+- name: Checking the SELinux state.
+  ansible.builtin.assert:
+    that: configure_selinux_state in ['enforcing', 'permissive', 'disabled']
+    fail_msg: "configure_selinux_state must be enforcing, permissive, or disabled, not '{{ configure_selinux_state }}'."
+    quiet: true
+
+- name: Setting the SELinux state.
   ansible.builtin.lineinfile:
     path: /etc/selinux/config
     regexp: '^SELINUX='
-    line: SELINUX=disabled
+    line: "SELINUX={{ configure_selinux_state }}"
 
 # Task for restarting the SSH daemon.
 - name: Restarting the SSH daemon.
