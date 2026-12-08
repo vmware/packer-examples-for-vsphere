@@ -1,0 +1,3 @@
+---
+# The SELinux state of Red Hat Enterprise Linux and derivative templates: enforcing, permissive, or disabled.
+configure_selinux_state: enforcing
