@@ -261,6 +261,7 @@ Windows-Server-2025-All:
     variables:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2025/"
         BUILD_VARS: "windows-server-2025.pkrvars.hcl"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 
@@ -270,6 +271,7 @@ Windows-Server-2025-Standard-Only:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2025/"
         BUILD_VARS: "windows-server-2025.pkrvars.hcl"
         BUILD_ONLY: "--only vsphere-iso.windows-server-standard-dexp,vsphere-iso.windows-server-standard-core"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 
@@ -279,6 +281,7 @@ Windows-Server-2025-Datacenter-Only:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2025/"
         BUILD_VARS: "windows-server-2025.pkrvars.hcl"
         BUILD_ONLY: "--only vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 
@@ -287,6 +290,7 @@ Windows-Server-2022-All:
     variables:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2022/"
         BUILD_VARS: "windows-server-2022.pkrvars.hcl"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 
@@ -296,6 +300,7 @@ Windows-Server-2022-Standard-Only:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2022/"
         BUILD_VARS: "windows-server-2022.pkrvars.hcl"
         BUILD_ONLY: "--only vsphere-iso.windows-server-standard-dexp,vsphere-iso.windows-server-standard-core"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 
@@ -305,6 +310,7 @@ Windows-Server-2022-Datacenter-Only:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2022/"
         BUILD_VARS: "windows-server-2022.pkrvars.hcl"
         BUILD_ONLY: "--only vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 
@@ -313,6 +319,7 @@ Windows-Server-2019-All:
     variables:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2019/"
         BUILD_VARS: "windows-server-2019.pkrvars.hcl"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 
@@ -322,6 +329,7 @@ Windows-Server-2019-Standard-Only:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2019/"
         BUILD_VARS: "windows-server-2019.pkrvars.hcl"
         BUILD_ONLY: "--only vsphere-iso.windows-server-standard-dexp,vsphere-iso.windows-server-standard-core"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 
@@ -331,6 +339,7 @@ Windows-Server-2019-Datacenter-Only:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2019/"
         BUILD_VARS: "windows-server-2019.pkrvars.hcl"
         BUILD_ONLY: "--only vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 
@@ -339,6 +348,7 @@ Windows-11-All:
     variables:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/desktop/11/"
         BUILD_VARS: "windows-desktop-11.pkrvars.hcl"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 
@@ -348,6 +358,7 @@ Windows-11-Enterprise-Only:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/desktop/11/"
         BUILD_VARS: "windows-desktop-11.pkrvars.hcl"
         BUILD_ONLY: "--only vsphere-iso.windows-desktop-ent"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 
@@ -357,6 +368,7 @@ Windows-11-Professional-Only:
         INPUT_PATH: "$SCRIPT_PATH/builds/windows/desktop/11/"
         BUILD_VARS: "windows-desktop-11.pkrvars.hcl"
         BUILD_ONLY: "--only vsphere-iso.windows-desktop-pro"
+        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
 
 ##############################################################################
 

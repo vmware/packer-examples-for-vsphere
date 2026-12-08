@@ -206,7 +206,7 @@
                <Description>Install VMware Tools</Description>
             </SynchronousCommand>
             <SynchronousCommand wcm:action="add">
-               <CommandLine>cmd.exe /c "for %d in (D E F G H) do @if exist %d:\windows-init.ps1 %SystemRoot%\system32\WindowsPowerShell\v1.0\powershell.exe -File %d:\windows-init.ps1"</CommandLine>
+               <CommandLine>cmd.exe /c "for %d in (D E F G H) do @if exist %d:\windows-init.ps1 %SystemRoot%\system32\WindowsPowerShell\v1.0\powershell.exe -File %d:\windows-init.ps1${windows_init_arguments}"</CommandLine>
                <Order>4</Order>
                <Description>Initial Configuration</Description>
             </SynchronousCommand>

@@ -44,18 +44,19 @@ This project supports the following guest operating systems:
 | :fontawesome-brands-centos: CentOS Stream @span            | 10      | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} |
 |                                                            | 9       | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} |
 | :fontawesome-brands-fedora: Fedora Server @span            | 45      | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} |
-| :fontawesome-brands-suse: SUSE Linux Enterprise @span      | 15      | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-x-circle-16:{.red}       |
+| :fontawesome-brands-suse: SUSE Linux Enterprise @span      | 16      | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-x-circle-16:{.red}       |
+|                                                            | 15      | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-x-circle-16:{.red}       |
 ::end-spantable::
 
 ## :fontawesome-brands-windows: Microsoft Windows
 
 ::spantable::
-| Operating System                                            | Version       | Editions                 | Experience    |
-| :---                                                        | :---          | :---                     | :---          |
-| :fontawesome-brands-windows: Microsoft Windows Server @span | 2025 @span    | Standard, Datacenter     | Core, Desktop |
-|                                                             | 2022 @span    | Standard, Datacenter     | Core, Desktop |
-|                                                             | 2019 @span    | Standard, Datacenter     | Core, Desktop |
-| :fontawesome-brands-windows: Microsoft Windows @span        | 11 @span      | Professional, Enterprise | -             |
+| Operating System                                            | Version       | Editions                 | Experience    | Network: DHCP or Static            |
+| :---                                                        | :---          | :---                     | :---          | :---:                              |
+| :fontawesome-brands-windows: Microsoft Windows Server @span | 2025 @span    | Standard, Datacenter     | Core, Desktop | :octicons-check-circle-16:{.green} |
+|                                                             | 2022 @span    | Standard, Datacenter     | Core, Desktop | :octicons-check-circle-16:{.green} |
+|                                                             | 2019 @span    | Standard, Datacenter     | Core, Desktop | :octicons-check-circle-16:{.green} |
+| :fontawesome-brands-windows: Microsoft Windows @span        | 11 @span      | Professional, Enterprise | -             | :octicons-check-circle-16:{.green} |
 ::end-spantable::
 
 [//]: Links

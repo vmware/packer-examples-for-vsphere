@@ -77,20 +77,31 @@ locals {
   // The answer file of each edition.
   autounattend = {
     for name, edition in local.editions : name => templatefile("${abspath(path.root)}/data/autounattend.pkrtpl.hcl", {
-      build_username       = var.build_username
-      build_password       = var.build_password
-      vm_inst_os_eval      = var.vm_inst_os_eval
-      vm_inst_os_language  = var.vm_inst_os_language
-      vm_inst_os_keyboard  = var.vm_inst_os_keyboard
-      vm_inst_os_image     = edition.image
-      vm_inst_os_key       = edition.key
-      vm_guest_os_language = var.vm_guest_os_language
-      vm_guest_os_keyboard = var.vm_guest_os_keyboard
-      vm_guest_os_timezone = var.vm_guest_os_timezone
+      build_username         = var.build_username
+      build_password         = var.build_password
+      vm_inst_os_eval        = var.vm_inst_os_eval
+      vm_inst_os_language    = var.vm_inst_os_language
+      vm_inst_os_keyboard    = var.vm_inst_os_keyboard
+      vm_inst_os_image       = edition.image
+      vm_inst_os_key         = edition.key
+      vm_guest_os_language   = var.vm_guest_os_language
+      vm_guest_os_keyboard   = var.vm_guest_os_keyboard
+      vm_guest_os_timezone   = var.vm_guest_os_timezone
+      windows_init_arguments = local.windows_init_arguments
     })
   }
   bucket_name        = replace("${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}", ".", "")
   bucket_description = "${var.vm_guest_os_family} ${var.vm_guest_os_name} ${var.vm_guest_os_version}"
+
+  static_ip = var.vm_ip_address != null && var.vm_ip_netmask != null && var.vm_ip_gateway != null
+  windows_init_arguments = local.static_ip ? format(
+    " -IPAddress %s -PrefixLength %d -Gateway %s%s",
+    var.vm_ip_address,
+    var.vm_ip_netmask,
+    var.vm_ip_gateway,
+    length(var.vm_dns_list) > 0 ? " -DnsServers ${join(",", var.vm_dns_list)}" : ""
+  ) : ""
+  reset_static_ip = local.static_ip && var.vm_ip_reset ? var.vm_ip_address : ""
 }
 
 //  BLOCK: source
@@ -151,6 +162,7 @@ source "vsphere-iso" "windows-server" {
   boot_order        = var.vm_boot_order
   boot_wait         = var.vm_boot_wait
   boot_command      = var.vm_boot_command
+  ip_wait_address   = local.static_ip ? "${var.vm_ip_address}/32" : null
   ip_wait_timeout   = var.common_ip_wait_timeout
   ip_settle_timeout = var.common_ip_settle_timeout
   shutdown_command  = var.vm_shutdown_command
@@ -273,6 +285,7 @@ build {
       "--extra-vars", "ansible_password=\"\\u007b\\u007b lookup('ansible.builtin.env', 'BUILD_PASSWORD') \\u007d\\u007d\"",
       "--extra-vars", "ansible_port='${var.communicator_port}'",
       "--extra-vars", "build_username='${var.build_username}'",
+      "--extra-vars", "reset_static_ip=${local.reset_static_ip}",
     ]
   }
 
