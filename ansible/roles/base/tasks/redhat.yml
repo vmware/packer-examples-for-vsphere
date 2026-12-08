@@ -30,11 +30,15 @@
         name: "codeready-builder-for-rhel-{{ ansible_facts['distribution_major_version'] }}-{{ ansible_facts['architecture'] }}-rpms"
         state: enabled
 
+    - name: Importing the EPEL GPG key.
+      ansible.builtin.rpm_key:
+        key: "https://dl.fedoraproject.org/pub/epel/RPM-GPG-KEY-EPEL-{{ ansible_facts['distribution_major_version'] }}"
+        state: present
+
     - name: Installing EPEL repository.
       ansible.builtin.dnf:
         name: "https://dl.fedoraproject.org/pub/epel/epel-release-latest-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
         state: present
-        disable_gpg_check: true
 
     - name: Importing all RPM GPG keys.
       ansible.builtin.shell: |
@@ -148,7 +152,6 @@
         name: "*"
         state: latest # noqa package-latest
         update_cache: true
-        disable_gpg_check: "{{ ansible_facts['distribution'] == 'RedHat' and (ansible_facts['distribution_major_version'] | int) >= 10 }}"
 
     - name: Installing additional packages.
       become: true
