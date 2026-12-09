@@ -20,3 +20,17 @@ setup() {
     return 1
   }
 }
+
+@test "every build names its manifest with a timestamp that is valid in a file name" {
+  local file failed=() count=0
+  while IFS= read -r file; do
+    count=$((count + 1))
+    grep -qE "^ *manifest_date *= *formatdate\(\"YYYYMMDD'T'hhmmss'Z'\", timestamp\(\)\) *$" "$file" ||
+      failed+=("${file#"$BUILDS"/}")
+  done < <(grep -rl 'manifest_date' "$BUILDS" --include='*.pkr.hcl')
+  [ "$count" -gt 0 ]
+  [ "${#failed[@]}" -eq 0 ] || {
+    printf 'manifest_date is not a file name safe UTC timestamp: %s\n' "${failed[@]}"
+    return 1
+  }
+}
