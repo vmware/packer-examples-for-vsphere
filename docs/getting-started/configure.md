@@ -240,8 +240,8 @@ machine hardware settings, as required:
 
     All `variables.auto.pkrvars.hcl` default to using:
 
-    - [VMware Paravirtual SCSI controller][vmware-pvscsi] storage device
-    - [VMXNET 3][vmware-vmxnet3] network card device
+    - VMware Paravirtual SCSI controller storage device
+    - VMXNET 3]network card device
     - EFI Secure Boot firmware
     - Cloud Init
     - CD-ROM Type
@@ -347,7 +347,5 @@ Edit the `config/linux-storage.pkrvars.hcl` file to configure a partitioning sch
 
 [//]: Links
 [packer-variables]: https://developer.hashicorp.com/packer/docs/templates/hcl_templates/variables
-[vmware-pvscsi]: https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.hostclient.doc/GUID-7A595885-3EA5-4F18-A6E7-5952BFC341CC.html
-[vmware-vmxnet3]: https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.vm_admin.doc/GUID-AF9E24A8-2CFA-447B-AC83-35D563119667.html
 [Linux Distributions]: ../index.md#linux-distributions
 [Microsoft Windows]: ../index.md#microsoft-windows

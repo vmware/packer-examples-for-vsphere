@@ -1,0 +1,22 @@
+#!/usr/bin/env bats
+
+# Checks settings that every build must take from the shared variables instead of setting itself.
+
+setup() {
+  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." >/dev/null 2>&1 && pwd)"
+  BUILDS="${BUILDS_DIR:-$ROOT/builds}"
+}
+
+@test "every build converts to a template only when common_template_conversion is true" {
+  local file failed=() count=0
+  while IFS= read -r file; do
+    count=$((count + 1))
+    grep -qE '^ *convert_to_template *= *var\.common_template_conversion *$' "$file" ||
+      failed+=("${file#"$BUILDS"/}")
+  done < <(grep -rl 'convert_to_template' "$BUILDS" --include='*.pkr.hcl')
+  [ "$count" -gt 0 ]
+  [ "${#failed[@]}" -eq 0 ] || {
+    printf 'convert_to_template is not var.common_template_conversion: %s\n' "${failed[@]}"
+    return 1
+  }
+}

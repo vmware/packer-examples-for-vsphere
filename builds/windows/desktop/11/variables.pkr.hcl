@@ -253,6 +253,12 @@ variable "vm_vtpm" {
   default     = true
 }
 
+variable "vm_remove_vtpm" {
+  type        = bool
+  description = "Remove the vTPM after the build. By default, it is removed when the virtual machine is imported to a content library as an OVF template or exported as OVF, which a virtual machine with a vTPM can't be."
+  default     = null
+}
+
 variable "vm_disk_size" {
   type        = number
   description = "The size for the virtual disk in MB."

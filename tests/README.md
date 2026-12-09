@@ -27,6 +27,9 @@ where other users of the build host can see it. A build passes a secret in `ansi
 it with an escaped `lookup('ansible.builtin.env', ...)` in `extra_arguments`, as the Windows and RHEL
 builds do.
 
+The `builds/` directory checks that every build takes `convert_to_template` from
+`common_template_conversion`, instead of setting it itself.
+
 The `project/` directory checks `project.json` with `jq`: that every `enabled` flag is a boolean, that
 each build has the fields `build.sh` and `download.sh` read, that architectures, checksum algorithms, and
 version requirements have values the scripts accept, that every configuration file it names has an example in
