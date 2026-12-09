@@ -357,8 +357,8 @@ project_build_commands() {
 @test "build.sh --debug and --show add -debug and print the command" {
   auto_build --debug --show --os Linux --dist "Rocky Linux" --version 9
   [ "$status" -eq 0 ]
-  [[ "$(packer_builds)" == *"[-on-error=abort] [-debug]"* ]] || false
-  [[ "$output" == *"The following command is run for this build:"*"packer build -force -on-error=abort -debug"* ]] || false
+  [[ "$(packer_builds)" == *"[-on-error=cleanup] [-debug]"* ]] || false
+  [[ "$output" == *"The following command is run for this build:"*"packer build -force -on-error=cleanup -debug"* ]] || false
 }
 
 @test "build.sh writes the log file when logging is enabled" {

@@ -28,8 +28,9 @@ it with an escaped `lookup('ansible.builtin.env', ...)` in `extra_arguments`, as
 builds do.
 
 The `builds/` directory checks that every build takes `convert_to_template` from
-`common_template_conversion`, instead of setting it itself. It also checks that each build names its manifest with a UTC
-timestamp, such as `20261208T174939Z.json`, which has no colons or spaces.
+`common_template_conversion`, and `remote_cache_cleanup` from `common_remote_cache_cleanup`, instead of
+setting them itself. It also checks that each build names its manifest with a UTC timestamp, such as
+`20261208T174939Z.json`, which has no colons or spaces.
 
 The `project/` directory checks `project.json` with `jq`: that every `enabled` flag is a boolean, that
 each build has the fields `build.sh` and `download.sh` read, that architectures, checksum algorithms, and

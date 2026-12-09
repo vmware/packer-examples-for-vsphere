@@ -63,6 +63,7 @@ header|||Set the common virtual machine settings.
 int:1:99|common_vm_version|21|Enter the virtual hardware version.
 bool|common_tools_upgrade_policy|true|Enable VMware Tools upgrade?
 bool|common_remove_cdrom|true|Remove CD-ROMs?
+bool|common_remote_cache_cleanup|true|Remove the files uploaded to the datastore after the build?
 header|||Set the common template and content library settings.
 bool|common_template_conversion|false|Convert to a template?
 bool|common_content_library_enabled|true|Import to a content library?

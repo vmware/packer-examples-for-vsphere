@@ -10,7 +10,8 @@
 #   ./build.sh [options] [config_path]
 #
 # - Each of --os, --dist, --version, and --edition skips its menu. The others are shown as menus.
-# - With --auto-continue, nothing is prompted and the script exits with the Packer exit status.
+# - With --auto-continue, nothing is prompted and the script exits with the Packer exit status. When a
+#   build fails, its virtual machine is deleted.
 # - config_path defaults to config/ next to this script. Create it with ./config.sh.
 
 set -euo pipefail
@@ -554,7 +555,7 @@ prepare_build() {
 
     packer_args=(build -force)
     if [[ "$auto_continue" == true ]]; then
-        packer_args+=(-on-error=abort)
+        packer_args+=(-on-error=cleanup)
     else
         packer_args+=(-on-error=ask)
     fi

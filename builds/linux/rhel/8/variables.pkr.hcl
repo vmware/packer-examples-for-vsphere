@@ -265,6 +265,12 @@ variable "common_remove_cdrom" {
   default     = true
 }
 
+variable "common_remote_cache_cleanup" {
+  type        = bool
+  description = "Remove the files that the build uploads to a datastore at the end of the build."
+  default     = true
+}
+
 // Template and Content Library Settings
 
 variable "common_template_conversion" {
