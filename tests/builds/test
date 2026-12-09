@@ -20,3 +20,17 @@ setup() {
     return 1
   }
 }
+
+@test "every build removes the files it uploads to the datastore when common_remote_cache_cleanup is true" {
+  local file failed=() count=0
+  while IFS= read -r file; do
+    count=$((count + 1))
+    grep -qE '^ *remote_cache_cleanup *= *var\.common_remote_cache_cleanup *$' "$file" ||
+      failed+=("${file#"$BUILDS"/}")
+  done < <(grep -rlE '^ *(cd_content|cd_files) *=' "$BUILDS" --include='*.pkr.hcl')
+  [ "$count" -gt 0 ]
+  [ "${#failed[@]}" -eq 0 ] || {
+    printf 'remote_cache_cleanup is not var.common_remote_cache_cleanup: %s\n' "${failed[@]}"
+    return 1
+  }
+}

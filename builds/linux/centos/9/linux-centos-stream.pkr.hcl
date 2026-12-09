@@ -133,6 +133,7 @@ source "vsphere-iso" "linux-centos-stream" {
   }
   vm_version           = var.common_vm_version
   remove_cdrom         = var.common_remove_cdrom
+  remote_cache_cleanup = var.common_remote_cache_cleanup
   reattach_cdroms      = var.vm_cdrom_count
   tools_upgrade_policy = var.common_tools_upgrade_policy
   notes                = local.build_description
