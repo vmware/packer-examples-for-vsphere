@@ -1,0 +1,4 @@
+IPADDR='127.0.0.1/8'
+NETMASK='255.0.0.0'
+STARTMODE='nfsroot'
+BOOTPROTO='static'

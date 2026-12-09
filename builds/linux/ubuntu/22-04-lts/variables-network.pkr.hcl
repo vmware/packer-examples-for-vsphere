@@ -55,3 +55,9 @@ variable "vm_dns_list" {
     error_message = "Each server in vm_dns_list must be an IPv4 address."
   }
 }
+
+variable "vm_ip_reset" {
+  type        = bool
+  description = "Reset a static IP address to DHCP at the end of the build, so that virtual machines deployed from the template don't reuse it."
+  default     = true
+}

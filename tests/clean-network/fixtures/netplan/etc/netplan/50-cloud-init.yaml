@@ -1,0 +1,16 @@
+network:
+  version: 2
+  ethernets:
+    ens192:
+      match:
+        name: "en*"
+      dhcp4: false
+      addresses:
+        - 172.16.100.192/24
+      routes:
+        - to: default
+          via: 172.16.100.1
+      nameservers:
+        addresses:
+          - 172.16.11.4
+          - 172.16.11.5

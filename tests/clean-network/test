@@ -1,0 +1,102 @@
+#!/usr/bin/env bats
+
+# Tests the network reset in ansible/roles/clean/tasks/network.yml, which sets a static IP address used for
+# a build back to DHCP. The tasks run against a copy of a fixture directory, and a fake nmcli records the
+# NetworkManager changes.
+
+bats_require_minimum_version 1.5.0
+
+setup() {
+  TMP="$(cd -P "$BATS_TEST_TMPDIR" && pwd)"
+  mkdir -p "$TMP/bin"
+  export ANSIBLE_LOCALHOST_WARNING=false ANSIBLE_INVENTORY_UNPARSED_WARNING=false ANSIBLE_NOCOLOR=true
+}
+
+# Copies a fixture to a temporary root directory.
+fixture() {
+  cp -R "$BATS_TEST_DIRNAME/fixtures/$1" "$TMP/root"
+}
+
+# Runs the network reset. Pass extra variables as name=value arguments.
+reset() {
+  run ansible-playbook -i localhost, "$BATS_TEST_DIRNAME/test.yml" \
+    -e reset_static_ip=172.16.100.192 -e clean_network_root="$TMP/root" "${@/#/--extra-vars=}"
+  if [ "$status" -ne 0 ]; then
+    printf '%s\n' "$output"
+  fi
+}
+
+@test "netplan: rewrites the file with the static IP address for DHCP" {
+  fixture netplan
+  reset clean_network_renderer=netplan
+  [ "$status" -eq 0 ]
+  file="$TMP/root/etc/netplan/50-cloud-init.yaml"
+  run ! grep -q 172.16.100.192 "$file"
+  grep -q 'dhcp4: true' "$file"
+  grep -q 'name: "en\*"' "$file"
+  [ "$(stat -c %a "$file" 2>/dev/null || stat -f %Lp "$file")" = 600 ]
+  # Other files are left alone.
+  grep -q 10.0.0.5 "$TMP/root/etc/netplan/90-other.yaml"
+}
+
+@test "ifupdown: sets the static stanza to DHCP" {
+  fixture ifupdown
+  reset clean_network_renderer=ifupdown enable_cloudinit=false
+  [ "$status" -eq 0 ]
+  file="$TMP/root/etc/network/interfaces"
+  grep -qx 'iface ens192 inet dhcp' "$file"
+  run ! grep -q 172.16.100 "$file"
+  run ! grep -q dns-nameservers "$file"
+  grep -qx 'allow-hotplug ens192' "$file"
+  grep -qx 'iface lo inet loopback' "$file"
+}
+
+@test "ifupdown: removes the static stanza when cloud-init manages the network" {
+  fixture ifupdown
+  reset clean_network_renderer=ifupdown enable_cloudinit=true
+  [ "$status" -eq 0 ]
+  file="$TMP/root/etc/network/interfaces"
+  run ! grep -q 'iface ens192' "$file"
+  run ! grep -q 172.16.100 "$file"
+  grep -qx 'iface lo inet loopback' "$file"
+}
+
+@test "networkd: replaces the static file with a DHCP file" {
+  fixture networkd
+  reset clean_network_renderer=networkd
+  [ "$status" -eq 0 ]
+  [ ! -e "$TMP/root/etc/systemd/network/50-static-en.network" ]
+  grep -qx 'DHCP=yes' "$TMP/root/etc/systemd/network/99-dhcp-en.network"
+  grep -q 10.0.0.5 "$TMP/root/etc/systemd/network/10-other.network"
+}
+
+@test "wicked: sets the interface to DHCP and removes the static route and DNS servers" {
+  fixture wicked
+  reset clean_network_renderer=wicked
+  [ "$status" -eq 0 ]
+  dir="$TMP/root/etc/sysconfig/network"
+  [ "$(cat "$dir/ifcfg-eth0")" = "$(printf "%s\n" "BOOTPROTO='dhcp'" "STARTMODE='auto'" "NAME='VMXNET3 Ethernet Controller'")" ]
+  grep -q "IPADDR='127.0.0.1/8'" "$dir/ifcfg-lo"
+  [ "$(cat "$dir/routes")" = "10.20.0.0/16 172.16.100.254 - eth0" ]
+  grep -qx 'NETCONFIG_DNS_STATIC_SERVERS=""' "$dir/config"
+  grep -qx 'NETCONFIG_DNS_POLICY="auto"' "$dir/config"
+}
+
+@test "networkmanager: sets only the connection with the static IP address to DHCP" {
+  mkdir -p "$TMP/root"
+  # A fake nmcli with one connection that has the build address and one that doesn't.
+  cat >"$TMP/bin/nmcli" <<EOF
+#!/usr/bin/env bash
+case "\$*" in
+"-g UUID connection show") printf '%s\n' uuid-static uuid-other ;;
+"-g ipv4.addresses connection show uuid-static") echo "172.16.100.192/24" ;;
+"-g ipv4.addresses connection show uuid-other") echo "10.0.0.5/24, 172.16.100.1920/24" ;;
+"connection modify "*) echo "\$*" >>"$TMP/nmcli.log" ;;
+*) echo "unexpected: \$*" >&2; exit 1 ;;
+esac
+EOF
+  chmod +x "$TMP/bin/nmcli"
+  PATH="$TMP/bin:$PATH" reset clean_network_renderer=networkmanager
+  [ "$status" -eq 0 ]
+  [ "$(cat "$TMP/nmcli.log")" = "connection modify uuid-static ipv4.method auto ipv4.addresses  ipv4.gateway  ipv4.dns " ]
+}

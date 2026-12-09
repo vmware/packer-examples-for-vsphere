@@ -1,0 +1,4 @@
+BOOTPROTO='static'
+STARTMODE='auto'
+IPADDR='172.16.100.192/24'
+NAME='VMXNET3 Ethernet Controller'

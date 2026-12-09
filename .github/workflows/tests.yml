@@ -39,6 +39,7 @@ jobs:
           command -v ansible >/dev/null || pipx install ansible-core
       - name: Show Versions
         run: |
+          ansible-playbook --version
           bats --version
           packer version
           zsh --version

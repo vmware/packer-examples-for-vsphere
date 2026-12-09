@@ -10,3 +10,10 @@
 - name: "{{ clean_task_name }}"
   ansible.builtin.include_tasks: windows.yml
   when: ansible_facts['os_family'] == "Windows"
+
+# Runs last, so that the earlier tasks still have the network the build used.
+- name: "{{ clean_task_name }}"
+  ansible.builtin.include_tasks: network.yml
+  when:
+    - ansible_facts['os_family'] in ['Debian', 'RedHat', 'Suse'] or ansible_facts['distribution'] == 'VMware Photon OS'
+    - reset_static_ip | default('') | length > 0
