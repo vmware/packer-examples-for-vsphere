@@ -34,3 +34,17 @@ setup() {
     return 1
   }
 }
+
+@test "no Linux installer template receives the plaintext build password" {
+  local file failed=()
+  while IFS= read -r file; do
+    failed+=("${file#"$BUILDS"/}")
+  done < <(
+    grep -rlE '^ *build_password *=' "$BUILDS/linux" --include='*.pkr.hcl'
+    grep -rlE 'build_password([^_]|$)' "$BUILDS/linux" --include='*.pkrtpl.hcl'
+  )
+  [ "${#failed[@]}" -eq 0 ] || {
+    printf 'The plaintext build_password reaches an installer template in: %s\n' "${failed[@]}"
+    return 1
+  }
+}
