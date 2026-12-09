@@ -47,7 +47,7 @@ locals {
     datastore       = "[${var.common_iso_datastore}] ${var.iso_datastore_path}/${var.iso_file}"
     tools           = "[] /vmimages/tools-isoimages/${var.vm_guest_os_family}.iso"
   }
-  manifest_date   = formatdate("YYYY-MM-DD hh:mm:ss", timestamp())
+  manifest_date   = formatdate("YYYYMMDD'T'hhmmss'Z'", timestamp())
   manifest_path   = "${path.cwd}/manifests/"
   manifest_output = "${local.manifest_path}${local.manifest_date}.json"
   ovf_export_path = "${path.cwd}/artifacts/"
