@@ -297,10 +297,11 @@ Before the build completes, the machine image is unregistered from SUSE Customer
 
 !!! note
 
-    Static IP assignment is available for certain Linux machine images.
+    Static IP assignment is available for certain Linux machine images and for all Windows machine
+    images.
 
-    For details on which distributions are compatible, please refer to the [Linux Distributions]
-    table.
+    For details on which operating systems are compatible, please refer to the [Linux Distributions]
+    and [Microsoft Windows] tables.
 
 Edit the `config/network.pkrvars.hcl` file to configure a static IP address:
 
@@ -315,6 +316,10 @@ vm_ip_netmask = 24
 vm_ip_gateway = "172.16.100.1"
 vm_dns_list   = [ "172.16.11.4", "172.16.11.5" ]
 ```
+
+For Windows, the static IP address is set at the first logon and reset to DHCP at the end of the
+build, so that virtual machines deployed from the machine image don't reuse it. To keep the static IP
+address in the machine image, add `vm_ip_reset = false`.
 
 #### Storage Customization
 
@@ -345,3 +350,4 @@ Edit the `config/linux-storage.pkrvars.hcl` file to configure a partitioning sch
 [vmware-pvscsi]: https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.hostclient.doc/GUID-7A595885-3EA5-4F18-A6E7-5952BFC341CC.html
 [vmware-vmxnet3]: https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.vm_admin.doc/GUID-AF9E24A8-2CFA-447B-AC83-35D563119667.html
 [Linux Distributions]: ../index.md#linux-distributions
+[Microsoft Windows]: ../index.md#microsoft-windows

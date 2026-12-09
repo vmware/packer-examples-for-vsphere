@@ -772,7 +772,8 @@
                                                 "build": "build.pkrvars.hcl",
                                                 "ansible": "ansible.pkrvars.hcl",
                                                 "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl"
+                                                "common": "common.pkrvars.hcl",
+                                                "network": "network.pkrvars.hcl"
                                             }
                                         ]
                                     },
@@ -785,7 +786,8 @@
                                                 "build": "build.pkrvars.hcl",
                                                 "ansible": "ansible.pkrvars.hcl",
                                                 "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl"
+                                                "common": "common.pkrvars.hcl",
+                                                "network": "network.pkrvars.hcl"
                                             }
                                         ]
                                     }
@@ -817,7 +819,8 @@
                                                 "build": "build.pkrvars.hcl",
                                                 "ansible": "ansible.pkrvars.hcl",
                                                 "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl"
+                                                "common": "common.pkrvars.hcl",
+                                                "network": "network.pkrvars.hcl"
                                             }
                                         ]
                                     },
@@ -830,7 +833,8 @@
                                                 "build": "build.pkrvars.hcl",
                                                 "ansible": "ansible.pkrvars.hcl",
                                                 "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl"
+                                                "common": "common.pkrvars.hcl",
+                                                "network": "network.pkrvars.hcl"
                                             }
                                         ]
                                     }
@@ -862,7 +866,8 @@
                                                 "build": "build.pkrvars.hcl",
                                                 "ansible": "ansible.pkrvars.hcl",
                                                 "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl"
+                                                "common": "common.pkrvars.hcl",
+                                                "network": "network.pkrvars.hcl"
                                             }
                                         ]
                                     },
@@ -875,7 +880,8 @@
                                                 "build": "build.pkrvars.hcl",
                                                 "ansible": "ansible.pkrvars.hcl",
                                                 "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl"
+                                                "common": "common.pkrvars.hcl",
+                                                "network": "network.pkrvars.hcl"
                                             }
                                         ]
                                     }
@@ -918,7 +924,8 @@
                                                 "build": "build.pkrvars.hcl",
                                                 "ansible": "ansible.pkrvars.hcl",
                                                 "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl"
+                                                "common": "common.pkrvars.hcl",
+                                                "network": "network.pkrvars.hcl"
                                             }
                                         ]
                                     },
@@ -931,7 +938,8 @@
                                                 "build": "build.pkrvars.hcl",
                                                 "ansible": "ansible.pkrvars.hcl",
                                                 "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl"
+                                                "common": "common.pkrvars.hcl",
+                                                "network": "network.pkrvars.hcl"
                                             }
                                         ]
                                     }

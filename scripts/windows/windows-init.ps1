@@ -6,16 +6,70 @@
     .DESCRIPTION
     Enables Windows Remote Management on Windows builds.
 
+    With -IPAddress, -PrefixLength, and -Gateway, the script first sets a static IPv4 address on the
+    network adapter, instead of the address from DHCP. -DnsServers takes a comma-separated list. The
+    Ansible clean role resets the address to DHCP at the end of the build.
+
     The script writes a transcript to C:\Windows\Temp\packer-windows-init.log, which the Ansible clean
     role removes at the end of the build.
 #>
 
 param (
     [int]$NetworkTimeout = 300,
-    [int]$NetworkRetryInterval = 10
+    [int]$NetworkRetryInterval = 10,
+    [string]$IPAddress = "",
+    [int]$PrefixLength = 0,
+    [string]$Gateway = "",
+    [string]$DnsServers = ""
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Sets a static IPv4 address on the first connected physical network adapter. The adapter appears once
+# VMware Tools has installed its driver, so the function waits for it.
+Function Set-StaticIPAddress {
+    [CmdletBinding(SupportsShouldProcess = $true)]
+    param (
+        [string]$IPAddress,
+        [int]$PrefixLength,
+        [string]$Gateway,
+        [string[]]$DnsServers,
+        [int]$Timeout,
+        [int]$RetryInterval
+    )
+
+    $stopwatch = [Diagnostics.Stopwatch]::StartNew()
+    while ($true) {
+        $adapter = Get-NetAdapter -Physical -ErrorAction SilentlyContinue |
+            Where-Object Status -EQ 'Up' |
+            Sort-Object -Property ifIndex |
+            Select-Object -First 1
+        if ($adapter) {
+            break
+        }
+        if ($stopwatch.Elapsed.TotalSeconds -ge $Timeout) {
+            throw "No connected network adapter was found within $Timeout seconds."
+        }
+        Start-Sleep -Seconds $RetryInterval
+    }
+
+    if (-not $PSCmdlet.ShouldProcess($adapter.Name, "Set the static IP address $IPAddress/$PrefixLength")) {
+        return
+    }
+
+    Write-Output ("Setting the static IP address {0}/{1} on {2}..." -f $IPAddress, $PrefixLength, $adapter.Name)
+    # Remove the addresses and the default route from DHCP or automatic private addressing first.
+    Set-NetIPInterface -InterfaceIndex $adapter.ifIndex -AddressFamily IPv4 -Dhcp Disabled
+    Get-NetIPAddress -InterfaceIndex $adapter.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+        Remove-NetIPAddress -Confirm:$false
+    Get-NetRoute -InterfaceIndex $adapter.ifIndex -AddressFamily IPv4 -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue |
+        Remove-NetRoute -Confirm:$false
+    New-NetIPAddress -InterfaceIndex $adapter.ifIndex -AddressFamily IPv4 -IPAddress $IPAddress -PrefixLength $PrefixLength -DefaultGateway $Gateway |
+        Out-Null
+    if ($DnsServers) {
+        Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses $DnsServers
+    }
+}
 
 # The transcript helps to diagnose a failed first logon command. A failure to start it doesn't stop the script.
 try {
@@ -27,6 +81,15 @@ try {
 }
 
 try {
+    if ($IPAddress) {
+        if (-not $PrefixLength -or -not $Gateway) {
+            throw "-IPAddress needs -PrefixLength and -Gateway."
+        }
+        $servers = @($DnsServers -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        Set-StaticIPAddress -IPAddress $IPAddress -PrefixLength $PrefixLength -Gateway $Gateway -DnsServers $servers `
+            -Timeout $NetworkTimeout -RetryInterval $NetworkRetryInterval
+    }
+
     # Wait until the network is identified, then set every connection profile to Private.
     # Continue after the timeout, so that Windows Remote Management is still configured.
     Write-Output 'Setting the network connection profiles to Private...'

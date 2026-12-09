@@ -41,7 +41,8 @@ file for its installer (Autoinstall, Kickstart, Preseed, or Photon). A new distr
 render the Kickstart template with a static IP and neither DNS servers nor a device name, and check that
 every Kickstart build passes the static IP to the installer at boot (`ip=`) in the same way.
 
-The `windows/` directory tests `scripts/windows/windows-init.ps1` and `scripts/windows/windows-vmtools.ps1`
+The `windows/` directory tests `scripts/windows/windows-init.ps1`, `scripts/windows/windows-vmtools.ps1`, and
+`ansible/roles/clean/files/windows-reset-network.ps1`
 with [Pester](https://pester.dev/) 6, mocking the commands that change the system. Run
 `Invoke-Pester tests/windows` in PowerShell. The `Tests` workflow runs them in Windows PowerShell 5.1, which
 runs the scripts during the Windows builds.

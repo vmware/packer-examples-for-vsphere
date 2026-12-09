@@ -168,10 +168,14 @@ menu:
         message: "all Windows Server 2025 Templates"
         build:
           path: "builds/windows/server/2025/"
+          var_files:
+            - "network.pkrvars.hcl"
       - entry: "Windows Server 2025 - Standard Only"
         message: "Microsoft Windows Server 2025 Standard Templates"
         build:
           path: "builds/windows/server/2025/"
+          var_files:
+            - "network.pkrvars.hcl"
           only:
             - vsphere-iso.windows-server-standard-dexp
             - vsphere-iso.windows-server-standard-core
@@ -179,6 +183,8 @@ menu:
         message: "Microsoft Windows Server 2025 Datacenter Templates"
         build:
           path: "builds/windows/server/2025/"
+          var_files:
+            - "network.pkrvars.hcl"
           only:
             - vsphere-iso.windows-server-datacenter-dexp
             - vsphere-iso.windows-server-datacenter-core
@@ -186,10 +192,14 @@ menu:
         message: "all Windows Server 2022 Templates"
         build:
           path: "builds/windows/server/2022/"
+          var_files:
+            - "network.pkrvars.hcl"
       - entry: "Windows Server 2022 - Standard Only"
         message: "Microsoft Windows Server 2022 Standard Templates"
         build:
           path: "builds/windows/server/2022/"
+          var_files:
+            - "network.pkrvars.hcl"
           only:
             - vsphere-iso.windows-server-standard-dexp
             - vsphere-iso.windows-server-standard-core
@@ -197,6 +207,8 @@ menu:
         message: "Microsoft Windows Server 2022 Datacenter Templates"
         build:
           path: "builds/windows/server/2022/"
+          var_files:
+            - "network.pkrvars.hcl"
           only:
             - vsphere-iso.windows-server-datacenter-dexp
             - vsphere-iso.windows-server-datacenter-core
@@ -204,10 +216,14 @@ menu:
         message: "all Windows Server 2019 Templates"
         build:
           path: "builds/windows/server/2019/"
+          var_files:
+            - "network.pkrvars.hcl"
       - entry: "Windows Server 2019 - Standard Only"
         message: "Microsoft Windows Server 2019 Standard Templates"
         build:
           path: "builds/windows/server/2019/"
+          var_files:
+            - "network.pkrvars.hcl"
           only:
             - vsphere-iso.windows-server-standard-dexp
             - vsphere-iso.windows-server-standard-core
@@ -215,6 +231,8 @@ menu:
         message: "Microsoft Windows Server 2019 Datacenter Templates"
         build:
           path: "builds/windows/server/2019/"
+          var_files:
+            - "network.pkrvars.hcl"
           only:
             - vsphere-iso.windows-server-datacenter-dexp
             - vsphere-iso.windows-server-datacenter-core
@@ -222,13 +240,19 @@ menu:
         message: "all Windows 11 Templates"
         build:
           path: "builds/windows/desktop/11/"
+          var_files:
+            - "network.pkrvars.hcl"
       - entry: "Windows 11 - Enterprise Only"
         build:
           path: "builds/windows/desktop/11/"
+          var_files:
+            - "network.pkrvars.hcl"
           only:
             - vsphere-iso.windows-desktop-ent
       - entry: "Windows 11 - Professional Only"
         build:
           path: "builds/windows/desktop/11/"
+          var_files:
+            - "network.pkrvars.hcl"
           only:
             - vsphere-iso.windows-desktop-pro

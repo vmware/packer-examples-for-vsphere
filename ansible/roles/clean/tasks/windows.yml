@@ -15,3 +15,12 @@
   loop_control:
     label: "{{ item.path }}"
   when: clean_packer_transcripts.files | length > 0
+
+# Runs last, so that the earlier tasks still have the network the build used. Only the persistent
+# configuration changes, so the connection to Packer stays up until the virtual machine shuts down.
+- name: Resetting the static IP address to DHCP.
+  when: reset_static_ip | default('') | length > 0
+  ansible.windows.win_powershell:
+    script: "{{ lookup('ansible.builtin.file', 'windows-reset-network.ps1') }}"
+    parameters:
+      IPAddress: "{{ reset_static_ip }}"
