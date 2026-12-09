@@ -12,6 +12,7 @@
 common_vm_version           = 21
 common_tools_upgrade_policy = true
 common_remove_cdrom         = true
+common_remote_cache_cleanup = true
 
 // Template and Content Library Settings
 common_template_conversion         = false
