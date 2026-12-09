@@ -171,10 +171,14 @@ You can add the environmental variables using the `set-envvars.sh` script.
     If an item of the same name exists in the target content library, Packer will update the
     existing item with the new version of OVF template.
 
-the VMware vSphere [product documentation][vsphere-tpm] for requirements and pre-requisites. The
-Microsoft Windows 11 machine image is not transferred to the content library by default. It is **not
-supported** to clone an encrypted virtual machine to the content library as an OVF Template. You can
-adjust the common content library settings to use VM Templates.
+???+ note "Microsoft Windows 11"
 
-[//]: Links
-[vsphere-tpm]: https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.vm_admin.doc/GUID-4DBF65A4-4BA0-4667-9725-AE9F047DE00A.html
+    Microsoft Windows 11 requires a virtual Trusted Platform Module (vTPM). Refer to the VMware
+    vSphere product documentation for requirements and prerequisites.
+
+    A virtual machine with a vTPM can't be imported to a content library as an OVF template or
+    exported as OVF. When `common_content_library_ovf` or `common_ovf_export_enabled` is `true`, the
+    build removes the vTPM after the virtual machine shuts down. Add a vTPM back to virtual machines
+    deployed from the OVF template to run Windows 11. To keep the vTPM, set
+    `common_content_library_ovf = false` to import a VM template instead, or set
+    `vm_remove_vtpm = false` to keep it in every case.

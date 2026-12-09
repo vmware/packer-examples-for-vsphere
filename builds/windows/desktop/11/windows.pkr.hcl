@@ -51,6 +51,9 @@ locals {
   manifest_path   = "${path.cwd}/manifests/"
   manifest_output = "${local.manifest_path}${local.manifest_date}.json"
   ovf_export_path = "${path.cwd}/artifacts/"
+  remove_vtpm = var.vm_remove_vtpm != null ? var.vm_remove_vtpm : var.vm_vtpm && (
+    (var.common_content_library_enabled && var.common_content_library_ovf) || var.common_ovf_export_enabled
+  )
   // The settings of each edition. The keys are the source names in the build block.
   editions = {
     "windows-desktop-pro" = {
@@ -126,6 +129,7 @@ source "vsphere-iso" "windows-desktop" {
   video_ram            = var.vm_video_ram
   displays             = var.vm_video_displays
   vTPM                 = var.vm_vtpm
+  remove_vtpm          = local.remove_vtpm
   cdrom_type           = var.vm_cdrom_type
   disk_controller_type = var.vm_disk_controller_type
   storage {
@@ -168,7 +172,17 @@ source "vsphere-iso" "windows-desktop" {
   winrm_timeout  = var.communicator_timeout
 
   // Template and Content Library Settings
-  convert_to_template = true
+  convert_to_template = var.common_template_conversion
+  dynamic "content_library_destination" {
+    for_each = var.common_content_library_enabled ? [1] : []
+    content {
+      library     = var.common_content_library
+      description = local.build_description
+      ovf         = var.common_content_library_ovf
+      destroy     = var.common_content_library_destroy
+      skip_import = var.common_content_library_skip_export
+    }
+  }
 }
 
 //  BLOCK: build
