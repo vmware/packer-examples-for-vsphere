@@ -16,7 +16,7 @@ vm_guest_os_version = "10.3"
 vm_guest_os_type = "rockylinux_64Guest"
 
 // Virtual Machine Hardware Settings
-vm_firmware = "efi"
+vm_firmware = "efi-secure"
 
 // Removable Media Settings
 iso_datastore_path       = "iso/linux/rocky-linux/10/amd64"
