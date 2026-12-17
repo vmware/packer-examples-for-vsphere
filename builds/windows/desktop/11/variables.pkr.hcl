@@ -544,6 +544,12 @@ variable "build_key" {
   }
 }
 
+variable "build_ssh_password_authentication" {
+  type        = bool
+  description = "Keep SSH password authentication on in the Linux templates. Not used by the Windows builds."
+  default     = true
+}
+
 // Communicator Credentials
 
 variable "communicator_port" {

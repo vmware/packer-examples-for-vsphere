@@ -1,4 +1,12 @@
 ---
+# Task for turning off SSH password authentication.
+# Checked with the host keys, so it runs before the tasks that remove them.
+- name: Turning off SSH password authentication.
+  ansible.builtin.include_tasks: ssh.yml
+  when:
+    - ansible_facts['os_family'] != "Windows"
+    - not (ssh_password_authentication | default(true) | bool)
+
 - name: "{{ clean_task_name }}"
   ansible.builtin.include_tasks: "{{ ansible_facts['os_family'] | lower }}.yml"
   when: ansible_facts['os_family'] in ['Debian', 'RedHat', 'Suse']

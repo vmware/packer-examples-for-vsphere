@@ -233,6 +233,7 @@ build {
       "--extra-vars", "ansible_username=${var.ansible_username}",
       "--extra-vars", "ansible_key='${var.ansible_key}'",
       "--extra-vars", "enable_cloudinit=${var.vm_guest_os_cloudinit}",
+      "--extra-vars", "ssh_password_authentication=${var.build_ssh_password_authentication}",
       "--extra-vars", "reset_static_ip=${local.reset_static_ip}",
     ]
   }

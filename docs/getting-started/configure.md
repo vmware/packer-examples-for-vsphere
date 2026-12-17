@@ -101,6 +101,22 @@ Your public key has been saved in /Users/example/.ssh/id_ecdsa.pub.
 The content of the public key, `build_key`, is added the key to the `~/.ssh/authorized_keys` file of
 the `build_username` on the Linux guest operating systems.
 
+The Linux templates keep SSH password authentication on by default. To allow only public key
+authentication in the templates, set `build_ssh_password_authentication` to `false`.
+
+```hcl title="config/build.pkrvars.hcl"
+build_ssh_password_authentication = false
+```
+
+The build still signs in with the `build_password`, and turns off password and keyboard-interactive
+authentication at its end. With cloud-init, the templates also set `ssh_pwauth: false`, which the
+user data of a virtual machine can override.
+
+!!! warning "Public Keys"
+
+    Make sure that the accounts you sign in with have a public key, such as the `build_key` or the
+    `ansible_key`, before you turn off password authentication.
+
 ### Ansible
 
 Edit the `config/ansible.pkrvars.hcl` file to configure the credentials for the Ansible account on

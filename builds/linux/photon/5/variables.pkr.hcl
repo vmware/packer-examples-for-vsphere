@@ -439,6 +439,12 @@ variable "build_key" {
   }
 }
 
+variable "build_ssh_password_authentication" {
+  type        = bool
+  description = "Keep SSH password authentication on in the template. Set to false to allow only key authentication."
+  default     = true
+}
+
 variable "communicator_proxy_host" {
   type        = string
   description = "The proxy server to use for SSH connection. (Optional)"

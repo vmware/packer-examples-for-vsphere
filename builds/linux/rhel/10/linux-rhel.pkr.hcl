@@ -235,6 +235,7 @@ build {
       "--extra-vars", "ansible_username=${var.ansible_username}",
       "--extra-vars", "ansible_key='${var.ansible_key}'",
       "--extra-vars", "enable_cloudinit=${var.vm_guest_os_cloudinit}",
+      "--extra-vars", "ssh_password_authentication=${var.build_ssh_password_authentication}",
       "--extra-vars", "reset_static_ip=${local.reset_static_ip}",
       "--extra-vars", "rhsm_activation_key=\"\\u007b\\u007b lookup('ansible.builtin.env', 'RHSM_ACTIVATION_KEY') \\u007d\\u007d\"",
       "--extra-vars", "rhsm_organization=\"\\u007b\\u007b lookup('ansible.builtin.env', 'RHSM_ORGANIZATION') \\u007d\\u007d\"",

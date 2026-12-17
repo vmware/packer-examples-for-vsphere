@@ -80,3 +80,23 @@ setup() {
     return 1
   }
 }
+
+@test "every Linux build keeps SSH password authentication on by default and passes the setting to Ansible" {
+  local dir failed=() count=0
+  while IFS= read -r dir; do
+    count=$((count + 1))
+    if ! awk '/^variable "build_ssh_password_authentication" \{/{v=1} v&&/^ *type += bool *$/{t=1} v&&/^ *default += true *$/{d=1} v&&/^\}/{exit} END{exit !(t&&d)}' "$dir/variables.pkr.hcl" ||
+      ! grep -qE '^ *"--extra-vars", "ssh_password_authentication=\$\{var\.build_ssh_password_authentication\}",$' "$dir"/*.pkr.hcl; then
+      failed+=("${dir#"$BUILDS"/}")
+    fi
+  done < <(find "$BUILDS/linux" -name variables.pkr.hcl -exec dirname {} \; | sort)
+  [ "$count" -gt 0 ]
+  grep -qE '^build_ssh_password_authentication += true$' "$BUILDS/build.pkrvars.hcl.example" ||
+    failed+=("build.pkrvars.hcl.example")
+  grep -qE '^ +ssh_password_authentication: true$' "$ROOT/ansible/linux-playbook.yml" ||
+    failed+=("ansible/linux-playbook.yml")
+  [ "${#failed[@]}" -eq 0 ] || {
+    printf 'build_ssh_password_authentication is not a bool that defaults to true, or is not passed to Ansible: %s\n' "${failed[@]}"
+    return 1
+  }
+}
