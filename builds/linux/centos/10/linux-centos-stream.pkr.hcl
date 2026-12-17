@@ -17,15 +17,15 @@ packer {
   required_plugins {
     vsphere = {
       source  = "github.com/vmware/vsphere"
-      version = ">= 2.5.1"
+      version = ">= 2.5.1, < 3.0.0"
     }
     ansible = {
       source  = "github.com/hashicorp/ansible"
-      version = ">= 1.1.6"
+      version = ">= 1.1.6, < 2.0.0"
     }
     git = {
       source  = "github.com/ethanmdavidson/git"
-      version = ">= 0.6.7"
+      version = ">= 0.6.7, < 0.7.0"
     }
   }
 }
