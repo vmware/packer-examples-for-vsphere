@@ -61,12 +61,17 @@
       changed_when: true
       when: ansible_facts['distribution'] == 'Ubuntu' and (ansible_facts['distribution_major_version'] | int) >= 24
 
-- name: Replacing dhcp with static for Debian
-  ansible.builtin.lineinfile:
-    path: /etc/network/interfaces
-    regexp: ^iface ens192 inet dhcp
-    state: absent
+# Task for removing the installer network configuration for cloud-init.
+# Removes the DHCP configuration that the installer writes for the network
+# interface, so that only cloud-init configures the network.
+- name: Removing the installer network configuration for cloud-init.
   when: enable_cloudinit == 'true' and ansible_facts['distribution'] == 'Debian'
+  block:
+    - name: Removing the installer network configuration for cloud-init.
+      ansible.builtin.lineinfile:
+        path: /etc/network/interfaces
+        regexp: '^iface (?!lo\s)\S+ inet6? (dhcp|auto)\s*$'
+        state: absent
 
 # Task for setting SSH keys to regenerate.
 - name: Setting SSH keys to regenerate.
