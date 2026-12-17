@@ -10,7 +10,7 @@ terraform {
   required_providers {
     vsphere = {
       source  = "vmware/vsphere"
-      version = ">= 2.18.0"
+      version = ">= 2.18.0, < 3.0.0"
     }
   }
   required_version = ">= 1.16.0"

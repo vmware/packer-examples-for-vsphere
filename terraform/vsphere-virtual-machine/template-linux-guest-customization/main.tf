@@ -23,11 +23,6 @@ data "vsphere_compute_cluster" "cluster" {
   datacenter_id = data.vsphere_datacenter.datacenter.id
 }
 
-data "vsphere_resource_pool" "pool" {
-  name          = format("%s%s", data.vsphere_compute_cluster.cluster.name, "/Resources")
-  datacenter_id = data.vsphere_datacenter.datacenter.id
-}
-
 data "vsphere_datastore" "datastore" {
   name          = var.vsphere_datastore
   datacenter_id = data.vsphere_datacenter.datacenter.id
@@ -47,7 +42,7 @@ resource "vsphere_virtual_machine" "vm" {
   efi_secure_boot_enabled = var.vm_efi_secure_boot_enabled
   guest_id                = data.vsphere_virtual_machine.template.guest_id
   datastore_id            = data.vsphere_datastore.datastore.id
-  resource_pool_id        = data.vsphere_resource_pool.pool.id
+  resource_pool_id        = data.vsphere_compute_cluster.cluster.resource_pool_id
   network_interface {
     network_id = data.vsphere_network.network.id
   }

@@ -11,6 +11,10 @@
 variable "vsphere_server" {
   type        = string
   description = "The fully qualified domain name or IP address of the vCenter Server instance. (e.g. sfo-m01-vc01.sfo.example.com)"
+  validation {
+    condition     = length(trimspace(var.vsphere_server)) > 0 && !can(regex("^[a-z]+://", var.vsphere_server))
+    error_message = "The vsphere_server must be the FQDN or IP address of vCenter Server, without https://."
+  }
 }
 
 variable "vsphere_username" {
@@ -41,4 +45,8 @@ variable "packer_vsphere_role" {
 variable "packer_vsphere_privileges" {
   type        = list(string)
   description = "The vSphere privileges for the HashiCorp Packer to VMware vSphere custom role."
+  validation {
+    condition     = length(var.packer_vsphere_privileges) > 0
+    error_message = "The packer_vsphere_privileges must list at least one privilege."
+  }
 }
