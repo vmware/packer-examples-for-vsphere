@@ -4,8 +4,8 @@
 
 /*
     DESCRIPTION:
-    Proxy variables used for Linux builds. (Optional)
-    - Variables are passed to and used by configuration scripts.
+    Proxy variables for the communicator and for the guest operating system. (Optional)
+    - The guest proxy is used to download packages and updates during the build and isn't kept.
 */
 
 // Proxy Credentials
@@ -13,3 +13,7 @@
 // communicator_proxy_port     = 8080
 // communicator_proxy_username = "packer"
 // communicator_proxy_password = "_P@cker_Ex#mple$_"
+
+// Guest Proxy
+// guest_proxy_url = "http://proxy.example.com:3128"
+// guest_no_proxy  = ".example.com,172.16.11.0/24"

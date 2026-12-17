@@ -25,6 +25,64 @@
           powercfg /setactive SCHEME_CURRENT
       }
 
+# Windows Update searches through the WinHTTP proxy, not the environment. The clean role resets it.
+# WinHTTP can't sign in to a proxy, so only the host and port are used. The bypass list is translated
+# from guest_no_proxy because WinHTTP rejects a leading dot and a CIDR prefix.
+- name: Setting the WinHTTP proxy for the build.
+  when: guest_proxy_url | length > 0
+  block:
+    - name: Translating the bypass list for WinHTTP.
+      ansible.builtin.include_tasks: winhttp-bypass.yml
+
+    - name: Applying the WinHTTP proxy.
+      ansible.windows.win_command:
+        argv:
+          - netsh
+          - winhttp
+          - set
+          - proxy
+          - proxy-server={{ base_proxy_host }}:{{ base_proxy_port }}
+          - bypass-list={{ base_proxy_bypass | default(['<local>']) | join(';') }}
+      vars:
+        base_proxy_host: "{{ guest_proxy_url | urlsplit('hostname') }}"
+        base_proxy_port: "{{ guest_proxy_url | urlsplit('port') or (443 if guest_proxy_url | urlsplit('scheme') == 'https' else 80) }}"
+      changed_when: true
+
+    # Delivery Optimization downloads the update files and ignores the WinHTTP proxy when a user is
+    # signed in, so the Windows proxy is also set for the whole device. The clean role removes it.
+    - name: Making the Windows proxy settings apply to the whole device.
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings
+        name: ProxySettingsPerUser
+        data: 0
+        type: dword
+
+    - name: Applying the Windows proxy.
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings
+        name: "{{ item.name }}"
+        data: "{{ item.data }}"
+        type: "{{ item.type }}"
+      loop:
+        - { name: ProxyEnable, data: 1, type: dword }
+        - { name: ProxyServer, data: "{{ base_proxy_host }}:{{ base_proxy_port }}", type: string }
+        - { name: ProxyOverride, data: "{{ base_proxy_bypass | default(['<local>']) | join(';') }}", type: string }
+      loop_control:
+        label: "{{ item.name }}"
+      vars:
+        base_proxy_host: "{{ guest_proxy_url | urlsplit('hostname') }}"
+        base_proxy_port: "{{ guest_proxy_url | urlsplit('port') or (443 if guest_proxy_url | urlsplit('scheme') == 'https' else 80) }}"
+
+    # The update services read the proxy when they start, and they are already running.
+    - name: Restarting the update services to use the proxy.
+      ansible.windows.win_service:
+        name: "{{ item }}"
+        state: restarted
+      loop:
+        - DoSvc
+        - BITS
+        - wuauserv
+
 - name: Updating the operating system.
   ansible.windows.win_updates:
     category_names:

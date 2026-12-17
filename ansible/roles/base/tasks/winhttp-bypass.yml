@@ -1,0 +1,10 @@
+# guest_no_proxy uses the Linux no_proxy form. WinHTTP rejects a leading dot and a CIDR prefix,
+# and Windows Update then fails the search with 0x80070057. Translate each entry first.
+- name: Translating the bypass list for WinHTTP.
+  ansible.builtin.set_fact:
+    base_proxy_bypass: "{{ base_proxy_bypass | default(['<local>']) + base_proxy_bypass_items }}"
+  loop: "{{ guest_no_proxy.split(',') | map('trim') | reject('equalto', '') }}"
+  loop_control:
+    label: "{{ item }}"
+  vars:
+    base_proxy_bypass_items: "{{ lookup('ansible.builtin.template', 'winhttp-bypass-item.j2').splitlines() | map('trim') | select | list }}"

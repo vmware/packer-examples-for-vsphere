@@ -3,6 +3,10 @@
   debugger: never
   gather_facts: true
   hosts: all
+  vars:
+    # The proxy for the build. The base role sets it as the WinHTTP proxy, and the clean role resets it.
+    guest_proxy_url: "{{ lookup('ansible.builtin.env', 'GUEST_PROXY_URL') }}"
+    guest_no_proxy: "{{ lookup('ansible.builtin.env', 'GUEST_NO_PROXY') }}"
   roles:
     - base
     - configure

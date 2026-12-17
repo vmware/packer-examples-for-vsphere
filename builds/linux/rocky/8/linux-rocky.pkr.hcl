@@ -224,6 +224,8 @@ build {
     roles_path             = "${local.repo_root}/ansible/roles"
     ansible_env_vars = [
       "ANSIBLE_CONFIG=${local.repo_root}/ansible/ansible.cfg",
+      "GUEST_PROXY_URL=${var.guest_proxy_url == null ? "" : var.guest_proxy_url}",
+      "GUEST_NO_PROXY=${var.guest_no_proxy}",
       "ANSIBLE_PYTHON_INTERPRETER=/usr/bin/python3.11"
     ]
     extra_arguments = [
