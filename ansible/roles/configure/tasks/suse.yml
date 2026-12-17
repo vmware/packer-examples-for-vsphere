@@ -73,10 +73,23 @@
         dest: /etc/cloud/cloud.cfg.d/90_dpkg.cfg
         mode: "0644"
 
-- name: Enable the cloud-init daemon.
+# Tasks for enabling the cloud-init services.
+# Not started, so that cloud-init doesn't apply its fallback DHCP configuration during the build.
+- name: Enabling the cloud-init services.
   when: enable_cloudinit == 'true'
   ansible.builtin.systemd:
-    name: cloud-init
-    state: started
+    name: "{{ item }}"
     enabled: true
     daemon_reload: true
+  loop:
+    - cloud-init-local
+    - cloud-init
+    - cloud-config
+    - cloud-final
+
+# Task for cleaning the cloud-init state.
+# So that a deployed virtual machine reads its own datasource.
+- name: Cleaning the cloud-init state.
+  when: enable_cloudinit == 'true'
+  ansible.builtin.command: cloud-init clean --logs
+  changed_when: true
