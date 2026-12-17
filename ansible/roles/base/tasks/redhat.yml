@@ -35,18 +35,6 @@
         key: "https://dl.fedoraproject.org/pub/epel/RPM-GPG-KEY-EPEL-{{ ansible_facts['distribution_major_version'] }}"
         state: present
 
-    - name: Installing EPEL repository.
-      ansible.builtin.dnf:
-        name: "https://dl.fedoraproject.org/pub/epel/epel-release-latest-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
-        state: present
-
-    - name: Importing all RPM GPG keys.
-      ansible.builtin.shell: |
-        for key in /etc/pki/rpm-gpg/RPM-GPG-KEY-*; do
-          rpm --import "$key"
-        done
-      changed_when: false
-
 - name: Checking the Red Hat Subscription Manager status.
   when: ansible_facts['distribution'] == 'RedHat'
   ansible.builtin.command:
@@ -56,94 +44,39 @@
   changed_when: false
 
 # Tasks for AlmaLinux.
-- name: Tasks for AlmaLinux
+- name: Upgrade almalinux-release package.
   when: ansible_facts['distribution'] == 'AlmaLinux'
   become: true
-  block:
-    - name: Upgrade almalinux-release package.
-      ansible.builtin.dnf:
-        name: almalinux-release
-        state: latest # noqa package-latest
+  ansible.builtin.dnf:
+    name: almalinux-release
+    state: latest # noqa package-latest
 
-    - name: Installing EPEL repository.
-      ansible.builtin.dnf:
-        name: epel-release
-        state: present
-
-    - name: Importing all RPM GPG keys.
-      ansible.builtin.shell: |
-        for key in /etc/pki/rpm-gpg/RPM-GPG-KEY-*; do
-          rpm --import "$key"
-        done
-      changed_when: false
-
-    - name: Installing cloud-init.
-      when: enable_cloudinit == 'true' and (ansible_facts['distribution_version'] | int) >= 8
-      ansible.builtin.dnf:
-        name: cloud-init
-        state: latest # noqa package-latest
-
-# Tasks for Rocky Linux.
-- name: Tasks for Rocky Linux
-  when: ansible_facts['distribution'] == 'Rocky'
+# The package that adds the EPEL repository differs by distribution (base_epel_release).
+- name: Installing EPEL repository.
+  when: ansible_facts['distribution'] in base_epel_release
   become: true
-  block:
-    - name: Installing EPEL repository.
-      ansible.builtin.dnf:
-        name: epel-release
-        state: present
-
-    - name: Importing all RPM GPG keys.
-      ansible.builtin.shell: |
-        for key in /etc/pki/rpm-gpg/RPM-GPG-KEY-*; do
-          rpm --import "$key"
-        done
-      changed_when: false
-
-# Tasks for CentOS.
-- name: Tasks for CentOS
-  when: ansible_facts['distribution'] == 'CentOS'
-  become: true
-  block:
-    - name: Installing EPEL repository.
-      ansible.builtin.dnf:
-        name: epel-release
-        state: present
-
-    - name: Importing all RPM GPG keys.
-      ansible.builtin.shell: |
-        for key in /etc/pki/rpm-gpg/RPM-GPG-KEY-*; do
-          rpm --import "$key"
-        done
-      changed_when: false
-
-# Tasks for Oracle Linux.
-- name: Tasks for Oracle Linux
-  when: ansible_facts['distribution'] == 'OracleLinux'
-  become: true
-  block:
-    - name: Installing EPEL repository.
-      ansible.builtin.dnf:
-        name: "oracle-epel-release-el{{ ansible_facts['distribution_major_version'] }}"
-        state: present
-
-    - name: Importing all RPM GPG keys.
-      ansible.builtin.shell: |
-        for key in /etc/pki/rpm-gpg/RPM-GPG-KEY-*; do
-          rpm --import "$key"
-        done
-      changed_when: false
+  ansible.builtin.dnf:
+    name: "{{ base_epel_release[ansible_facts['distribution']] }}"
+    state: present
 
 # Tasks for updating the operating system and installing additional packages.
 - name: Updating the operating system and installing additional packages.
   when: (ansible_facts['distribution'] == 'Fedora') or (ansible_facts['os_family'] == 'RedHat' and (ansible_facts['distribution_major_version'] | int) >= 8)
   block:
-    - name: Importing all RPM GPG keys before OS update.
+    # The keys of the distribution and of EPEL, so that the update doesn't stop to ask for them.
+    # rpm --import is used instead of ansible.builtin.rpm_key, which checks only the first key in a file,
+    # so it skips the other keys in a file whose first key is already imported.
+    - name: Finding the RPM GPG keys.
+      ansible.builtin.find:
+        paths: /etc/pki/rpm-gpg
+        patterns: RPM-GPG-KEY-*
+      register: base_rpm_gpg_keys
+
+    - name: Importing the RPM GPG keys.
+      when: base_rpm_gpg_keys.matched > 0
       become: true
-      ansible.builtin.shell: |
-        for key in /etc/pki/rpm-gpg/RPM-GPG-KEY-*; do
-          rpm --import "$key" 2>/dev/null || true
-        done
+      ansible.builtin.command:
+        argv: "{{ ['rpm', '--import'] + (base_rpm_gpg_keys.files | map(attribute='path') | sort) }}"
       changed_when: false
 
     - name: Updating the operating system.
@@ -160,7 +93,7 @@
         state: latest # noqa package-latest
 
     - name: Installing cloud-init.
-      when: enable_cloudinit == 'true' and (ansible_facts['distribution_version'] | int) >= 8
+      when: enable_cloudinit | bool and (ansible_facts['distribution_version'] | int) >= 8
       become: true
       ansible.builtin.dnf:
         name: cloud-init
