@@ -246,6 +246,27 @@ RHEL_ISO=linux/red-hat-enterprise-linux/10/amd64/rhel-test.iso
   [ -f "$TMP/iso/linux/test-linux/1/arm64/test-1-arm64.iso" ]
 }
 
+@test "download.sh selects a version by its key, and saves the ISO under its version name" {
+  # Ubuntu versions are keyed 24.04 and named 24-04-LTS, which names the ISO directory and file.
+  jq --arg sum "$(checksum "$SERVER/test-1-amd64.iso")" '.os[0].distributions += [{
+    "description": "Test Ubuntu",
+    "versions": { "24.04": [{ "version": "24-04-LTS", "architectures": [{
+      "architecture": "amd64",
+      "download_link": "https://mirror.example.com/test-1-amd64.iso",
+      "checksum_algorithm": "sha256",
+      "checksum": $sum
+    }] }] }
+  }] | .settings.rename_iso = true' "$TMP/project.json" >"$TMP/versions.json"
+  run_download 'q\n' "$SCRIPT" --json "$TMP/versions.json" --os Linux --dist "Test Ubuntu"
+  [[ "$output" == *"1: Test Ubuntu 24.04"* ]] || false
+  run_download '' "$SCRIPT" --json "$TMP/versions.json" --os Linux --dist "Test Ubuntu" --version 24.04 --auto-continue
+  [ "$status" -eq 0 ]
+  [ -f "$TMP/iso/linux/test-ubuntu/24-04-lts/amd64/test-ubuntu-24-04-lts-x86-64.iso" ]
+  run_download '' "$SCRIPT" --json "$TMP/versions.json" --os Linux --dist "Test Ubuntu" --version 24-04-LTS --auto-continue
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"Unsupported version: 24-04-LTS."* ]] || false
+}
+
 ## Verification
 ###############################################################################
 @test "download.sh fails verification and removes the ISO on a checksum mismatch" {

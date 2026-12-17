@@ -84,9 +84,9 @@ Download the guest operating system ISOs using the download script (`./download.
       ```shell
       Select a version:
 
-      1: Ubuntu Server 26-04-LTS
-      2: Ubuntu Server 24-04-LTS
-      3: Ubuntu Server 22-04-LTS
+      1: Ubuntu Server 26.04
+      2: Ubuntu Server 24.04
+      3: Ubuntu Server 22.04
 
       Enter b to go back, or q to quit.
 
@@ -128,7 +128,7 @@ You can use the following options with the script.
 | `--json`          | `-j`, `-J` | Specify the project file. Defaults to `project.json` next to this script. |
 | `--os`            |            | Specify the guest operating system (e.g., `Linux`, `Windows`).            |
 | `--dist`          |            | Specify the distribution (e.g., `Ubuntu Server`, `Windows Server`).       |
-| `--version`       |            | Specify the version (e.g., `24-04-LTS`, `2025`).                          |
+| `--version`       |            | Specify the version (e.g., `24.04`, `2025`).                              |
 | `--arch`          |            | Specify the architecture (e.g., `amd64`).                                 |
 | `--auto-continue` |            | Download without prompts.                                                 |
 
@@ -142,7 +142,7 @@ verified, 1 when the download or the verification fails, and 2 when an option is
 supported.
 
 ```shell
-./download.sh --os Linux --dist "Ubuntu Server" --version 26-04-LTS --auto-continue
+./download.sh --os Linux --dist "Ubuntu Server" --version 26.04 --auto-continue
 ```
 
 Red Hat Enterprise Linux is downloaded with the Red Hat Subscription Manager API. The script prompts

@@ -112,7 +112,7 @@ show_help() {
     printf '                       Defaults to project.json next to this script.\n'
     printf '  --os                 Specify the guest operating system (e.g., Linux, Windows).\n'
     printf '  --dist               Specify the distribution (e.g., Ubuntu Server, Windows Server).\n'
-    printf '  --version            Specify the version (e.g., 24-04-LTS, 2025).\n'
+    printf '  --version            Specify the version (e.g., 24.04, 2025).\n'
     printf '  --arch               Specify the architecture (e.g., amd64, arm64).\n'
     printf '  --auto-continue      Download without prompts.\n'
     printf '                       Requires --os, --dist, and --version, and --arch when a version\n'
@@ -347,19 +347,26 @@ list_dists() {
 }
 
 list_versions() {
-    jq -r --arg os "$os" --arg dist "$dist" "$dist_filter"' | .versions[][] | .version' "$json_path" | sort -V -r
+    jq -r --arg os "$os" --arg dist "$dist" "$dist_filter"' | .versions | keys[]' "$json_path" | sort -V -r
 }
 
 list_archs() {
     jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" \
-        "$dist_filter"' | .versions[][] | select(.version == $version) | .architectures[].architecture' "$json_path"
+        "$dist_filter"' | .versions[$version][]? | .architectures[].architecture' "$json_path"
 }
 
 # Prints the selected architecture entry from the project file as JSON.
 arch_entry() {
     jq -c --arg os "$os" --arg dist "$dist" --arg version "$version" --arg arch "$arch" \
-        "$dist_filter"' | .versions[][] | select(.version == $version) | .architectures[] | select(.architecture == $arch)' \
+        "$dist_filter"' | .versions[$version][]? | .architectures[] | select(.architecture == $arch)' \
         "$json_path" | head -n 1
+}
+
+# Prints the version field of the selected version, such as 26-04-LTS for 26.04, which names the
+# ISO directory and the renamed file.
+version_name() {
+    jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" \
+        "$dist_filter"' | .versions[$version][0].version // $version' "$json_path" | head -n 1
 }
 
 # Prints a field of the architecture entry, or nothing if it is missing.
@@ -635,8 +642,8 @@ verify_download() {
 rename_file() {
     local iso_name
     case "$arch" in
-    amd64) iso_name=$(lower "$dist-$version-x86-64.iso" | tr ' ' '-') ;;
-    arm64) iso_name=$(lower "$dist-$version-aarch64.iso" | tr ' ' '-') ;;
+    amd64) iso_name=$(lower "$dist-$(version_name)-x86-64.iso" | tr ' ' '-') ;;
+    arm64) iso_name=$(lower "$dist-$(version_name)-aarch64.iso" | tr ' ' '-') ;;
     *)
         print_message error "Unsupported architecture: \033[34m$arch\033[0m\n"
         return 0
@@ -657,7 +664,7 @@ download_iso() {
     entry=$(arch_entry)
     checksum_value=$(entry_field "$entry" checksum)
     checksum_algorithm=$(lower "$(entry_field "$entry" checksum_algorithm)")
-    download_dir="$iso_base_path/$(lower "$os/$dist/$version/$arch" | tr ' ' '-')"
+    download_dir="$iso_base_path/$(lower "$os/$dist/$(version_name)/$arch" | tr ' ' '-')"
 
     # Find the download link and filename.
     if [[ "$dist" == *"Red Hat"* ]]; then
