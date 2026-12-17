@@ -32,12 +32,17 @@ packer {
 //  BLOCK: data
 //  Defines the data sources.
 
-data "git-repository" "cwd" {}
+// The repository that contains this build. The paths below are relative to it, so a build can be
+// started from any working directory.
+data "git-repository" "cwd" {
+  path = abspath("${path.root}/../../../..")
+}
 
 //  BLOCK: locals
 //  Defines the local variables.
 
 locals {
+  repo_root         = abspath("${path.root}/../../../..")
   build_by          = "Built by: HashiCorp Packer ${packer.version}"
   build_date        = formatdate("YYYY-MM-DD hh:mm ZZZ", timestamp())
   build_version     = data.git-repository.cwd.head
@@ -48,9 +53,9 @@ locals {
     tools           = "[] /vmimages/tools-isoimages/${var.vm_guest_os_family}.iso"
   }
   manifest_date   = formatdate("YYYYMMDD'T'hhmmss'Z'", timestamp())
-  manifest_path   = "${path.cwd}/manifests/"
+  manifest_path   = "${local.repo_root}/manifests/"
   manifest_output = "${local.manifest_path}${local.manifest_date}.json"
-  ovf_export_path = "${path.cwd}/artifacts/"
+  ovf_export_path = "${local.repo_root}/artifacts"
   remove_vtpm = var.vm_remove_vtpm != null ? var.vm_remove_vtpm : var.vm_vtpm && (
     (var.common_content_library_enabled && var.common_content_library_ovf) || var.common_ovf_export_enabled
   )
@@ -150,7 +155,7 @@ source "vsphere-iso" "windows-desktop" {
   // Removable Media Settings
   iso_paths = var.common_iso_content_library_enabled ? [local.iso_paths.content_library, local.iso_paths.tools] : [local.iso_paths.datastore, local.iso_paths.tools]
   cd_files = [
-    "${path.cwd}/scripts/${var.vm_guest_os_family}/"
+    "${local.repo_root}/scripts/${var.vm_guest_os_family}/"
   ]
 
   // Boot and Provisioning Settings
@@ -228,13 +233,13 @@ build {
 
   provisioner "ansible" {
     user                   = var.build_username
-    galaxy_file            = "${path.cwd}/ansible/windows-requirements.yml"
+    galaxy_file            = "${local.repo_root}/ansible/windows-requirements.yml"
     galaxy_force_with_deps = true
     use_proxy              = false
-    playbook_file          = "${path.cwd}/ansible/windows-playbook.yml"
-    roles_path             = "${path.cwd}/ansible/roles"
+    playbook_file          = "${local.repo_root}/ansible/windows-playbook.yml"
+    roles_path             = "${local.repo_root}/ansible/roles"
     ansible_env_vars = [
-      "ANSIBLE_CONFIG=${path.cwd}/ansible/ansible.cfg",
+      "ANSIBLE_CONFIG=${local.repo_root}/ansible/ansible.cfg",
       "OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES",
       "BUILD_PASSWORD=${var.build_password}",
     ]

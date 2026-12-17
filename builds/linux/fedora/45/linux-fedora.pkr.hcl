@@ -32,12 +32,17 @@ packer {
 //  BLOCK: data
 //  Defines the data sources.
 
-data "git-repository" "cwd" {}
+// The repository that contains this build. The paths below are relative to it, so a build can be
+// started from any working directory.
+data "git-repository" "cwd" {
+  path = abspath("${path.root}/../../../..")
+}
 
 //  BLOCK: locals
 //  Defines the local variables.
 
 locals {
+  repo_root         = abspath("${path.root}/../../../..")
   build_by          = "Built by: HashiCorp Packer ${packer.version}"
   build_date        = formatdate("YYYY-MM-DD hh:mm ZZZ", timestamp())
   build_version     = data.git-repository.cwd.head
@@ -47,9 +52,9 @@ locals {
     datastore       = "[${var.common_iso_datastore}] ${var.iso_datastore_path}/${var.iso_file}"
   }
   manifest_date   = formatdate("YYYYMMDD'T'hhmmss'Z'", timestamp())
-  manifest_path   = "${path.cwd}/manifests/"
+  manifest_path   = "${local.repo_root}/manifests/"
   manifest_output = "${local.manifest_path}${local.manifest_date}.json"
-  ovf_export_path = "${path.cwd}/artifacts/${local.vm_name}"
+  ovf_export_path = "${local.repo_root}/artifacts/${local.vm_name}"
   data_source_content = {
     "/ks.cfg" = templatefile("${abspath(path.root)}/data/ks.pkrtpl.hcl", {
       build_username           = var.build_username
@@ -213,12 +218,12 @@ build {
 
   provisioner "ansible" {
     user                   = var.build_username
-    galaxy_file            = "${path.cwd}/ansible/linux-requirements.yml"
+    galaxy_file            = "${local.repo_root}/ansible/linux-requirements.yml"
     galaxy_force_with_deps = true
-    playbook_file          = "${path.cwd}/ansible/linux-playbook.yml"
-    roles_path             = "${path.cwd}/ansible/roles"
+    playbook_file          = "${local.repo_root}/ansible/linux-playbook.yml"
+    roles_path             = "${local.repo_root}/ansible/roles"
     ansible_env_vars = [
-      "ANSIBLE_CONFIG=${path.cwd}/ansible/ansible.cfg",
+      "ANSIBLE_CONFIG=${local.repo_root}/ansible/ansible.cfg",
       "ANSIBLE_PYTHON_INTERPRETER=/usr/bin/python3"
     ]
     extra_arguments = [
