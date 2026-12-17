@@ -4,26 +4,25 @@
 
 ##############################################################################
 ##
-## Auto-generated .gitlab-ci.yml for building Packer Example for vSphere
+## Generated .gitlab-ci.yml for building Packer Examples for vSphere.
 ##
-## Do not modify this file directly, either:
+## Do not modify this file directly. It has a job for each enabled build in
+## project.json, and for each Windows version a job for all its editions.
+## Modify project.json or the template build-ci.tmpl, then run:
 ##
-##     - Modify the source build-ci.yaml.
-##     - Modify the template build-ci.tmpl.
+##     make update-gitlab-ci
 ##
-## then run the following command to re-create the .gitlab-ci.yml file:
+## or:
 ##
-##     gomplate -c build-ci.yaml -f build-ci.tmpl -o .gitlab-ci.yml
+##     gomplate -d project=project.json -f build-ci.tmpl -o .gitlab-ci.yml
 ##
 ##############################################################################
 
+stages:
+    - build
+
 variables:
-    SCRIPT_PATH: "${CI_PROJECT_DIR}"
     CONFIG_PATH: "${CI_PROJECT_DIR}/config"
-    INPUT_PATH: ""
-    BUILD_VARS: ""
-    EXTRA_VAR_FILES: ""
-    BUILD_ONLY: ""
 
 ##############################################################################
 
@@ -31,344 +30,322 @@ variables:
     stage: build
     #tags:
     #    - packer
+    variables:
+        BUILD_PATH: ""
+        VAR_FILES: ""
+        BUILD_ONLY: ""
+    rules:
+        # The builds are started by hand, and don't run in merge request pipelines.
+        - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+          when: never
+        - when: manual
+          allow_failure: true
+    # A stopped build leaves its virtual machine behind, so a newer pipeline doesn't stop it.
+    interruptible: false
+    timeout: 4h
     before_script:
-        - "packer init \"$INPUT_PATH\""
-        - "packer validate -var-file=\"$CONFIG_PATH/vsphere.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/build.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/ansible.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/proxy.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/common.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/$BUILD_VARS\" ${EXTRA_VAR_FILES} \"$INPUT_PATH\""
+        - packer init "$BUILD_PATH"
+        - packer validate $VAR_FILES "$BUILD_PATH"
     script:
-        - "packer build -force -on-error=cleanup -var-file=\"$CONFIG_PATH/vsphere.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/build.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/ansible.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/proxy.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/common.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/$BUILD_VARS\" ${EXTRA_VAR_FILES} ${BUILD_ONLY} \"$INPUT_PATH\""
-    when: manual
-
-##############################################################################
-
-VMware-Photon-OS-5:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/photon/5/"
-        BUILD_VARS: "linux-photon-5.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
-
-##############################################################################
-
-VMware-Photon-OS-4:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/photon/4/"
-        BUILD_VARS: "linux-photon-4.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
-
-##############################################################################
-
-Debian-13:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/debian/13/"
-        BUILD_VARS: "linux-debian-13.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
+        - packer build -force -on-error=cleanup $VAR_FILES $BUILD_ONLY "$BUILD_PATH"
+    artifacts:
+        paths:
+            - manifests/
 
 ##############################################################################
 
 Debian-12:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/debian/12/"
-        BUILD_VARS: "linux-debian-12.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/debian/12"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-debian-12.pkrvars.hcl"
 
 ##############################################################################
 
-Ubuntu-Server-26.04-LTS:
+Debian-13:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/ubuntu/26-04-lts/"
-        BUILD_VARS: "linux-ubuntu-26-04-lts.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
-
-##############################################################################
-
-Ubuntu-Server-24.04-LTS:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/ubuntu/24-04-lts/"
-        BUILD_VARS: "linux-ubuntu-24-04-lts.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/debian/13"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-debian-13.pkrvars.hcl"
 
 ##############################################################################
 
 Ubuntu-Server-22.04-LTS:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/ubuntu/22-04-lts/"
-        BUILD_VARS: "linux-ubuntu-22-04-lts.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/ubuntu/22-04-lts"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-ubuntu-22-04-lts.pkrvars.hcl"
+
+##############################################################################
+
+Ubuntu-Server-24.04-LTS:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/ubuntu/24-04-lts"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-ubuntu-24-04-lts.pkrvars.hcl"
+
+##############################################################################
+
+Ubuntu-Server-26.04-LTS:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/ubuntu/26-04-lts"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-ubuntu-26-04-lts.pkrvars.hcl"
 
 ##############################################################################
 
 Red-Hat-Enterprise-Linux-10:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/rhel/10/"
-        BUILD_VARS: "linux-rhel-10.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/rhsm.pkrvars.hcl"
-
-##############################################################################
-
-Red-Hat-Enterprise-Linux-9:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/rhel/9/"
-        BUILD_VARS: "linux-rhel-9.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/rhsm.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/rhel/10"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/rhsm.pkrvars.hcl -var-file=$CONFIG_PATH/linux-rhel-10.pkrvars.hcl"
 
 ##############################################################################
 
 Red-Hat-Enterprise-Linux-8:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/rhel/8/"
-        BUILD_VARS: "linux-rhel-8.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/rhsm.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/rhel/8"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/rhsm.pkrvars.hcl -var-file=$CONFIG_PATH/linux-rhel-8.pkrvars.hcl"
 
 ##############################################################################
 
-AlmaLinux-OS-10:
+Red-Hat-Enterprise-Linux-9:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/almalinux/10/"
-        BUILD_VARS: "linux-almalinux-10.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
-
-##############################################################################
-
-AlmaLinux-OS-9:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/almalinux/9/"
-        BUILD_VARS: "linux-almalinux-9.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
-
-##############################################################################
-
-AlmaLinux-OS-8:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/almalinux/8/"
-        BUILD_VARS: "linux-almalinux-8.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/rhel/9"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/rhsm.pkrvars.hcl -var-file=$CONFIG_PATH/linux-rhel-9.pkrvars.hcl"
 
 ##############################################################################
 
 Rocky-Linux-10:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/rocky/10/"
-        BUILD_VARS: "linux-rocky-10.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
-
-##############################################################################
-
-Rocky-Linux-9:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/rocky/9/"
-        BUILD_VARS: "linux-rocky-9.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/rocky/10"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-rocky-10.pkrvars.hcl"
 
 ##############################################################################
 
 Rocky-Linux-8:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/rocky/8/"
-        BUILD_VARS: "linux-rocky-8.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/rocky/8"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-rocky-8.pkrvars.hcl"
+
+##############################################################################
+
+Rocky-Linux-9:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/rocky/9"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-rocky-9.pkrvars.hcl"
+
+##############################################################################
+
+AlmaLinux-OS-10:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/almalinux/10"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-almalinux-10.pkrvars.hcl"
+
+##############################################################################
+
+AlmaLinux-OS-8:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/almalinux/8"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-almalinux-8.pkrvars.hcl"
+
+##############################################################################
+
+AlmaLinux-OS-9:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/almalinux/9"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-almalinux-9.pkrvars.hcl"
 
 ##############################################################################
 
 Oracle-Linux-10:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/oracle/10/"
-        BUILD_VARS: "linux-oracle-10.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
-
-##############################################################################
-
-Oracle-Linux-9:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/oracle/9/"
-        BUILD_VARS: "linux-oracle-9.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/oracle/10"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-oracle-10.pkrvars.hcl"
 
 ##############################################################################
 
 Oracle-Linux-8:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/oracle/8/"
-        BUILD_VARS: "linux-oracle-8.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/oracle/8"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-oracle-8.pkrvars.hcl"
+
+##############################################################################
+
+Oracle-Linux-9:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/oracle/9"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-oracle-9.pkrvars.hcl"
 
 ##############################################################################
 
 CentOS-Stream-10:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/centos/10/"
-        BUILD_VARS: "linux-centos-10.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/centos/10"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-centos-10.pkrvars.hcl"
 
 ##############################################################################
 
 CentOS-Stream-9:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/centos/9/"
-        BUILD_VARS: "linux-centos-9.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/centos/9"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-centos-9.pkrvars.hcl"
 
 ##############################################################################
 
 Fedora-Server-45:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/fedora/45/"
-        BUILD_VARS: "linux-fedora-45.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl"
-
-##############################################################################
-
-SUSE-Linux-Enterprise-Server-16:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/sles/16/"
-        BUILD_VARS: "linux-sles-16.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/scc.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/fedora/45"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-fedora-45.pkrvars.hcl"
 
 ##############################################################################
 
 SUSE-Linux-Enterprise-Server-15:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/linux/sles/15/"
-        BUILD_VARS: "linux-sles-15.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/scc.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/sles/15"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/scc.pkrvars.hcl -var-file=$CONFIG_PATH/linux-sles-15.pkrvars.hcl"
 
 ##############################################################################
 
-Windows-Server-2025-All:
+SUSE-Linux-Enterprise-Server-16:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2025/"
-        BUILD_VARS: "windows-server-2025.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/sles/16"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/scc.pkrvars.hcl -var-file=$CONFIG_PATH/linux-sles-16.pkrvars.hcl"
 
 ##############################################################################
 
-Windows-Server-2025-Standard-Only:
+VMware-Photon-OS-4:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2025/"
-        BUILD_VARS: "windows-server-2025.pkrvars.hcl"
-        BUILD_ONLY: "--only vsphere-iso.windows-server-standard-dexp,vsphere-iso.windows-server-standard-core"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/photon/4"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-photon-4.pkrvars.hcl"
 
 ##############################################################################
 
-Windows-Server-2025-Datacenter-Only:
+VMware-Photon-OS-5:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2025/"
-        BUILD_VARS: "windows-server-2025.pkrvars.hcl"
-        BUILD_ONLY: "--only vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
-
-##############################################################################
-
-Windows-Server-2022-All:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2022/"
-        BUILD_VARS: "windows-server-2022.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
-
-##############################################################################
-
-Windows-Server-2022-Standard-Only:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2022/"
-        BUILD_VARS: "windows-server-2022.pkrvars.hcl"
-        BUILD_ONLY: "--only vsphere-iso.windows-server-standard-dexp,vsphere-iso.windows-server-standard-core"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
-
-##############################################################################
-
-Windows-Server-2022-Datacenter-Only:
-    extends: .packer-build
-    variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2022/"
-        BUILD_VARS: "windows-server-2022.pkrvars.hcl"
-        BUILD_ONLY: "--only vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/photon/5"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-photon-5.pkrvars.hcl"
 
 ##############################################################################
 
 Windows-Server-2019-All:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2019/"
-        BUILD_VARS: "windows-server-2019.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/server/2019"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-server-2019.pkrvars.hcl"
 
 ##############################################################################
 
 Windows-Server-2019-Standard-Only:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2019/"
-        BUILD_VARS: "windows-server-2019.pkrvars.hcl"
-        BUILD_ONLY: "--only vsphere-iso.windows-server-standard-dexp,vsphere-iso.windows-server-standard-core"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/server/2019"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-server-2019.pkrvars.hcl"
+        BUILD_ONLY: "--only=vsphere-iso.windows-server-standard-dexp,vsphere-iso.windows-server-standard-core"
 
 ##############################################################################
 
 Windows-Server-2019-Datacenter-Only:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/server/2019/"
-        BUILD_VARS: "windows-server-2019.pkrvars.hcl"
-        BUILD_ONLY: "--only vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/server/2019"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-server-2019.pkrvars.hcl"
+        BUILD_ONLY: "--only=vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core"
+
+##############################################################################
+
+Windows-Server-2022-All:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/server/2022"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-server-2022.pkrvars.hcl"
+
+##############################################################################
+
+Windows-Server-2022-Standard-Only:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/server/2022"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-server-2022.pkrvars.hcl"
+        BUILD_ONLY: "--only=vsphere-iso.windows-server-standard-dexp,vsphere-iso.windows-server-standard-core"
+
+##############################################################################
+
+Windows-Server-2022-Datacenter-Only:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/server/2022"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-server-2022.pkrvars.hcl"
+        BUILD_ONLY: "--only=vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core"
+
+##############################################################################
+
+Windows-Server-2025-All:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/server/2025"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-server-2025.pkrvars.hcl"
+
+##############################################################################
+
+Windows-Server-2025-Standard-Only:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/server/2025"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-server-2025.pkrvars.hcl"
+        BUILD_ONLY: "--only=vsphere-iso.windows-server-standard-dexp,vsphere-iso.windows-server-standard-core"
+
+##############################################################################
+
+Windows-Server-2025-Datacenter-Only:
+    extends: .packer-build
+    variables:
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/server/2025"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-server-2025.pkrvars.hcl"
+        BUILD_ONLY: "--only=vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core"
 
 ##############################################################################
 
 Windows-11-All:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/desktop/11/"
-        BUILD_VARS: "windows-desktop-11.pkrvars.hcl"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/desktop/11"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-desktop-11.pkrvars.hcl"
 
 ##############################################################################
 
 Windows-11-Enterprise-Only:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/desktop/11/"
-        BUILD_VARS: "windows-desktop-11.pkrvars.hcl"
-        BUILD_ONLY: "--only vsphere-iso.windows-desktop-ent"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/desktop/11"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-desktop-11.pkrvars.hcl"
+        BUILD_ONLY: "--only=vsphere-iso.windows-desktop-ent"
 
 ##############################################################################
 
 Windows-11-Professional-Only:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/builds/windows/desktop/11/"
-        BUILD_VARS: "windows-desktop-11.pkrvars.hcl"
-        BUILD_ONLY: "--only vsphere-iso.windows-desktop-pro"
-        EXTRA_VAR_FILES: "-var-file=$CONFIG_PATH/network.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/windows/desktop/11"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/ansible.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/windows-desktop-11.pkrvars.hcl"
+        BUILD_ONLY: "--only=vsphere-iso.windows-desktop-pro"
 
 ##############################################################################
-

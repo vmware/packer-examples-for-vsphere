@@ -23,6 +23,14 @@
         {
             "name": "Linux",
             "description": "Linux",
+            "build_files": {
+                "vsphere": "vsphere.pkrvars.hcl",
+                "build": "build.pkrvars.hcl",
+                "ansible": "ansible.pkrvars.hcl",
+                "proxy": "proxy.pkrvars.hcl",
+                "common": "common.pkrvars.hcl",
+                "network": "network.pkrvars.hcl"
+            },
             "distributions": [
                 {
                     "name": "debian",
@@ -32,28 +40,21 @@
                         "name": "Debian",
                         "url": "https://debian.org"
                     },
+                    "build_files": {
+                        "storage": "linux-storage.pkrvars.hcl"
+                    },
                     "versions": {
                         "13": [
                             {
                                 "version": "13",
                                 "enabled": true,
+                                "path": "builds/linux/debian/13",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://cdimage.debian.org/cdimage/release/13.8.0/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://cdimage.debian.org/cdimage/release/13.8.0/amd64/iso-cd/SHA256SUMS"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -62,23 +63,13 @@
                             {
                                 "version": "12",
                                 "enabled": true,
+                                "path": "builds/linux/debian/12",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://cdimage.debian.org/cdimage/archive/12.15.0/amd64/iso-cd/debian-12.15.0-amd64-netinst.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://cdimage.debian.org/cdimage/archive/12.15.0/amd64/iso-cd/SHA256SUMS"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -93,11 +84,16 @@
                         "name": "Canonical",
                         "url": "https://ubuntu.com"
                     },
+                    "build_files": {
+                        "storage": "linux-storage.pkrvars.hcl"
+                    },
                     "versions": {
                         "26.04": [
                             {
                                 "version": "26-04-LTS",
+                                "description": "Ubuntu Server 26.04 LTS",
                                 "enabled": true,
+                                "path": "builds/linux/ubuntu/26-04-lts",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -105,24 +101,15 @@
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://releases.ubuntu.com/releases/26.04.1/SHA256SUMS"
                                     }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
-                                    }
                                 ]
                             }
                         ],
                         "24.04": [
                             {
                                 "version": "24-04-LTS",
+                                "description": "Ubuntu Server 24.04 LTS",
                                 "enabled": true,
+                                "path": "builds/linux/ubuntu/24-04-lts",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -130,41 +117,21 @@
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://releases.ubuntu.com/releases/24.04.5/SHA256SUMS"
                                     }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
-                                    }
                                 ]
                             }
                         ],
                         "22.04": [
                             {
                                 "version": "22-04-LTS",
+                                "description": "Ubuntu Server 22.04 LTS",
                                 "enabled": true,
+                                "path": "builds/linux/ubuntu/22-04-lts",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://releases.ubuntu.com/releases/22.04.5/ubuntu-22.04.5-live-server-amd64.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://releases.ubuntu.com/releases/22.04.5/SHA256SUMS"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -179,28 +146,21 @@
                         "name": "Red Hat",
                         "url": "https://redhat.com"
                     },
+                    "build_files": {
+                        "storage": "linux-storage.pkrvars.hcl",
+                        "rhsm": "rhsm.pkrvars.hcl"
+                    },
                     "versions": {
                         "10": [
                             {
                                 "version": "10",
                                 "enabled": true,
+                                "path": "builds/linux/rhel/10",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "e75131f850de8baef88d3822c63abe1f66434992be168afed30506906a69ceff"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl",
-                                        "rhsm": "rhsm.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -209,23 +169,12 @@
                             {
                                 "version": "9",
                                 "enabled": true,
+                                "path": "builds/linux/rhel/9",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "9833bfb1888a307228cc2487912c0529d5253ffe96c79ef1a5219011e4ab067e"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl",
-                                        "rhsm": "rhsm.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -234,23 +183,12 @@
                             {
                                 "version": "8",
                                 "enabled": true,
+                                "path": "builds/linux/rhel/8",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "9b3c8e31bc2cdd2de9cf96abb3726347f5840ff3b176270647b3e66639af291b"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl",
-                                        "rhsm": "rhsm.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -265,28 +203,21 @@
                         "name": "Rocky Linux",
                         "url": "https://rockylinux.org"
                     },
+                    "build_files": {
+                        "storage": "linux-storage.pkrvars.hcl"
+                    },
                     "versions": {
                         "10": [
                             {
                                 "version": "10",
                                 "enabled": true,
+                                "path": "builds/linux/rocky/10",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://download.rockylinux.org/pub/rocky/10.3/isos/x86_64/Rocky-10.3-x86_64-dvd1.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://download.rockylinux.org/pub/rocky/10.3/isos/x86_64/CHECKSUM"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -295,23 +226,13 @@
                             {
                                 "version": "9",
                                 "enabled": true,
+                                "path": "builds/linux/rocky/9",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://download.rockylinux.org/pub/rocky/9.9/isos/x86_64/Rocky-9.9-x86_64-dvd.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://download.rockylinux.org/pub/rocky/9.9/isos/x86_64/CHECKSUM"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -320,23 +241,13 @@
                             {
                                 "version": "8",
                                 "enabled": true,
+                                "path": "builds/linux/rocky/8",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://download.rockylinux.org/pub/rocky/8.10/isos/x86_64/Rocky-8.10-x86_64-dvd1.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://download.rockylinux.org/pub/rocky/8.10/isos/x86_64/CHECKSUM"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -351,28 +262,21 @@
                         "name": "AlmaLinux",
                         "url": "https://almalinux.org"
                     },
+                    "build_files": {
+                        "storage": "linux-storage.pkrvars.hcl"
+                    },
                     "versions": {
                         "10": [
                             {
                                 "version": "10",
                                 "enabled": true,
+                                "path": "builds/linux/almalinux/10",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://repo.almalinux.org/almalinux/10.3/isos/x86_64/AlmaLinux-10.3-x86_64-dvd.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://repo.almalinux.org/almalinux/10.3/isos/x86_64/CHECKSUM"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -381,23 +285,13 @@
                             {
                                 "version": "9",
                                 "enabled": true,
+                                "path": "builds/linux/almalinux/9",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://repo.almalinux.org/almalinux/9.9/isos/x86_64/AlmaLinux-9.9-x86_64-dvd.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://repo.almalinux.org/almalinux/9.9/isos/x86_64/CHECKSUM"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -406,23 +300,13 @@
                             {
                                 "version": "8",
                                 "enabled": true,
+                                "path": "builds/linux/almalinux/8",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://repo.almalinux.org/almalinux/8.10/isos/x86_64/AlmaLinux-8.10-x86_64-dvd.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://repo.almalinux.org/almalinux/8.10/isos/x86_64/CHECKSUM"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -437,28 +321,21 @@
                         "name": "Oracle",
                         "url": "https://oracle.com/linux/"
                     },
+                    "build_files": {
+                        "storage": "linux-storage.pkrvars.hcl"
+                    },
                     "versions": {
                         "10": [
                             {
                                 "version": "10",
                                 "enabled": true,
+                                "path": "builds/linux/oracle/10",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://yum.oracle.com/ISOS/OracleLinux/OL10/u3/x86_64/OracleLinux-R10-U3-x86_64-dvd.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://linux.oracle.com/security/gpg/checksum/OracleLinux-R10-U3-Server-x86_64.checksum"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -467,23 +344,13 @@
                             {
                                 "version": "9",
                                 "enabled": true,
+                                "path": "builds/linux/oracle/9",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://yum.oracle.com/ISOS/OracleLinux/OL9/u9/x86_64/OracleLinux-R9-U9-x86_64-dvd.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://linux.oracle.com/security/gpg/checksum/OracleLinux-R9-U9-Server-x86_64.checksum"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -492,23 +359,13 @@
                             {
                                 "version": "8",
                                 "enabled": true,
+                                "path": "builds/linux/oracle/8",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://yum.oracle.com/ISOS/OracleLinux/OL8/u10/x86_64/OracleLinux-R8-U10-x86_64-dvd.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://linux.oracle.com/security/gpg/checksum/OracleLinux-R8-U10-Server-x86_64.checksum"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -523,28 +380,21 @@
                         "name": "CentOS",
                         "url": "https://centos.org"
                     },
+                    "build_files": {
+                        "storage": "linux-storage.pkrvars.hcl"
+                    },
                     "versions": {
                         "10": [
                             {
                                 "version": "10",
                                 "enabled": true,
+                                "path": "builds/linux/centos/10",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/CentOS-Stream-10-latest-x86_64-dvd1.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/CentOS-Stream-10-latest-x86_64-dvd1.iso.SHA256SUM"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -553,23 +403,13 @@
                             {
                                 "version": "9",
                                 "enabled": true,
+                                "path": "builds/linux/centos/9",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://mirror.stream.centos.org/9-stream/BaseOS/x86_64/iso/CentOS-Stream-9-latest-x86_64-dvd1.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://mirror.stream.centos.org/9-stream/BaseOS/x86_64/iso/CentOS-Stream-9-latest-x86_64-dvd1.iso.SHA256SUM"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -584,28 +424,21 @@
                         "name": "Fedora Project",
                         "url": "https://fedoraproject.org"
                     },
+                    "build_files": {
+                        "storage": "linux-storage.pkrvars.hcl"
+                    },
                     "versions": {
                         "45": [
                             {
                                 "version": "45",
                                 "enabled": true,
+                                "path": "builds/linux/fedora/45",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Server/x86_64/iso/Fedora-Server-dvd-x86_64-45-1.4.iso",
                                         "checksum_algorithm": "sha256",
                                         "checksum": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Server/x86_64/iso/Fedora-Server-45-1.4-x86_64-CHECKSUM"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "storage": "linux-storage.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -620,28 +453,21 @@
                         "name": "SUSE",
                         "url": "https://suse.com"
                     },
+                    "build_files": {
+                        "scc": "scc.pkrvars.hcl"
+                    },
                     "versions": {
                         "15": [
                             {
                                 "version": "15",
                                 "enabled": true,
+                                "path": "builds/linux/sles/15",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://suse.com/download/sles/",
                                         "checksum_algorithm": "sha256",
                                         "checksum": ""
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "scc": "scc.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -650,23 +476,13 @@
                             {
                                 "version": "16",
                                 "enabled": true,
+                                "path": "builds/linux/sles/16",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://suse.com/download/sles/",
                                         "checksum_algorithm": "sha256",
                                         "checksum": ""
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl",
-                                        "scc": "scc.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -686,22 +502,13 @@
                             {
                                 "version": "5",
                                 "enabled": true,
+                                "path": "builds/linux/photon/5",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://packages.vmware.com/photon/5.0/GA/iso/photon-5.0-dde71ec57.x86_64.iso",
                                         "checksum_algorithm": "SHA512",
                                         "checksum": "6a7a258399a258da742032987c043ab25503698d35edafaf1ae000f12127da1a161d8b84caa17fd8f23d129e81e1faa7ab087c20ab9229772a643f8f9475305f"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -710,22 +517,13 @@
                             {
                                 "version": "4",
                                 "enabled": true,
+                                "path": "builds/linux/photon/4",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
                                         "download_link": "https://packages.vmware.com/photon/4.0/Rev2/iso/photon-4.0-c001795b8.iso",
                                         "checksum_algorithm": "SHA1",
                                         "checksum": "eeb08738209bf77306268d63b834fd91f6cecdfb"
-                                    }
-                                ],
-                                "build_files": [
-                                    {
-                                        "vsphere": "vsphere.pkrvars.hcl",
-                                        "build": "build.pkrvars.hcl",
-                                        "ansible": "ansible.pkrvars.hcl",
-                                        "proxy": "proxy.pkrvars.hcl",
-                                        "common": "common.pkrvars.hcl",
-                                        "network": "network.pkrvars.hcl"
                                     }
                                 ]
                             }
@@ -737,11 +535,19 @@
         {
             "name": "Windows",
             "description": "Microsoft Windows",
+            "build_files": {
+                "vsphere": "vsphere.pkrvars.hcl",
+                "build": "build.pkrvars.hcl",
+                "ansible": "ansible.pkrvars.hcl",
+                "proxy": "proxy.pkrvars.hcl",
+                "common": "common.pkrvars.hcl",
+                "network": "network.pkrvars.hcl"
+            },
             "types": [
                 {
                     "type": "server",
-                    "enabled": true,
                     "description": "Windows Server",
+                    "enabled": true,
                     "publisher": {
                         "name": "Microsoft",
                         "url": "https://microsoft.com"
@@ -750,8 +556,9 @@
                         "2025": [
                             {
                                 "version": "2025",
-                                "enabled": true,
                                 "description": "Windows Server 2025",
+                                "enabled": true,
+                                "path": "builds/windows/server/2025",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -766,29 +573,17 @@
                                     {
                                         "edition": "Standard",
                                         "enabled": true,
-                                        "build_files": [
-                                            {
-                                                "vsphere": "vsphere.pkrvars.hcl",
-                                                "build": "build.pkrvars.hcl",
-                                                "ansible": "ansible.pkrvars.hcl",
-                                                "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl",
-                                                "network": "network.pkrvars.hcl"
-                                            }
+                                        "only": [
+                                            "vsphere-iso.windows-server-standard-dexp",
+                                            "vsphere-iso.windows-server-standard-core"
                                         ]
                                     },
                                     {
                                         "edition": "Datacenter",
                                         "enabled": true,
-                                        "build_files": [
-                                            {
-                                                "vsphere": "vsphere.pkrvars.hcl",
-                                                "build": "build.pkrvars.hcl",
-                                                "ansible": "ansible.pkrvars.hcl",
-                                                "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl",
-                                                "network": "network.pkrvars.hcl"
-                                            }
+                                        "only": [
+                                            "vsphere-iso.windows-server-datacenter-dexp",
+                                            "vsphere-iso.windows-server-datacenter-core"
                                         ]
                                     }
                                 ]
@@ -797,8 +592,9 @@
                         "2022": [
                             {
                                 "version": "2022",
-                                "enabled": true,
                                 "description": "Windows Server 2022",
+                                "enabled": true,
+                                "path": "builds/windows/server/2022",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -813,29 +609,17 @@
                                     {
                                         "edition": "Standard",
                                         "enabled": true,
-                                        "build_files": [
-                                            {
-                                                "vsphere": "vsphere.pkrvars.hcl",
-                                                "build": "build.pkrvars.hcl",
-                                                "ansible": "ansible.pkrvars.hcl",
-                                                "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl",
-                                                "network": "network.pkrvars.hcl"
-                                            }
+                                        "only": [
+                                            "vsphere-iso.windows-server-standard-dexp",
+                                            "vsphere-iso.windows-server-standard-core"
                                         ]
                                     },
                                     {
                                         "edition": "Datacenter",
                                         "enabled": true,
-                                        "build_files": [
-                                            {
-                                                "vsphere": "vsphere.pkrvars.hcl",
-                                                "build": "build.pkrvars.hcl",
-                                                "ansible": "ansible.pkrvars.hcl",
-                                                "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl",
-                                                "network": "network.pkrvars.hcl"
-                                            }
+                                        "only": [
+                                            "vsphere-iso.windows-server-datacenter-dexp",
+                                            "vsphere-iso.windows-server-datacenter-core"
                                         ]
                                     }
                                 ]
@@ -844,8 +628,9 @@
                         "2019": [
                             {
                                 "version": "2019",
-                                "enabled": true,
                                 "description": "Windows Server 2019",
+                                "enabled": true,
+                                "path": "builds/windows/server/2019",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -860,29 +645,17 @@
                                     {
                                         "edition": "Standard",
                                         "enabled": true,
-                                        "build_files": [
-                                            {
-                                                "vsphere": "vsphere.pkrvars.hcl",
-                                                "build": "build.pkrvars.hcl",
-                                                "ansible": "ansible.pkrvars.hcl",
-                                                "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl",
-                                                "network": "network.pkrvars.hcl"
-                                            }
+                                        "only": [
+                                            "vsphere-iso.windows-server-standard-dexp",
+                                            "vsphere-iso.windows-server-standard-core"
                                         ]
                                     },
                                     {
                                         "edition": "Datacenter",
                                         "enabled": true,
-                                        "build_files": [
-                                            {
-                                                "vsphere": "vsphere.pkrvars.hcl",
-                                                "build": "build.pkrvars.hcl",
-                                                "ansible": "ansible.pkrvars.hcl",
-                                                "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl",
-                                                "network": "network.pkrvars.hcl"
-                                            }
+                                        "only": [
+                                            "vsphere-iso.windows-server-datacenter-dexp",
+                                            "vsphere-iso.windows-server-datacenter-core"
                                         ]
                                     }
                                 ]
@@ -902,8 +675,9 @@
                         "11": [
                             {
                                 "version": "11",
-                                "enabled": true,
                                 "description": "Windows 11",
+                                "enabled": true,
+                                "path": "builds/windows/desktop/11",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -918,29 +692,15 @@
                                     {
                                         "edition": "Enterprise",
                                         "enabled": true,
-                                        "build_files": [
-                                            {
-                                                "vsphere": "vsphere.pkrvars.hcl",
-                                                "build": "build.pkrvars.hcl",
-                                                "ansible": "ansible.pkrvars.hcl",
-                                                "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl",
-                                                "network": "network.pkrvars.hcl"
-                                            }
+                                        "only": [
+                                            "vsphere-iso.windows-desktop-ent"
                                         ]
                                     },
                                     {
                                         "edition": "Professional",
                                         "enabled": true,
-                                        "build_files": [
-                                            {
-                                                "vsphere": "vsphere.pkrvars.hcl",
-                                                "build": "build.pkrvars.hcl",
-                                                "ansible": "ansible.pkrvars.hcl",
-                                                "proxy": "proxy.pkrvars.hcl",
-                                                "common": "common.pkrvars.hcl",
-                                                "network": "network.pkrvars.hcl"
-                                            }
+                                        "only": [
+                                            "vsphere-iso.windows-desktop-pro"
                                         ]
                                     }
                                 ]

@@ -4,26 +4,25 @@
 
 ##############################################################################
 ##
-## Auto-generated .gitlab-ci.yml for building Packer Example for vSphere
+## Generated .gitlab-ci.yml for building Packer Examples for vSphere.
 ##
-## Do not modify this file directly, either:
+## Do not modify this file directly. It has a job for each enabled build in
+## project.json, and for each Windows version a job for all its editions.
+## Modify project.json or the template build-ci.tmpl, then run:
 ##
-##     - Modify the source build-ci.yaml.
-##     - Modify the template build-ci.tmpl.
+##     make update-gitlab-ci
 ##
-## then run the following command to re-create the .gitlab-ci.yml file:
+## or:
 ##
-##     gomplate -c build-ci.yaml -f build-ci.tmpl -o .gitlab-ci.yml
+##     gomplate -d project=project.json -f build-ci.tmpl -o .gitlab-ci.yml
 ##
 ##############################################################################
 
+stages:
+    - build
+
 variables:
-    SCRIPT_PATH: "${CI_PROJECT_DIR}"
     CONFIG_PATH: "${CI_PROJECT_DIR}/config"
-    INPUT_PATH: ""
-    BUILD_VARS: ""
-    EXTRA_VAR_FILES: ""
-    BUILD_ONLY: ""
 
 ##############################################################################
 
@@ -31,30 +30,79 @@ variables:
     stage: build
     #tags:
     #    - packer
+    variables:
+        BUILD_PATH: ""
+        VAR_FILES: ""
+        BUILD_ONLY: ""
+    rules:
+        # The builds are started by hand, and don't run in merge request pipelines.
+        - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+          when: never
+        - when: manual
+          allow_failure: true
+    # A stopped build leaves its virtual machine behind, so a newer pipeline doesn't stop it.
+    interruptible: false
+    timeout: 4h
     before_script:
-        - "packer init \"$INPUT_PATH\""
-        - "packer validate -var-file=\"$CONFIG_PATH/vsphere.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/build.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/ansible.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/proxy.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/common.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/$BUILD_VARS\" ${EXTRA_VAR_FILES} \"$INPUT_PATH\""
+        - packer init "$BUILD_PATH"
+        - packer validate $VAR_FILES "$BUILD_PATH"
     script:
-        - "packer build -force -on-error=cleanup -var-file=\"$CONFIG_PATH/vsphere.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/build.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/ansible.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/proxy.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/common.pkrvars.hcl\" -var-file=\"$CONFIG_PATH/$BUILD_VARS\" ${EXTRA_VAR_FILES} ${BUILD_ONLY} \"$INPUT_PATH\""
-    when: manual
+        - packer build -force -on-error=cleanup $VAR_FILES $BUILD_ONLY "$BUILD_PATH"
+    artifacts:
+        paths:
+            - manifests/
 
 ##############################################################################
+{{- /* The shared configuration files, in the order that build.sh passes them. */}}
+{{- $names := coll.Slice "vsphere" "build" "ansible" "proxy" "common" "network" "storage" "rhsm" "scc" }}
+{{- range $os := (ds "project").os }}
+{{- $list := coll.Slice }}
+{{- if coll.Has $os "distributions" }}{{ $list = $os.distributions }}{{ else }}{{ $list = $os.types }}{{ end }}
+{{- range $dist := $list }}
+{{- if $dist.enabled }}
+{{- range $key, $entries := $dist.versions }}
+{{- range $version := $entries }}
+{{- if $version.enabled }}
+{{- /* Merges the build_files of the operating system, the distribution or type, and the version. */}}
+{{- $files := dict }}
+{{- range $level := coll.Slice $os $dist $version }}
+{{- if coll.Has $level "build_files" }}{{ $files = coll.Merge $level.build_files $files }}{{ end }}
+{{- end }}
+{{- $name := print $dist.description " " $key }}
+{{- if coll.Has $version "description" }}{{ $name = $version.description }}{{ end }}
+{{- $own := print ($version.path | strings.TrimPrefix "builds/" | strings.ReplaceAll "/" "-") ".pkrvars.hcl" }}
+{{- $jobs := coll.Slice }}
+{{- if coll.Has $version "editions" }}
+{{- $jobs = $jobs | coll.Append (dict "name" (print $name " All") "files" $files "only" (coll.Slice)) }}
+{{- range $edition := $version.editions }}
+{{- if $edition.enabled }}
+{{- $editionFiles := $files }}
+{{- if coll.Has $edition "build_files" }}{{ $editionFiles = coll.Merge $edition.build_files $files }}{{ end }}
+{{- $jobs = $jobs | coll.Append (dict "name" (print $name " " $edition.edition " Only") "files" $editionFiles "only" $edition.only) }}
+{{- end }}
+{{- end }}
+{{- else }}
+{{- $jobs = $jobs | coll.Append (dict "name" $name "files" $files "only" (coll.Slice)) }}
+{{- end }}
+{{- range $job := $jobs }}
 
-{{ range $menu := (ds "build-ci").menu -}}
-{{ range $submenu := $menu.submenu -}}
-
-{{ $submenu.entry | strings.ReplaceAll " (cloud-init)" "" | strings.ReplaceAll " " "-" | strings.ReplaceAll "---" "-" }}:
+{{ $job.name | strings.ReplaceAll " " "-" }}:
     extends: .packer-build
     variables:
-        INPUT_PATH: "$SCRIPT_PATH/{{ $submenu.build.path }}"
-        BUILD_VARS: "{{ $submenu.build.path | strings.ReplaceAll "builds" "" | strings.TrimPrefix "/" | strings.TrimSuffix "/" | strings.ReplaceAll "/" "-" }}.pkrvars.hcl"
-{{- if (coll.Has $submenu.build "only") }}
-        BUILD_ONLY: "--only {{ join $submenu.build.only "," }}"
-{{- end -}}
-{{- if (coll.Has $submenu.build "var_files") }}
-        EXTRA_VAR_FILES: "{{ range $index, $value := $submenu.build.var_files }}{{if $index}} {{end}}-var-file=$CONFIG_PATH/{{ $value }}{{ end }}"
+        BUILD_PATH: "$CI_PROJECT_DIR/{{ $version.path }}"
+        VAR_FILES: "
+{{- range $index, $file := $names }}
+{{- if coll.Has $job.files $file }}-var-file=$CONFIG_PATH/{{ index $job.files $file }} {{ end }}
+{{- end }}-var-file=$CONFIG_PATH/{{ $own }}"
+{{- if $job.only }}
+        BUILD_ONLY: "--only={{ join $job.only "," }}"
 {{- end }}
 
 ##############################################################################
-
-{{ end }}{{ end -}}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

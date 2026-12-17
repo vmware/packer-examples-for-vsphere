@@ -43,6 +43,7 @@
                 "properties": {
                     "name": { "enum": ["Linux", "Windows"] },
                     "description": { "type": "string", "minLength": 1 },
+                    "build_files": { "$ref": "#/$defs/buildFiles" },
                     "distributions": {
                         "type": "array",
                         "items": { "$ref": "#/$defs/distribution" }
@@ -104,20 +105,20 @@
             }
         },
         "buildFiles": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 1,
-            "items": {
-                "type": "object",
-                "required": ["vsphere", "build", "ansible", "proxy", "common"],
-                "additionalProperties": false,
-                "patternProperties": {
-                    "^(vsphere|build|ansible|proxy|common|network|storage|rhsm|scc)$": {
-                        "type": "string",
-                        "pattern": "^[a-z0-9-]+\\.pkrvars\\.hcl$"
-                    }
+            "description": "The shared configuration files a build uses, by name. The build_files of the operating system, the distribution or Windows type, the version, and the edition are merged in that order, so a later one adds files or replaces one with the same name.",
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": {
+                "^(vsphere|build|ansible|proxy|common|network|storage|rhsm|scc)$": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]+\\.pkrvars\\.hcl$"
                 }
             }
+        },
+        "path": {
+            "description": "The build directory, relative to the project.",
+            "type": "string",
+            "pattern": "^builds/(linux|windows)/[a-z0-9-]+/[a-z0-9-]+$"
         },
         "distribution": {
             "type": "object",
@@ -127,6 +128,7 @@
                 "description": { "type": "string", "minLength": 1 },
                 "enabled": { "$ref": "#/$defs/enabled" },
                 "publisher": { "$ref": "#/$defs/publisher" },
+                "build_files": { "$ref": "#/$defs/buildFiles" },
                 "versions": {
                     "type": "object",
                     "minProperties": 1,
@@ -135,10 +137,12 @@
                         "minItems": 1,
                         "items": {
                             "type": "object",
-                            "required": ["version", "enabled", "architectures", "build_files"],
+                            "required": ["version", "enabled", "path", "architectures"],
                             "properties": {
                                 "version": { "type": "string", "minLength": 1 },
+                                "description": { "type": "string" },
                                 "enabled": { "$ref": "#/$defs/enabled" },
+                                "path": { "$ref": "#/$defs/path" },
                                 "architectures": {
                                     "type": "array",
                                     "minItems": 1,
@@ -159,6 +163,7 @@
                 "description": { "type": "string", "minLength": 1 },
                 "enabled": { "$ref": "#/$defs/enabled" },
                 "publisher": { "$ref": "#/$defs/publisher" },
+                "build_files": { "$ref": "#/$defs/buildFiles" },
                 "versions": {
                     "type": "object",
                     "minProperties": 1,
@@ -167,11 +172,13 @@
                         "minItems": 1,
                         "items": {
                             "type": "object",
-                            "required": ["version", "enabled", "architectures", "editions"],
+                            "required": ["version", "enabled", "path", "architectures", "editions"],
                             "properties": {
                                 "version": { "type": "string", "minLength": 1 },
-                                "enabled": { "$ref": "#/$defs/enabled" },
                                 "description": { "type": "string" },
+                                "enabled": { "$ref": "#/$defs/enabled" },
+                                "path": { "$ref": "#/$defs/path" },
+                                "build_files": { "$ref": "#/$defs/buildFiles" },
                                 "architectures": {
                                     "type": "array",
                                     "minItems": 1,
@@ -182,10 +189,16 @@
                                     "minItems": 1,
                                     "items": {
                                         "type": "object",
-                                        "required": ["edition", "enabled", "build_files"],
+                                        "required": ["edition", "enabled", "only"],
                                         "properties": {
                                             "edition": { "type": "string", "minLength": 1 },
                                             "enabled": { "$ref": "#/$defs/enabled" },
+                                            "only": {
+                                                "description": "The Packer sources the edition builds, for --only.",
+                                                "type": "array",
+                                                "minItems": 1,
+                                                "items": { "type": "string", "pattern": "^vsphere-iso\\.[a-z0-9-]+$" }
+                                            },
                                             "build_files": { "$ref": "#/$defs/buildFiles" }
                                         }
                                     }
