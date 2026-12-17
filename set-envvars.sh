@@ -100,6 +100,10 @@ text|communicator_proxy_host||Enter the FQDN or IP of the proxy.
 int:1:65535|communicator_proxy_port||Enter the port for the proxy.
 text|communicator_proxy_username||Enter the username for the proxy.
 secret|communicator_proxy_password||Enter the password for the proxy.
+header|||Set the guest proxy for the build.
+gate|guest_proxy|false|Use an HTTP proxy for package downloads and updates in the guest?
+secret|guest_proxy_url||Enter the proxy URL, such as http://proxy.example.com:3128.
+text|guest_no_proxy||Enter the hosts and domains to reach without the proxy, separated by commas.
 header|||Set the default user account credentials.
 text|build_username||Enter the username for the account.
 secret|build_password||Enter the password for the account.

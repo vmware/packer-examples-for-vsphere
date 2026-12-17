@@ -200,7 +200,32 @@ common_http_ip = "172.16.11.254"
 
 ### Proxy (Optional)
 
-Edit the `config/proxy.pkrvars.hcl` file to configure the following:
+`config/proxy.pkrvars.hcl` configures two proxies. Each one is optional.
+
+Packer can reach the guest through a SOCKS proxy. Set `communicator_proxy_host` and
+`communicator_proxy_port`. When that proxy requires a login, also set
+`communicator_proxy_username` and `communicator_proxy_password`.
+
+The guest can download packages and updates through an HTTP proxy during the build. Set
+`guest_proxy_url` to an `http://` or `https://` URL with no path, such as
+`http://proxy.example.com:3128`. Set `guest_no_proxy` to the hosts and domains that skip the
+proxy, separated by commas, such as `.example.com,172.16.11.0/24`.
+
+The guest proxy lasts only for the build.
+
+- On Linux, Ansible sets `http_proxy`, `https_proxy`, and `no_proxy` in the environment of each
+  task. Those values are not written on the guest.
+- On Windows, the build sets the WinHTTP proxy, which Windows Update uses to search, and a
+  device-wide Windows proxy, which Delivery Optimization uses to download the updates. Before
+  the virtual machine shuts down, the build runs `netsh winhttp reset proxy` and removes the
+  Windows proxy. Both use the host and port from `guest_proxy_url` and do not send a username or
+  password. A leading dot such as
+  `.example.com` becomes `*.example.com`, and an IPv4 prefix such as `192.168.84.0/22` becomes
+  one wildcard per included network, such as `192.168.84.*`. WinHTTP rejects those entries
+  unchanged, and Windows Update then fails its search.
+
+`./set-envvars.sh` asks for these settings when you choose to configure a proxy. Leave a prompt
+blank to keep the value from this file.
 
 ```hcl linenums="1" title="config/proxy.pkrvars.hcl" hl_lines="1"
 --8<-- "./builds/proxy.pkrvars.hcl.example:10:100"

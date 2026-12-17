@@ -8,6 +8,16 @@
   vars:
     enable_cloudinit: false
     ssh_password_authentication: true
+    # The proxy for the build. It is set in the environment of each task, so the template doesn't keep it.
+    guest_proxy_url: "{{ lookup('ansible.builtin.env', 'GUEST_PROXY_URL') }}"
+    guest_no_proxy: "{{ lookup('ansible.builtin.env', 'GUEST_NO_PROXY') }}"
+    guest_proxy_environment:
+      http_proxy: "{{ guest_proxy_url }}"
+      https_proxy: "{{ guest_proxy_url }}"
+      HTTP_PROXY: "{{ guest_proxy_url }}"
+      HTTPS_PROXY: "{{ guest_proxy_url }}"
+      no_proxy: "{{ guest_no_proxy }}"
+      NO_PROXY: "{{ guest_no_proxy }}"
     ansible_python_interpreter: auto
     # Ansible 2.22 reads ansible_interpreter_python_fallback. The previous name is ignored.
     ansible_interpreter_python_fallback:
@@ -18,6 +28,7 @@
       - python3.9
       - /usr/bin/python3
       - python3
+  environment: "{{ guest_proxy_environment if guest_proxy_url else {} }}"
   roles:
     - base
     - users

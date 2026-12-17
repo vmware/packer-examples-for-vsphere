@@ -8,6 +8,13 @@ icon: octicons/comment-discussion-24
 
     The section will be updated as questions are asked.
 
+???+ question "Does the finished template keep the HTTP proxy used during the build?"
+
+    The guest proxy lasts only for the build. On Linux, Ansible passes it in the environment of
+    each task and does not write it on the guest. On Windows, the build sets the WinHTTP proxy and a
+    device-wide Windows proxy for Windows Update, and removes both before the virtual machine shuts
+    down. See [Proxy](configure.md#proxy-optional).
+
 ???+ question "Why can't I build a Windows Desktop Professional template using the default evaluation mode?"
 
     The project defaults all builds of Windows Server and Windows Desktop editions to use evaluations
