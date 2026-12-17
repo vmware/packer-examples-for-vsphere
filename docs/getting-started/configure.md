@@ -122,8 +122,8 @@ ansible_key      = "<public_key>"
 
 Edit the `config/common.pkrvars.hcl` file to configure the following common variables:
 
-```hcl linenums="1" title="config/common.pkrvars.hcl" hl_lines="1 6 14 19 24 33"
---8<-- "./builds/common.pkrvars.hcl.example:10:45"
+```hcl linenums="1" title="config/common.pkrvars.hcl" hl_lines="1 7 15 20 25 34"
+--8<-- "./builds/common.pkrvars.hcl.example:11:45"
 ```
 
 ### Data Source
