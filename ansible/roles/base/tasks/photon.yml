@@ -53,5 +53,5 @@
 
 - name: Installing cloud-init.
   ansible.builtin.command: tdnf -y install cloud-init
-  when: enable_cloudinit == 'true'
+  when: enable_cloudinit | bool
   changed_when: false
