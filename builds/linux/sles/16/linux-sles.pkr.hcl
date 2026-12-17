@@ -53,7 +53,6 @@ locals {
   data_source_content = {
     "/autoinst.json" = templatefile("${abspath(path.root)}/data/autoinst.pkrtpl.hcl", {
       build_username           = var.build_username
-      build_password           = var.build_password
       build_password_encrypted = var.build_password_encrypted
       scc_email                = var.scc_email
       scc_code                 = var.scc_code
