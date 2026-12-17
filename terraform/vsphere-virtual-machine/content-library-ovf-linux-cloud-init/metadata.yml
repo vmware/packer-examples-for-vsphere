@@ -4,14 +4,15 @@ local-hostname: ubuntu-cloud-init
 network:
   version: 2
   ethernets:
-    primary:
-      match:
-        name: "en*"
+    # The name of the network interface in the guest operating system. It is ens33 for most templates,
+    # and eth0 for VMware Photon OS and SUSE Linux Enterprise Server 15.
+    ens33:
       dhcp4: false
       addresses:
         - 172.16.100.192/24
       routes:
-        - to: default
+        # "default" works only with netplan; 0.0.0.0/0 works with every network configuration.
+        - to: 0.0.0.0/0
           via: 172.16.100.1
       nameservers:
         addresses:
