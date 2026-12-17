@@ -16,17 +16,16 @@ Download the guest operating system ISOs using the download script (`./download.
 | :fontawesome-brands-ubuntu: Ubuntu Server @span             | 26.04     | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 24.04     | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 22.04     | :octicons-check-circle-16:{ .green }                                  |
-| :fontawesome-brands-redhat: Red Hat Enterprise Linux @span  | 10        | :octicons-x-circle-16:{ .red }                                        |
+| :fontawesome-brands-redhat: Red Hat Enterprise Linux @span  | 10        | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 9         | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 8         | :octicons-check-circle-16:{ .green }                                  |
-|                                                             | 7         | :octicons-check-circle-16:{ .green }                                  |
-| :simple-almalinux: AlmaLinux OS @span                       | 10        | :octicons-x-circle-16:{ .red }                                        |
+| :simple-almalinux: AlmaLinux OS @span                       | 10        | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 9         | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 8         | :octicons-check-circle-16:{ .green }                                  |
-| :simple-rockylinux: Rocky Linux @span                       | 10        | :octicons-x-circle-16:{ .red }                                        |
+| :simple-rockylinux: Rocky Linux @span                       | 10        | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 9         | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 8         | :octicons-check-circle-16:{ .green }                                  |
-| :fontawesome-brands-linux: Oracle Linux @span               | 10        | :octicons-x-circle-16:{ .red }                                        |
+| :fontawesome-brands-linux: Oracle Linux @span               | 10        | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 9         | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 8         | :octicons-check-circle-16:{ .green }                                  |
 | :fontawesome-brands-centos: CentOS @span                    | 10 Stream | :octicons-check-circle-16:{ .green }                                  |
@@ -67,7 +66,7 @@ Download the guest operating system ISOs using the download script (`./download.
       Select a Linux distribution:
 
       1: AlmaLinux OS
-      2: CentOS
+      2: CentOS Stream
       3: Debian
       4: Fedora Server
       5: Oracle Linux
@@ -85,9 +84,9 @@ Download the guest operating system ISOs using the download script (`./download.
       ```shell
       Select a version:
 
-      1: Ubuntu Server 26.04
-      2: Ubuntu Server 24.04
-      3: Ubuntu Server 22.04
+      1: Ubuntu Server 26-04-LTS
+      2: Ubuntu Server 24-04-LTS
+      3: Ubuntu Server 22-04-LTS
 
       Enter b to go back, or q to quit.
 
@@ -97,7 +96,7 @@ Download the guest operating system ISOs using the download script (`./download.
 5. The download will start.
 
       ```shell
-      Downloading: ubuntu-26.04.1-live-server-amd64.iso => iso/linux/ubuntu-server/26.04/amd64.
+      Downloading: ubuntu-26.04.1-live-server-amd64.iso => iso/linux/ubuntu-server/26-04-lts/amd64.
 
         % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
                                        Dload  Upload   Total   Spent    Left  Speed
@@ -122,11 +121,35 @@ Download the guest operating system ISOs using the download script (`./download.
 
 You can use the following options with the script.
 
-| Option   | Short Form | Description                                                               |
-| -------- | ---------- | ------------------------------------------------------------------------- |
-| `--help` | `-h`, `-H` | Display the help message.                                                 |
-| `--deps` | `-d`, `-D` | Check the required dependencies.                                          |
-| `--json` | `-j`, `-J` | Specify the project file. Defaults to `project.json` next to this script. |
+| Option            | Short Form | Description                                                               |
+| ----------------- | ---------- | ------------------------------------------------------------------------- |
+| `--help`          | `-h`, `-H` | Display the help message.                                                 |
+| `--deps`          | `-d`, `-D` | Check the required dependencies.                                          |
+| `--json`          | `-j`, `-J` | Specify the project file. Defaults to `project.json` next to this script. |
+| `--os`            |            | Specify the guest operating system (e.g., `Linux`, `Windows`).            |
+| `--dist`          |            | Specify the distribution (e.g., `Ubuntu Server`, `Windows Server`).       |
+| `--version`       |            | Specify the version (e.g., `24-04-LTS`, `2025`).                          |
+| `--arch`          |            | Specify the architecture (e.g., `amd64`).                                 |
+| `--auto-continue` |            | Download without prompts.                                                 |
+
+Each of `--os`, `--dist`, `--version`, and `--arch` skips its menu, and the menus are shown for the
+others. The values are the names that the menus show.
+
+With `--auto-continue`, the script downloads one ISO without prompts, and replaces an existing ISO
+that doesn't match its checksum. It requires `--os`, `--dist`, and `--version`, and `--arch` when a
+version has more than one architecture. It exits with status 0 when the ISO is downloaded and
+verified, 1 when the download or the verification fails, and 2 when an option is missing or not
+supported.
+
+```shell
+./download.sh --os Linux --dist "Ubuntu Server" --version 26-04-LTS --auto-continue
+```
+
+Red Hat Enterprise Linux is downloaded with the Red Hat Subscription Manager API. The script prompts
+for your offline token, or reads it from the `rhsm_offline_token` environment variable, which
+`--auto-continue` requires.
+
+Set the `NO_COLOR` environment variable to turn off the colours.
 
 ## Upload ISOs
 
