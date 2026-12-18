@@ -34,7 +34,9 @@ setting them itself. It also checks that each build names its manifest with a UT
 `20261208T174939Z.json`, which has no colons or spaces, and that no Linux installer template receives the
 plaintext `build_password`: the templates use `build_password_encrypted`, and the files are served over
 HTTP or uploaded to the datastore. It also checks that each build finds the repository from its own
-directory (`local.repo_root`) instead of the working directory (`path.cwd`).
+directory (`local.repo_root`) instead of the working directory (`path.cwd`), and that each Linux build
+keeps SSH password authentication on by default (`build_ssh_password_authentication`) and passes the
+setting to Ansible.
 
 The `project/` directory checks `project.json` with `jq`: that every `enabled` flag is a boolean, that
 each build has the fields `build.sh` and `download.sh` read, that every build directory has exactly one entry

@@ -1,0 +1,83 @@
+---
+# Tasks for turning off SSH password and keyboard-interactive authentication in the template.
+- name: Checking for the SSH daemon configuration file.
+  ansible.builtin.stat:
+    path: /etc/ssh/sshd_config
+  register: clean_sshd_config
+
+- name: Checking whether the SSH daemon configuration reads drop-in files.
+  when: clean_sshd_config.stat.exists
+  ansible.builtin.command:
+    cmd: grep -Eq '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\.d/' /etc/ssh/sshd_config
+  register: clean_sshd_config_include
+  changed_when: false
+  failed_when: clean_sshd_config_include.rc > 1
+
+- name: Finding the SSH daemon configuration drop-in files.
+  ansible.builtin.find:
+    paths: /etc/ssh/sshd_config.d
+    patterns: "*.conf"
+  register: clean_sshd_config_files
+
+# Some installers turn on password authentication in a drop-in file.
+- name: Turning off SSH password authentication in the drop-in files.
+  ansible.builtin.replace:
+    path: "{{ item.path }}"
+    regexp: '^(\s*)(PasswordAuthentication|KbdInteractiveAuthentication|ChallengeResponseAuthentication)\s+yes\b'
+    replace: '\1\2 no'
+    validate: /usr/sbin/sshd -t -f %s
+  loop: "{{ clean_sshd_config_files.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+# Uses a drop-in file when sshd_config reads them, or when there's no sshd_config, such as on SLES 16.
+- name: Turning off SSH password authentication in a drop-in file.
+  when: not clean_sshd_config.stat.exists or clean_sshd_config_include.rc == 0
+  ansible.builtin.copy:
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+    dest: /etc/ssh/sshd_config.d/60-password-authentication.conf
+    owner: root
+    group: root
+    mode: "0600"
+
+# Uses sshd_config when it doesn't read drop-in files, such as on Enterprise Linux 8.
+- name: Turning off SSH password authentication.
+  when: clean_sshd_config.stat.exists and clean_sshd_config_include.rc != 0
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?\s*{{ item }}\s'
+    line: "{{ item }} no"
+    validate: /usr/sbin/sshd -t -f %s
+  loop:
+    - PasswordAuthentication
+    - KbdInteractiveAuthentication
+
+# ChallengeResponseAuthentication is the older name of KbdInteractiveAuthentication.
+- name: Turning off SSH challenge-response authentication.
+  when: clean_sshd_config.stat.exists and clean_sshd_config_include.rc != 0
+  ansible.builtin.replace:
+    path: /etc/ssh/sshd_config
+    regexp: '^(\s*)ChallengeResponseAuthentication\s+yes\b'
+    replace: '\1ChallengeResponseAuthentication no'
+    validate: /usr/sbin/sshd -t -f %s
+
+# Sets ssh_pwauth for cloud-init. User data can still turn it back on.
+- name: Checking for the cloud-init configuration directory.
+  when: enable_cloudinit | bool
+  ansible.builtin.stat:
+    path: /etc/cloud/cloud.cfg.d
+  register: clean_cloud_cfg_d
+
+- name: Turning off SSH password authentication in cloud-init.
+  when:
+    - enable_cloudinit | bool
+    - clean_cloud_cfg_d.stat.isdir | default(false)
+  ansible.builtin.copy:
+    content: |
+      ssh_pwauth: false
+    dest: /etc/cloud/cloud.cfg.d/99-ssh-password-authentication.cfg
+    owner: root
+    group: root
+    mode: "0644"

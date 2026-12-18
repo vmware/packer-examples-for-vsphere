@@ -7,6 +7,7 @@
   hosts: all
   vars:
     enable_cloudinit: false
+    ssh_password_authentication: true
     ansible_python_interpreter: auto
     # Ansible 2.22 reads ansible_interpreter_python_fallback. The previous name is ignored.
     ansible_interpreter_python_fallback:
