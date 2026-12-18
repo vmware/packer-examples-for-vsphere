@@ -52,6 +52,9 @@ machine images.
 
     Replace the example passwords and keys.
 
+    Passwords, keys, and other secrets in the configuration files must not contain `{{`, which the
+    Packer plugins read as the start of a template. Packer rejects a value that contains it.
+
 ```hcl linenums="1" title="config/build.pkrvars.hcl" hl_lines="1"
 --8<-- "./builds/build.pkrvars.hcl.example:10:100"
 ```

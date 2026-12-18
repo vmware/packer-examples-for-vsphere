@@ -22,12 +22,20 @@ variable "vsphere_username" {
   type        = string
   description = "The username to login to the vCenter Server instance."
   sensitive   = true
+  validation {
+    condition     = var.vsphere_username == null || !strcontains(var.vsphere_username, "{{")
+    error_message = "The vsphere_username must not contain \"{{\", which the Packer plugins read as the start of a template."
+  }
 }
 
 variable "vsphere_password" {
   type        = string
   description = "The password for the login to the vCenter Server instance."
   sensitive   = true
+  validation {
+    condition     = var.vsphere_password == null || !strcontains(var.vsphere_password, "{{")
+    error_message = "The vsphere_password must not contain \"{{\", which the Packer plugins read as the start of a template."
+  }
 }
 
 variable "vsphere_insecure_connection" {
@@ -502,12 +510,20 @@ variable "build_username" {
   type        = string
   description = "The username to login to the guest operating system."
   sensitive   = true
+  validation {
+    condition     = var.build_username == null || !strcontains(var.build_username, "{{")
+    error_message = "The build_username must not contain \"{{\", which the Packer plugins read as the start of a template."
+  }
 }
 
 variable "build_password" {
   type        = string
   description = "The password to login to the guest operating system."
   sensitive   = true
+  validation {
+    condition     = var.build_password == null || !strcontains(var.build_password, "{{")
+    error_message = "The build_password must not contain \"{{\", which the Packer plugins read as the start of a template."
+  }
 }
 
 variable "build_password_encrypted" {
@@ -522,6 +538,10 @@ variable "build_key" {
   description = "The public key to login to the guest operating system."
   sensitive   = true
   default     = ""
+  validation {
+    condition     = var.build_key == null || !strcontains(var.build_key, "{{")
+    error_message = "The build_key must not contain \"{{\", which the Packer plugins read as the start of a template."
+  }
 }
 
 // Communicator Credentials
@@ -548,12 +568,20 @@ variable "ansible_username" {
   type        = string
   description = "The username for Ansible to login to the guest operating system."
   sensitive   = true
+  validation {
+    condition     = var.ansible_username == null || !strcontains(var.ansible_username, "{{")
+    error_message = "The ansible_username must not contain \"{{\", which the Packer plugins read as the start of a template."
+  }
 }
 
 variable "ansible_key" {
   type        = string
   description = "The public key for Ansible to login to the guest operating system."
   sensitive   = true
+  validation {
+    condition     = var.ansible_key == null || !strcontains(var.ansible_key, "{{")
+    error_message = "The ansible_key must not contain \"{{\", which the Packer plugins read as the start of a template."
+  }
 }
 
 // Provisioner Settings

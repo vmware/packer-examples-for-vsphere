@@ -25,7 +25,8 @@ test is skipped.
 The `secrets/` directory checks that no build passes a sensitive variable on the Ansible command line,
 where other users of the build host can see it. A build passes a secret in `ansible_env_vars`, and reads
 it with an escaped `lookup('ansible.builtin.env', ...)` in `extra_arguments`, as the Windows and RHEL
-builds do.
+builds do. It also checks that every sensitive variable that can hold any text rejects `{{`, because
+the Packer plugins render their settings as Go templates.
 
 The `builds/` directory checks that every build takes `convert_to_template` from
 `common_template_conversion`, and `remote_cache_cleanup` from `common_remote_cache_cleanup`, instead of
