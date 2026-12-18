@@ -146,7 +146,10 @@ from that directory.
 
 Use environment variables instead of providing sensitive credentials in clear-text files.
 
-An environment variable will always take precedence over a configuration file value.
+Packer uses an environment variable only when the variable files don't set the same variable: a value
+in a variable file takes precedence over an environment variable. To use an environment variable,
+remove or comment out the variable in the configuration files. For more information, refer to
+[Variable Definition Precedence][packer-variable-precedence] in the Packer documentation.
 
 You can add the environmental variables using the `set-envvars.sh` script.
 
@@ -186,3 +189,6 @@ You can add the environmental variables using the `set-envvars.sh` script.
     deployed from the OVF template to run Windows 11. To keep the vTPM, set
     `common_content_library_ovf = false` to import a VM template instead, or set
     `vm_remove_vtpm = false` to keep it in every case.
+
+[//]: Links
+[packer-variable-precedence]: https://developer.hashicorp.com/packer/docs/templates/hcl_templates/variables#variable-definition-precedence

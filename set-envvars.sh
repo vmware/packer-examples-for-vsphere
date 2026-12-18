@@ -11,6 +11,7 @@
 #
 # - Press Enter to accept the value shown in brackets.
 # - Leave other prompts blank to use the value from the configuration files.
+# - A variable set in the configuration files takes precedence over its environment variable.
 # - Nothing changes until every prompt is answered.
 
 if [ -n "${BASH_VERSION:-}" ]; then
