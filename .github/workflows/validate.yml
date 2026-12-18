@@ -10,7 +10,7 @@ on:
       - .gitlab-ci.yml
       - ansible/**
       - build-ci.tmpl
-      - build-ci.yaml
+      - project.json
       - builds/**
       - config.sh
       - terraform/**
@@ -21,7 +21,7 @@ on:
       - .gitlab-ci.yml
       - ansible/**
       - build-ci.tmpl
-      - build-ci.yaml
+      - project.json
       - builds/**
       - config.sh
       - terraform/**
@@ -200,8 +200,8 @@ jobs:
       - name: Check Generated File
         shell: bash
         run: |
-          # .gitlab-ci.yml is generated from build-ci.yaml and build-ci.tmpl (make update-gitlab-ci).
-          "$RUNNER_TEMP/gomplate" -c build-ci.yaml -f build-ci.tmpl -o "$RUNNER_TEMP/gitlab-ci.yml"
+          # .gitlab-ci.yml is generated from project.json and build-ci.tmpl (make update-gitlab-ci).
+          "$RUNNER_TEMP/gomplate" -d project=project.json -f build-ci.tmpl -o "$RUNNER_TEMP/gitlab-ci.yml"
           if ! diff -u --label .gitlab-ci.yml --label "generated" .gitlab-ci.yml "$RUNNER_TEMP/gitlab-ci.yml"; then
             echo "::error::.gitlab-ci.yml is out of date. Run make update-gitlab-ci."
             exit 1

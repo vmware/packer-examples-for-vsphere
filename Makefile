@@ -21,4 +21,4 @@ docs-uninstall:
 .PHONY: update-gitlab-ci
 
 update-gitlab-ci:
-	gomplate -c build-ci.yaml -f build-ci.tmpl -o .gitlab-ci.yml
+	gomplate -d project=project.json -f build-ci.tmpl -o .gitlab-ci.yml

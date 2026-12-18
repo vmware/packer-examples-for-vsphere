@@ -1,0 +1,82 @@
+#!/usr/bin/env bats
+
+# Checks .gitlab-ci.yml, which build-ci.tmpl generates from project.json: that it is up to date, and
+# that each job runs the same Packer build as build.sh does for that build (tests/build/golden).
+
+setup() {
+  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." >/dev/null 2>&1 && pwd)"
+  GITLAB_CI="$ROOT/.gitlab-ci.yml"
+  GOLDEN="$ROOT/tests/build/golden/commands.txt"
+}
+
+# Prints each job as name|build path|variables files|only filter, with the paths relative to the
+# project and the configuration directory.
+jobs() {
+  awk '
+    function flush() { if (name != "") print name "|" path "|" files "|" only }
+    /^[A-Za-z0-9][^ ]*:$/ { flush(); name = substr($0, 1, length($0) - 1); path = files = only = ""; next }
+    /^ +BUILD_PATH: "/ { path = $0; sub(/^[^"]*"\$CI_PROJECT_DIR\//, "", path); sub(/"$/, "", path) }
+    /^ +VAR_FILES: "/ { files = $0; sub(/^[^"]*"/, "", files); sub(/"$/, "", files) }
+    /^ +BUILD_ONLY: "/ { only = $0; sub(/^[^"]*"/, "", only); sub(/"$/, "", only) }
+    END { flush() }' "$GITLAB_CI" | grep -vE '^(stages|variables)\|'
+}
+
+# Prints the packer build line of the golden file that a job's settings give.
+packer_build_line() {
+  local path=$1 files=$2 only=$3 line="packer [build] [-force] [-on-error=cleanup]" file
+  [ -z "$only" ] || line+=" [$only]"
+  for file in $files; do
+    line+=" [${file/\$CONFIG_PATH/<CONFIG>}]"
+  done
+  printf '%s [<ROOT>/%s/]\n' "$line" "$path"
+}
+
+@test ".gitlab-ci.yml is generated from project.json and build-ci.tmpl" {
+  command -v gomplate >/dev/null || skip "gomplate is not installed"
+  cd "$ROOT"
+  gomplate -d project=project.json -f build-ci.tmpl -o "$BATS_TEST_TMPDIR/gitlab-ci.yml"
+  diff -u --label .gitlab-ci.yml --label generated "$GITLAB_CI" "$BATS_TEST_TMPDIR/gitlab-ci.yml"
+}
+
+@test "every GitLab CI job runs the build that build.sh runs" {
+  local name path files only count=0 failed=()
+  while IFS='|' read -r name path files only; do
+    count=$((count + 1))
+    case "$name" in
+    *-All)
+      # A job for all the editions of a Windows version has no --only, so it compares with the
+      # command of an edition without its --only.
+      grep -xF "$(packer_build_line "$path" "$files" "")" \
+        <(sed -E 's/ \[--only=[^]]*\]//' "$GOLDEN") >/dev/null ||
+        failed+=("$name")
+      ;;
+    *)
+      grep -qxF "$(packer_build_line "$path" "$files" "$only")" "$GOLDEN" || failed+=("$name")
+      ;;
+    esac
+  done < <(jobs)
+  [ "$count" -gt 0 ]
+  [ "${#failed[@]}" -eq 0 ] || {
+    printf 'Not a build.sh command: %s\n' "${failed[@]}"
+    return 1
+  }
+}
+
+@test "every build that build.sh runs has a GitLab CI job" {
+  local line missing=()
+  while IFS= read -r line; do
+    jobs | while IFS='|' read -r _ path files only; do packer_build_line "$path" "$files" "$only"; done |
+      grep -qxF "$line" || missing+=("$line")
+  done < <(grep '^packer \[build\]' "$GOLDEN")
+  [ "${#missing[@]}" -eq 0 ] || {
+    printf 'No GitLab CI job for: %s\n' "${missing[@]}"
+    return 1
+  }
+}
+
+@test "the GitLab CI builds stop on errors and run only when started by hand" {
+  # shellcheck disable=SC2016 # The variables are GitLab CI variables in the file.
+  grep -qF -- '- packer build -force -on-error=cleanup $VAR_FILES $BUILD_ONLY "$BUILD_PATH"' "$GITLAB_CI"
+  [ "$(grep -cF -- '-on-error=ask' "$GITLAB_CI")" -eq 0 ]
+  grep -qxF '        - when: manual' "$GITLAB_CI"
+}

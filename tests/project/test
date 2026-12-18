@@ -33,20 +33,50 @@ check() {
 }
 
 @test "every build in project.json has the fields the scripts read" {
+  # The build_files of the operating system, the distribution or type, the version, and the edition
+  # are merged in that order, as build.sh and the GitLab CI template do.
   check '
-    .os[] | .name as $os | (.distributions // .types)[] | . as $d |
+    .os[] | . as $o | .name as $os | (.distributions // .types)[] | . as $d |
     (["description", "enabled", "versions"] - keys | .[] | "\($os) \($d.description // "?"): no \(.)"),
     (.versions[][] | . as $v |
-      (["version", "enabled", "architectures"] - keys | .[] | "\($d.description) \($v.version // "?"): no \(.)"),
+      (["version", "enabled", "path", "architectures"] - keys | .[] | "\($d.description) \($v.version // "?"): no \(.)"),
       (if $os == "Windows" then
-        (if has("editions") then .editions[] else empty end | . as $e |
-          (["edition", "enabled", "build_files"] - keys | .[] | "\($d.description) \($v.version) \($e.edition // "?"): no \(.)"),
-          (.build_files[0] // {} | ["vsphere", "build", "ansible", "proxy", "common"] - keys | .[]
+        (if has("editions") then .editions[] else "\($d.description) \($v.version): no editions" end | . as $e |
+          (["edition", "enabled", "only"] - keys | .[] | "\($d.description) \($v.version) \($e.edition // "?"): no \(.)"),
+          ([$o, $d, $v, $e] | map(.build_files // {}) | add | ["vsphere", "build", "ansible", "proxy", "common"] - keys | .[]
             | "\($d.description) \($v.version) \($e.edition): no \(.) in build_files"))
       else
-        (.build_files[0] // {} | ["vsphere", "build", "ansible", "proxy", "common"] - keys | .[]
+        ([$o, $d, $v] | map(.build_files // {}) | add | ["vsphere", "build", "ansible", "proxy", "common"] - keys | .[]
           | "\($d.description) \($v.version): no \(.) in build_files")
-      end))'
+      end)),
+    (.. | objects | select(has("build_files")) | .build_files | select(type != "object")
+      | "build_files is \(type), not an object")'
+}
+
+@test "every build directory is in project.json once, with its path" {
+  paths=$(jq -r '.os[] | (.distributions // .types)[] | .versions[][] | .path' "$PROJECT" | sort)
+  dirs=$(cd "$ROOT" && find builds -name '*.pkr.hcl' ! -name 'variables*.pkr.hcl' -exec dirname {} \; | sort -u)
+  diff -u --label "build directories" --label project.json <(printf '%s\n' "$dirs") <(printf '%s\n' "$paths")
+}
+
+# Prints the names of the builds that a build directory defines, such as vsphere-iso.windows-desktop-pro:
+# each source in its build block, with the name that the block gives it.
+build_sources() {
+  awk '/^ *source "vsphere-iso\.[^"]*" *\{/ { on = 1; next }
+    on && /^ *name *= *"/ { split($0, part, "\""); print "vsphere-iso." part[2]; on = 0 }
+    on && /^ *}/ { on = 0 }' "$1"/*.pkr.hcl
+}
+
+@test "every Windows edition in project.json builds sources that its build defines" {
+  failed=()
+  while IFS=$'\t' read -r path source; do
+    build_sources "$ROOT/$path" | grep -qxF "$source" || failed+=("$path: no source $source")
+  done < <(jq -r '.os[] | (.distributions // .types)[] | .versions[][] | .path as $p | .editions[]? | .only[]
+    | [$p, .] | @tsv' "$PROJECT")
+  if [ "${#failed[@]}" -ne 0 ]; then
+    printf '%s\n' "${failed[@]}"
+    return 1
+  fi
 }
 
 @test "every download in project.json has a known architecture and checksum algorithm" {
@@ -70,7 +100,7 @@ check() {
   while IFS= read -r file; do
     # Shared files are in builds/, and the build's own file is named after its directory.
     [ -f "$ROOT/builds/$file.example" ] || missing+=("$file")
-  done < <(jq -r '[.. | objects | select(has("build_files")) | .build_files[] | .[]] | unique | .[]' "$PROJECT")
+  done < <(jq -r '[.. | objects | select(has("build_files")) | .build_files[]] | unique | .[]' "$PROJECT")
   if [ "${#missing[@]}" -ne 0 ]; then
     printf 'No builds/%s.example\n' "${missing[@]}"
     return 1

@@ -35,11 +35,6 @@ absolute_path() {
     printf '%s' "$path"
 }
 
-# Prints the arguments in lower case.
-lower() {
-    printf '%s' "$*" | tr '[:upper:]' '[:lower:]'
-}
-
 script_path=$(script_dir "$0")
 json_path="$script_path/project.json"
 config_path="$script_path/config"
@@ -336,12 +331,27 @@ list_editions() {
         "$dist_filter"' | .versions[$version] // [] | .[] | .editions[]? | select((.enabled | tostring) == "true") | .edition' "$json_path" | sort -r
 }
 
-# Prints the build directory name for the selection, then each variables file from build_files.
+# The jq filter for the selected build: its path, its Packer --only list, and its variables files. The
+# build_files of the operating system, the distribution or Windows type, the version, and the edition
+# are merged in that order. A version with editions needs an edition, and one without needs none.
+# shellcheck disable=SC2016 # $os, $dist, $version, and $edition are jq variables.
+build_filter='[.os[] | select(.name == $os) | . as $o | (.distributions // .types // [])[] | select(.description == $dist) | . as $d
+    | .versions[$version] // [] | .[] | select((.enabled | tostring) == "true") | . as $v
+    | select(has("editions") == ($edition != ""))
+    | (if $edition == "" then {} else (.editions[] | select(.edition == $edition and (.enabled | tostring) == "true")) end) as $e
+    | {path: $v.path, only: ($e.only // []), files: ([$o, $d, $v, $e] | map(.build_files // {}) | add | [.[]])}]
+    | first // {path: null, only: [], files: []}'
+
+# Prints the build directory for the selection, relative to the project, then each variables file.
 list_build_files() {
     jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" --arg edition "$edition" \
-        "[$dist_filter"' | .versions[$version] // [] | .[] | select((.enabled | tostring) == "true") | . as $v
-        | if $edition == "" then $v else ($v.editions[]? | select(.edition == $edition and (.enabled | tostring) == "true")) end
-        | [$v.version] + [.build_files[0] // {} | .[]]] | first // [] | .[]' "$json_path"
+        "$build_filter"' | (.path // empty), .files[]' "$json_path"
+}
+
+# Prints the Packer --only filter for the selection, or nothing when the build has no editions.
+only_filter() {
+    jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" --arg edition "$edition" \
+        "$build_filter"' | .only | join(",")' "$json_path"
 }
 
 # Loads the output lines of a command into the items array.
@@ -449,30 +459,6 @@ select_item() {
     done
 }
 
-# Prints the build directory name for the distribution.
-dist_directory() {
-    case "$dist" in
-    *"Red Hat"*) printf 'rhel' ;;
-    *"SUSE"*) printf 'sles' ;;
-    *"Photon"*) printf 'photon' ;;
-    *"Windows Server"*) printf 'server' ;;
-    *"Windows Desktop"*) printf 'desktop' ;;
-    *) lower "${dist%% *}" ;;
-    esac
-}
-
-# Prints the Packer --only filter for the Windows edition, or nothing for other builds.
-only_filter() {
-    case "$dist|$edition" in
-    "Windows Server|Standard") printf 'vsphere-iso.windows-server-standard-dexp,vsphere-iso.windows-server-standard-core' ;;
-    "Windows Server|Datacenter") printf 'vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core' ;;
-    "Windows Desktop|Enterprise") printf 'vsphere-iso.windows-desktop-ent' ;;
-    "Windows Desktop|Professional") printf 'vsphere-iso.windows-desktop-pro' ;;
-    "$dist|") ;;
-    *) return 1 ;;
-    esac
-}
-
 # Prints the build_username from the configuration, or PKR_VAR_build_username when it is not set there.
 build_username() {
     local value
@@ -521,17 +507,17 @@ packer_args=()
 # Resolves the selection to a build directory and Packer arguments. Returns 1 when the build
 # directory does not exist.
 prepare_build() {
-    local folder relative only file
+    local relative only file
     local -a var_files=() missing=()
 
     load_items list_build_files
-    if ((${#items[@]} < 2)); then
-        fail "No build files found for $dist $version $edition in $json_path."
+    if ((${#items[@]} < 2)) || [[ "${items[0]}" != builds/* ]]; then
+        fail "No build path or build files found for $dist $version${edition:+ $edition} in $json_path."
     fi
-    folder=$(lower "${items[0]}")
+    relative=${items[0]#builds/}
+    relative=${relative%/}
     var_files=("${items[@]:1}")
 
-    relative="$(lower "$os")/$(dist_directory)/$folder"
     build_path="$script_path/builds/$relative/"
     build_label="$dist $version${edition:+ $edition}"
     var_files+=("${relative//\//-}.pkrvars.hcl")
@@ -541,9 +527,7 @@ prepare_build() {
         return 1
     fi
 
-    if ! only=$(only_filter); then
-        fail "Unsupported edition: $dist $edition"
-    fi
+    only=$(only_filter)
 
     for file in "${var_files[@]}"; do
         if [[ ! -f "$config_path/$file" ]]; then

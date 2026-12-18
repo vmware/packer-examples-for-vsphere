@@ -37,10 +37,15 @@ HTTP or uploaded to the datastore. It also checks that each build finds the repo
 directory (`local.repo_root`) instead of the working directory (`path.cwd`).
 
 The `project/` directory checks `project.json` with `jq`: that every `enabled` flag is a boolean, that
-each build has the fields `build.sh` and `download.sh` read, that architectures, checksum algorithms, and
-version requirements have values the scripts accept, that every configuration file it names has an example in
-`builds/`, and that each build's example `iso_file` is the file that `download.sh` saves. `project.schema.json`
-describes the file for editors; the tests don't validate against it.
+each build has the fields `build.sh` and `download.sh` read, that every build directory has exactly one entry
+with its `path`, that each Windows edition's `only` list names sources its build defines, that architectures,
+checksum algorithms, and version requirements have values the scripts accept, that every configuration file it
+names has an example in `builds/`, and that each build's example `iso_file` is the file that `download.sh` saves.
+`project.schema.json` describes the file for editors; the tests don't validate against it.
+
+The `gitlab-ci/` directory checks `.gitlab-ci.yml`: that it is what `build-ci.tmpl` generates from
+`project.json` (when `gomplate` is installed), and that its jobs run the same builds, with the same
+configuration files and `--only` filters, as the `build.sh` commands in `tests/build/golden/commands.txt`.
 
 The `clean-network/` directory runs the Ansible tasks that reset a static IP address to DHCP at the end of a
 Linux build (`ansible/roles/clean/tasks/network.yml`) against fixture files for netplan, ifupdown,
