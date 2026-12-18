@@ -278,7 +278,8 @@ branch_name=$(git -C "$script_path" symbolic-ref --short -q HEAD 2>/dev/null) ||
     branch_name=$(git -C "$script_path" rev-parse --short HEAD 2>/dev/null) ||
     branch_name=""
 
-# Packer builds use path.cwd for manifests, artifacts, and Ansible, so they run from the project root.
+# Run from the project root. The builds find the manifests, artifacts, and Ansible from their own
+# directory, so this only keeps relative paths in the output the same as before.
 cd "$script_path"
 
 clear_screen() {

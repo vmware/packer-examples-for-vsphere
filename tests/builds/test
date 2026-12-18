@@ -62,3 +62,21 @@ setup() {
     return 1
   }
 }
+
+@test "every build finds the repository from its own directory, not the working directory" {
+  local file failed=() count=0
+  while IFS= read -r file; do
+    count=$((count + 1))
+    if grep -q 'path\.cwd' "$file" ||
+      ! grep -qE '^ *repo_root += abspath\("\$\{path\.root\}/\.\./\.\./\.\./\.\."\) *$' "$file" ||
+      ! grep -qE '^ *path += abspath\("\$\{path\.root\}/\.\./\.\./\.\./\.\."\) *$' "$file" ||
+      [ ! -d "$(dirname "$file")/../../../../ansible" ]; then
+      failed+=("${file#"$BUILDS"/}")
+    fi
+  done < <(grep -rl 'data "git-repository"' "$BUILDS" --include='*.pkr.hcl')
+  [ "$count" -gt 0 ]
+  [ "${#failed[@]}" -eq 0 ] || {
+    printf 'path.cwd is used, or repo_root or the git-repository path is not the repository root: %s\n' "${failed[@]}"
+    return 1
+  }
+}

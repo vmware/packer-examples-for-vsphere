@@ -138,6 +138,10 @@ packer build -force on-error=ask \
     builds/windows/server/2022
 ```
 
+The builds find the `ansible`, `scripts`, `manifests`, and `artifacts` directories from their own
+directory, so you can run Packer from any directory. Give the paths of the build and the variable files
+from that directory.
+
 ## Build with Environmental Variables
 
 Use environment variables instead of providing sensitive credentials in clear-text files.
