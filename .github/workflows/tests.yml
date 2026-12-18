@@ -16,6 +16,7 @@ permissions:
 
 env:
   PACKER_VERSION: 1.16.2
+  GOMPLATE_VERSION: 5.3.1
   PESTER_VERSION: 6.2.0
 
 jobs:
@@ -37,10 +38,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends bats zsh
           command -v ansible >/dev/null || pipx install ansible-core
+      - name: Install Gomplate
+        run: |
+          base="https://github.com/hairyhenderson/gomplate/releases/download/v${GOMPLATE_VERSION}"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "${base}/gomplate_linux-amd64"
+          curl -fsSLO "${base}/checksums-v${GOMPLATE_VERSION}_sha256.txt"
+          awk '$2 == "bin/gomplate_linux-amd64" { print $1 "  gomplate_linux-amd64" }' "checksums-v${GOMPLATE_VERSION}_sha256.txt" |
+            sha256sum --check --strict
+          sudo install -m 0755 gomplate_linux-amd64 /usr/local/bin/gomplate
       - name: Show Versions
         run: |
           ansible-playbook --version
           bats --version
+          gomplate --version
           packer version
           zsh --version
           ansible --version
