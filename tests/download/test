@@ -47,7 +47,7 @@ sandbox_path() {
     readlink realpath rm sed sha1sum sha256sum sha512sum sleep sort touch tr xargs; do
     ln -s "$(command -v "$tool")" "$BIN/$tool"
   done
-  printf '#!/bin/sh\n' >"$BIN/clear"
+  printf '#!/bin/sh\nprintf "clear\\n" >>"$CALLS"\n' >"$BIN/clear"
   chmod +x "$BIN/clear"
 }
 
@@ -246,6 +246,27 @@ RHEL_ISO=linux/red-hat-enterprise-linux/10/amd64/rhel-test.iso
   [ -f "$TMP/iso/linux/test-linux/1/arm64/test-1-arm64.iso" ]
 }
 
+@test "download.sh selects a version by its key, and saves the ISO under its version name" {
+  # Ubuntu versions are keyed 24.04 and named 24-04-LTS, which names the ISO directory and file.
+  jq --arg sum "$(checksum "$SERVER/test-1-amd64.iso")" '.os[0].distributions += [{
+    "description": "Test Ubuntu",
+    "versions": { "24.04": [{ "version": "24-04-LTS", "architectures": [{
+      "architecture": "amd64",
+      "download_link": "https://mirror.example.com/test-1-amd64.iso",
+      "checksum_algorithm": "sha256",
+      "checksum": $sum
+    }] }] }
+  }] | .settings.rename_iso = true' "$TMP/project.json" >"$TMP/versions.json"
+  run_download 'q\n' "$SCRIPT" --json "$TMP/versions.json" --os Linux --dist "Test Ubuntu"
+  [[ "$output" == *"1: Test Ubuntu 24.04"* ]] || false
+  run_download '' "$SCRIPT" --json "$TMP/versions.json" --os Linux --dist "Test Ubuntu" --version 24.04 --auto-continue
+  [ "$status" -eq 0 ]
+  [ -f "$TMP/iso/linux/test-ubuntu/24-04-lts/amd64/test-ubuntu-24-04-lts-x86-64.iso" ]
+  run_download '' "$SCRIPT" --json "$TMP/versions.json" --os Linux --dist "Test Ubuntu" --version 24-04-LTS --auto-continue
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"Unsupported version: 24-04-LTS."* ]] || false
+}
+
 ## Verification
 ###############################################################################
 @test "download.sh fails verification and removes the ISO on a checksum mismatch" {
@@ -401,4 +422,102 @@ RHEL_ISO=linux/red-hat-enterprise-linux/10/amd64/rhel-test.iso
   [ "$status" -eq 2 ]
   [[ "$output" == *"--json requires a value."* ]] || false
   [ ! -s "$CALLS" ]
+}
+
+@test "download.sh downloads without prompts with --auto-continue" {
+  run_download '' "$SCRIPT" --json "$TMP/project.json" --os Linux --dist Debian --version 13 --auto-continue
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"Select a"* ]] || false
+  [[ "$output" == *"Selected distribution:"*"Debian"* ]] || false
+  [ -f "$TMP/iso/$DEBIAN_ISO" ]
+}
+
+@test "download.sh --auto-continue requires each selection" {
+  run_download '' "$SCRIPT" --json "$TMP/project.json" --os Linux --dist Debian --auto-continue
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"--auto-continue requires --version."* ]] || false
+  run_download '' "$SCRIPT" --json "$TMP/project.json" --os Linux --dist "Test Linux" --version 1 --auto-continue
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"--auto-continue requires --arch."* ]] || false
+  [ ! -s "$CALLS" ]
+}
+
+@test "download.sh --auto-continue exits with status 1 when the checksum does not match" {
+  printf '%s  debian-13-amd64-netinst.iso\n' "$(printf 'other' | sha256sum | cut -d ' ' -f 1)" >"$SERVER/SHA256SUMS"
+  run_download '' "$SCRIPT" --json "$TMP/project.json" --os Linux --dist Debian --version 13 --auto-continue
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Verification of checksum"*"failed"* ]] || false
+  [ ! -f "$TMP/iso/$DEBIAN_ISO" ]
+}
+
+@test "download.sh --auto-continue replaces an existing ISO that does not match" {
+  mkdir -p "$(dirname "$TMP/iso/$DEBIAN_ISO")"
+  printf 'old' >"$TMP/iso/$DEBIAN_ISO"
+  run_download '' "$SCRIPT" --json "$TMP/project.json" --os Linux --dist Debian --version 13 --auto-continue
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Checksum does not match"* ]] || false
+  [ "$(cat "$TMP/iso/$DEBIAN_ISO")" = "debian image" ]
+}
+
+@test "download.sh --auto-continue requires the Red Hat token in the environment" {
+  run_download '' "$SCRIPT" --json "$TMP/project.json" --os Linux --dist "Red Hat Enterprise Linux" --version 10 --auto-continue
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"requires the rhsm_offline_token environment variable"* ]] || false
+  refute_grep 'redhat.com' "$CALLS"
+}
+
+@test "download.sh rejects an unsupported selection and lists the options" {
+  run_download '' "$SCRIPT" --json "$TMP/project.json" --os Linux --dist Gentoo
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"Unsupported distribution: Gentoo."*"- Debian"*"- Test Linux"* ]] || false
+}
+
+@test "download.sh uses --arch instead of showing the architecture menu" {
+  run_download 'q\n' "$SCRIPT" --json "$TMP/project.json" --os Linux --dist "Test Linux" --version 1 --arch arm64
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"Select an architecture"* ]] || false
+  [ -f "$TMP/iso/linux/test-linux/1/arm64/test-1-arm64.iso" ]
+}
+
+## Output
+###############################################################################
+@test "download.sh prints a path with a percent sign as it is" {
+  write_project "$TMP/project.json" "$TMP/100% ISOs"
+  run_download '1\n1\n1\nq\n' "$SCRIPT" --json "$TMP/project.json"
+  [ "$status" -eq 0 ]
+  [ -f "$TMP/100% ISOs/$DEBIAN_ISO" ]
+  [[ "$output" == *"=> $TMP/100% ISOs/linux/debian/13/amd64."* ]] || false
+}
+
+@test "download.sh prints no colours or clear screen when the output is not a terminal" {
+  run_download '1\n1\n1\nq\n' "$SCRIPT" --json "$TMP/project.json"
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\e['* ]] || false
+  refute_grep '^clear' "$CALLS"
+}
+
+## Dependencies
+###############################################################################
+@test "download.sh uses shasum when sha256sum is not installed" {
+  local real
+  real=$(command -v sha256sum)
+  rm "$BIN/sha256sum"
+  printf '#!/usr/bin/env bash\nprintf "shasum %%s\\n" "$*" >>"$CALLS"\n[ "$1" = -a ] && [ "$2" = 256 ] || exit 1\nexec %s "$3"\n' "$real" >"$BIN/shasum"
+  chmod +x "$BIN/shasum"
+  run_download '1\n1\n1\nq\n' "$SCRIPT" --json "$TMP/project.json"
+  [ "$status" -eq 0 ]
+  grep -q '^shasum -a 256 ' "$CALLS"
+  [[ "$output" == *"Verification of checksum"*"successful"* ]] || false
+}
+
+@test "download.sh --deps checks the checksum commands from the project file" {
+  run_download '\nq\n' "$SCRIPT" --json "$TMP/project.json" --deps
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"jq is installed."* ]] || false
+  [[ "$output" == *"sha256: sha256sum is installed."* ]] || false
+  [[ "$output" != *$'\e['* ]] || false
+  rm "$BIN/sha256sum"
+  run_download '\n' "$SCRIPT" --json "$TMP/project.json" --deps
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"sha256: no command is installed for this checksum."* ]] || false
 }
