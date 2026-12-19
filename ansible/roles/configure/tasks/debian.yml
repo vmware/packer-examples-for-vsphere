@@ -74,6 +74,38 @@
         regexp: '^iface (?!lo\s)\S+ inet6? (dhcp|auto)\s*$'
         state: absent
 
+    # Without network data, cloud-init writes "iface <interface> inet6 dhcp", which ifupdown can run only
+    # with dhclient. Without it, ifup fails and stops dhcpcd, which also configures IPv6 for "inet dhcp".
+    - name: Removing the cloud-init DHCPv6 interface configuration.
+      when: (ansible_facts['distribution_major_version'] | int) >= 13
+      block:
+        - name: Adding the service that removes the cloud-init DHCPv6 interface configuration.
+          ansible.builtin.copy:
+            dest: /etc/systemd/system/cloud-init-ifupdown-dhcpv6.service
+            content: |
+              [Unit]
+              Description=Remove the cloud-init DHCPv6 interface configuration that ifupdown cannot run
+              DefaultDependencies=no
+              After=local-fs.target cloud-init-local.service
+              Before=network-pre.target
+              Wants=network-pre.target
+              ConditionPathExists=/etc/network/interfaces.d/50-cloud-init
+              ConditionPathExists=!/sbin/dhclient
+
+              [Service]
+              Type=oneshot
+              ExecStart=/bin/sed -i -E "/^iface [^ ]+ inet6 dhcp$$/d" /etc/network/interfaces.d/50-cloud-init
+
+              [Install]
+              WantedBy=network-pre.target
+            mode: "0644"
+
+        - name: Enabling the service that removes the cloud-init DHCPv6 interface configuration.
+          ansible.builtin.systemd_service:
+            name: cloud-init-ifupdown-dhcpv6.service
+            enabled: true
+            daemon_reload: true
+
 # Task for setting SSH keys to regenerate.
 - name: Setting SSH keys to regenerate.
   ansible.builtin.copy:
