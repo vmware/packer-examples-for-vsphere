@@ -41,3 +41,10 @@
   loop:
     - "{{ build_username }}"
     - "{{ ansible_username }}"
+
+# Tasks for locking the root password. The Photon OS and SUSE Linux Enterprise Server 16 installers set it
+# to the build password, and the other installers lock it. The build and Ansible users use sudo.
+- name: Locking the root password.
+  ansible.builtin.user:
+    name: root
+    password_lock: true
