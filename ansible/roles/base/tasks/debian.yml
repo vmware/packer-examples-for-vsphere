@@ -40,3 +40,32 @@
         name: systemd-timesyncd
         enabled: true
         state: started
+
+# Tasks for removing the older kernels, so that a template has only the kernel it boots. The installer's
+# kernel is still running during the build, so apt keeps it; on Ubuntu it can also be the unsigned kernel,
+# which Secure Boot won't start. The packages of each older kernel version are purged, then the kernel
+# packages that apt could autoremove.
+- name: Removing the older kernels.
+  block:
+    - name: Finding the packages of the older kernels.
+      ansible.builtin.shell:
+        executable: /bin/bash
+        cmd: |
+          set -o pipefail
+          newest=$(linux-version list | linux-version sort | tail -n 1)
+          for version in $(linux-version list); do
+            [ "$version" = "$newest" ] && continue
+            abi=${version%-*}
+            { dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' "linux-*-$abi" "linux-*-$abi-*" 2>/dev/null || true; } |
+              awk '$1 == "ii" { print $2 }'
+          done
+      register: base_old_kernel_packages
+      changed_when: false
+
+    - name: Purging the packages of the older kernels.
+      ansible.builtin.command:
+        argv: "{{ ['apt-get', 'purge', '--yes'] + base_old_kernel_packages.stdout_lines + ['?and(?installed,?garbage,?name(^linux-))'] }}"
+      environment:
+        DEBIAN_FRONTEND: noninteractive
+      register: base_old_kernels
+      changed_when: "'Purging' in base_old_kernels.stdout"
