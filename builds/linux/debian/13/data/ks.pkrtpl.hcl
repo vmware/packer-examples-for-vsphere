@@ -47,7 +47,8 @@ d-i preseed/late_command string \
     in-target chmod 440 /etc/sudoers.d/${build_username} ;
 
 %{ if common_data_source == "disk" ~}
-# Umount preseed media early
+# Remove the preseed media. The installer can unmount /media itself after it loads the preseed file.
 d-i preseed/early_command string \
-    umount /media && echo 1 > /sys/block/sr1/device/delete ;
+    if grep -qs ' /media ' /proc/mounts; then umount /media; fi ; \
+    echo 1 > /sys/block/sr1/device/delete ;
 %{ endif ~}
