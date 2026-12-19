@@ -192,8 +192,11 @@ source_script() {
   answers communicator_proxy=y communicator_proxy_host=proxy.example.com \
     communicator_proxy_port=8080 communicator_proxy_username=packer \
     communicator_proxy_password=Pr0xy rhsm=y rhsm_activation_key=key-123 rhsm_organization=1234567 \
-    scc=y scc_email=packer@example.com scc_code=code-123
+    scc=y scc_email=packer@example.com scc_code=code-123 guest_proxy=y \
+    guest_proxy_url=http://proxy.example.com:3128 guest_no_proxy=.example.com,172.16.11.0/24
   source_script
+  [[ "$output" == *"PKR_VAR_guest_proxy_url=http://proxy.example.com:3128"* ]] || false
+  [[ "$output" == *"PKR_VAR_guest_no_proxy=.example.com,172.16.11.0/24"* ]] || false
   [[ "$output" == *"PKR_VAR_communicator_proxy_host=proxy.example.com"* ]] || false
   [[ "$output" == *"PKR_VAR_communicator_proxy_port=8080"* ]] || false
   [[ "$output" == *"PKR_VAR_communicator_proxy_password=Pr0xy"* ]] || false

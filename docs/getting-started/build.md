@@ -168,6 +168,8 @@ You can add the environmental variables using the `set-envvars.sh` script.
 - The script prompts again when a value is not valid, such as a port outside `1`–`65535`.
 - The static IP, proxy, Red Hat Subscription Manager, and SUSE Customer Center sections are only
   prompted for when you choose to configure them. Otherwise, their variables are cleared.
+- The proxy prompts cover the SOCKS proxy Packer uses to reach the guest and the HTTP proxy the
+  guest uses for package downloads and updates. The HTTP proxy lasts only for the build.
 - Variables are only changed after every prompt is answered.
 - Secrets are masked when you display the environment variables.
 ---
