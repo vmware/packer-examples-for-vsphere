@@ -23,4 +23,4 @@
       ansible.builtin.apt:
         name: cloud-init
         state: latest # noqa package-latest
-      when: enable_cloudinit == 'true' and (ansible_facts['distribution_version'] | int) >= 12
+      when: enable_cloudinit | bool and (ansible_facts['distribution_version'] | int) >= 12

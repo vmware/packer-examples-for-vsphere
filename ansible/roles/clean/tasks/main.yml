@@ -12,8 +12,8 @@
   when: ansible_facts['os_family'] in ['Debian', 'RedHat', 'Suse']
 
 - name: "{{ clean_task_name }}"
-  ansible.builtin.include_tasks: "{{ ansible_facts['lsb']['codename'] | lower }}.yml"
-  when: ansible_facts['distribution'] == 'VMware Photon OS'
+  ansible.builtin.include_tasks: linux.yml
+  when: ansible_facts['os_family'] in ['Debian', 'RedHat', 'Suse', 'VMware Photon OS']
 
 - name: "{{ clean_task_name }}"
   ansible.builtin.include_tasks: windows.yml
@@ -23,5 +23,5 @@
 - name: "{{ clean_task_name }}"
   ansible.builtin.include_tasks: network.yml
   when:
-    - ansible_facts['os_family'] in ['Debian', 'RedHat', 'Suse'] or ansible_facts['distribution'] == 'VMware Photon OS'
+    - ansible_facts['os_family'] in ['Debian', 'RedHat', 'Suse', 'VMware Photon OS']
     - reset_static_ip | default('') | length > 0

@@ -1,0 +1,8 @@
+---
+# Restarts the SSH daemon after its configuration changes. The tasks check each change with sshd -t
+# before they save it, so the restart doesn't stop the daemon that the build is connected through.
+- name: Restarting the SSH daemon.
+  ansible.builtin.systemd:
+    name: "{{ 'ssh' if ansible_facts['os_family'] == 'Debian' else 'sshd' }}"
+    state: restarted
+    daemon_reload: true

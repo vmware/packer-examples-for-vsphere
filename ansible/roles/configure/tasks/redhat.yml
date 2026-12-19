@@ -9,43 +9,34 @@
   failed_when: false
 
 # Tasks for configuring SSH for public key authentication.
-- name: Configuring SSH for Public Key Authentication without cloud-init.
-  when: enable_cloudinit == 'false'
+- name: Configuring SSH for public key authentication.
   block:
     - name: Disable root login
       ansible.builtin.lineinfile:
         path: /etc/ssh/sshd_config
         regexp: ^PermitRootLogin
         line: PermitRootLogin no
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Restarting the SSH daemon.
     - name: Enable public key authentication
       ansible.builtin.lineinfile:
         path: /etc/ssh/sshd_config
         regexp: ^PubkeyAuthentication
         line: PubkeyAuthentication yes
-
-# Tasks for configuring SSH for public key authentication.
-- name: Configuring SSH for Public Key Authentication without cloud-init.
-  when: enable_cloudinit == 'true'
-  block:
-    - name: Disable root login
-      ansible.builtin.lineinfile:
-        path: /etc/ssh/sshd_config
-        regexp: ^PermitRootLogin
-        line: PermitRootLogin no
-    - name: Enable public key authentication
-      ansible.builtin.lineinfile:
-        path: /etc/ssh/sshd_config
-        regexp: ^PubkeyAuthentication
-        line: PubkeyAuthentication yes
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Restarting the SSH daemon.
     - name: Enable password authentication
+      when: enable_cloudinit | bool
       ansible.builtin.lineinfile:
         path: /etc/ssh/sshd_config
         regexp: ^PasswordAuthentication
         line: PasswordAuthentication yes
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Restarting the SSH daemon.
 
 # Tasks for disabling cloud-init ssh module.
 - name: Disable cloud-init ssh module
-  when: enable_cloudinit == 'true'
+  when: enable_cloudinit | bool
   ansible.builtin.lineinfile:
     path: /etc/cloud/cloud.cfg
     regexp: "^ssh_pwauth: false"
@@ -69,16 +60,9 @@
     regexp: '^SELINUX='
     line: "SELINUX={{ configure_selinux_state }}"
 
-# Task for restarting the SSH daemon.
-- name: Restarting the SSH daemon.
-  ansible.builtin.systemd:
-    name: sshd
-    state: restarted
-    daemon_reload: true
-
 # Tasks for configuring cloud-init.
 - name: Configuring cloud-init.
-  when: enable_cloudinit == 'true'
+  when: enable_cloudinit | bool
   block:
     - name: "Message: Configuring cloud-init"
       ansible.builtin.debug:
