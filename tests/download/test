@@ -204,6 +204,13 @@ run_download() {
 DEBIAN_ISO=linux/debian/13/amd64/debian-13-amd64-netinst.iso
 RHEL_ISO=linux/red-hat-enterprise-linux/10/amd64/rhel-test.iso
 
+# Copies the script and the shared functions it sources to a project directory.
+copy_script() {
+  mkdir -p "$1/scripts/lib"
+  cp "$SCRIPT" "$1/download.sh"
+  cp "$ROOT/scripts/lib/common.sh" "$1/scripts/lib/"
+}
+
 ## Project file
 ###############################################################################
 @test "download.sh uses the project file given with --json" {
@@ -217,8 +224,7 @@ RHEL_ISO=linux/red-hat-enterprise-linux/10/amd64/rhel-test.iso
 }
 
 @test "download.sh defaults to the project file and ISO path next to the script" {
-  mkdir -p "$TMP/project"
-  cp "$SCRIPT" "$TMP/project/download.sh"
+  copy_script "$TMP/project"
   write_project "$TMP/project/project.json" iso
   run_download '1\n1\n1\nq\n' "$TMP/project/download.sh"
   [ "$status" -eq 0 ]
@@ -227,8 +233,8 @@ RHEL_ISO=linux/red-hat-enterprise-linux/10/amd64/rhel-test.iso
 }
 
 @test "download.sh finds the project file through a relative symbolic link" {
-  mkdir -p "$TMP/project" "$TMP/links/bin"
-  cp "$SCRIPT" "$TMP/project/download.sh"
+  mkdir -p "$TMP/links/bin"
+  copy_script "$TMP/project"
   write_project "$TMP/project/project.json" iso
   ln -s ../../project/download.sh "$TMP/links/bin/download"
   run_download '1\n1\n1\nq\n' "$TMP/links/bin/download"

@@ -114,6 +114,8 @@ You can use the following options with the script.
 | `--edition`       |                | Specify the edition if applicable (e.g., `Standard`).           |
 | `--auto-continue` |                | Automatically continue without user prompts.                    |
 
+The script uses colours only on a terminal. Set the `NO_COLOR` environment variable to turn them off.
+
 ## Build Directly with Packer
 
 You can also start a build based on a specific source for some of the virtual machine images.

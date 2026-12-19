@@ -6,7 +6,9 @@ setup() {
   PROJECT="$TMP/project"
   SCRIPT="$PROJECT/config.sh"
   mkdir -p "$PROJECT/builds/linux/debian/13" "$PROJECT/builds/windows/server/2025" "$TMP/work"
+  mkdir -p "$PROJECT/scripts/lib"
   cp "$ROOT/config.sh" "$SCRIPT"
+  cp "$ROOT/scripts/lib/common.sh" "$PROJECT/scripts/lib/"
   printf 'vsphere\n' >"$PROJECT/builds/vsphere.pkrvars.hcl.example"
   printf 'build\n' >"$PROJECT/builds/build.pkrvars.hcl.example"
   printf 'debian 13\n' >"$PROJECT/builds/linux/debian/13/linux-debian.pkrvars.hcl.example"
@@ -151,7 +153,7 @@ list() {
 @test "config.sh rejects an invalid option without creating a directory" {
   cd "$TMP/work"
   run bash "$SCRIPT" --bogus
-  [ "$status" -eq 1 ]
+  [ "$status" -eq 2 ]
   [[ "$output" == *"Error: Invalid option: --bogus"* ]]
   [[ "$output" == *"Usage:"* ]]
   [ -z "$(list "$TMP/work")" ]
@@ -161,7 +163,7 @@ list() {
 @test "config.sh rejects more than one config_path" {
   cd "$TMP/work"
   run bash "$SCRIPT" one two
-  [ "$status" -eq 1 ]
+  [ "$status" -eq 2 ]
   [[ "$output" == *"Expected one config_path, got 2."* ]]
   [ -z "$(list "$TMP/work")" ]
 }

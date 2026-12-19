@@ -13,6 +13,9 @@
 # - Leave other prompts blank to use the value from the configuration files.
 # - A variable set in the configuration files takes precedence over its environment variable.
 # - Nothing changes until every prompt is answered.
+#
+# Unlike the other scripts, this one doesn't source scripts/lib/common.sh. It runs in the user's
+# shell, which may be Zsh, so its functions are prefixed with __pev_ and it never exits the shell.
 
 if [ -n "${BASH_VERSION:-}" ]; then
     if [ "${BASH_SOURCE[0]}" = "$0" ]; then

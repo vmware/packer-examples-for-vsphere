@@ -18,7 +18,8 @@ The tests are written in [Bats](https://bats-core.readthedocs.io/en/stable/).
 
 The `build/`, `config/`, `download/`, `manifest/`, and `set-envvars/` directories test `build.sh`,
 `config.sh`, `download.sh`, the build manifests, and `set-envvars.sh`. Run them from the project root, for example
-`bats tests/download/test`. The Zsh and Packer tests are skipped when those tools are missing.
+`bats tests/download/test`. The `common/` directory tests `scripts/lib/common.sh`, the functions that
+`build.sh`, `config.sh`, and `download.sh` share. The Zsh and Packer tests are skipped when those tools are missing.
 The `Tests` workflow (`.github/workflows/tests.yml`) runs every suite on pull requests and fails if any
 test is skipped.
 
