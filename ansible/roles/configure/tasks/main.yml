@@ -7,6 +7,25 @@
   ansible.builtin.include_tasks: "{{ ansible_facts['lsb']['codename'] | lower }}.yml"
   when: ansible_facts['distribution'] == 'VMware Photon OS'
 
+# Tasks for stopping cloud-init from adding the distribution's default user, such as fedora, with
+# passwordless sudo. cloud.cfg adds it with "users: [default]" when the user data doesn't list users.
+- name: Checking for cloud-init.
+  ansible.builtin.stat:
+    path: /etc/cloud/cloud.cfg.d
+  register: configure_cloud_cfg_d
+  when: ansible_facts['os_family'] != "Windows"
+
+- name: Turning off the cloud-init default user.
+  ansible.builtin.copy:
+    dest: /etc/cloud/cloud.cfg.d/90-no-default-user.cfg
+    content: |
+      # Added by the Packer build: don't add the distribution's default user. List users in the user data.
+      users: []
+    mode: "0644"
+  when:
+    - ansible_facts['os_family'] != "Windows"
+    - configure_cloud_cfg_d.stat.isdir | default(false)
+
 - name: "{{ configure_task_name }}"
   ansible.builtin.include_tasks: windows.yml
   when: ansible_facts['os_family'] == "Windows"
