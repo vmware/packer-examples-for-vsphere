@@ -1,4 +1,29 @@
 ---
+# Tasks to remove the WinHTTP and Windows proxy settings that the base role set for the build.
+- name: Resetting the WinHTTP proxy.
+  when: guest_proxy_url | length > 0
+  ansible.windows.win_command:
+    argv:
+      - netsh
+      - winhttp
+      - reset
+      - proxy
+  changed_when: true
+
+- name: Removing the Windows proxy.
+  when: guest_proxy_url | length > 0
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    state: absent
+  loop:
+    - { path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings, name: ProxyServer }
+    - { path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings, name: ProxyOverride }
+    - { path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings, name: ProxyEnable }
+    - { path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings, name: ProxySettingsPerUser }
+  loop_control:
+    label: "{{ item.name }}"
+
 # Tasks to remove the transcripts written by the Windows first logon scripts.
 - name: Finding the Packer transcripts.
   ansible.windows.win_find:

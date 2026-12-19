@@ -492,6 +492,23 @@ variable "communicator_proxy_password" {
   }
 }
 
+variable "guest_proxy_url" {
+  type        = string
+  description = "The HTTP proxy that the guest operating system uses to download packages and updates during the build, such as http://proxy.example.com:3128. The template doesn't keep it. (Optional)"
+  sensitive   = true
+  default     = null
+  validation {
+    condition     = var.guest_proxy_url == null || can(regex("^https?://[^/[:space:]]+/?$", var.guest_proxy_url))
+    error_message = "The guest_proxy_url must be an http:// or https:// URL with no path, such as http://proxy.example.com:3128."
+  }
+}
+
+variable "guest_no_proxy" {
+  type        = string
+  description = "The hosts and domains that the guest operating system reaches without the proxy during the build, separated by commas. (Optional)"
+  default     = ""
+}
+
 variable "communicator_port" {
   type        = number
   description = "The port for the communicator protocol."
