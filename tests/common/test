@@ -1,0 +1,105 @@
+#!/usr/bin/env bats
+# shellcheck disable=SC2016 # The tests pass code in single quotes to the shell that sources the library.
+
+setup() {
+  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." >/dev/null 2>&1 && pwd)"
+  LIB="$ROOT/scripts/lib/common.sh"
+  TMP="$(cd -P "$BATS_TEST_TMPDIR" && pwd)"
+}
+
+# Runs a Bash script that sources the library, with stdin from $INPUT.
+run_lib() {
+  run bash -c 'source "$1"; eval "$2"' _ "$LIB" "$1" <<<"${INPUT:-}"
+}
+
+@test "common.sh refuses to run on its own" {
+  run bash "$LIB"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Source"*"instead of running it."* ]] || false
+}
+
+@test "common.sh has no colours when the output isn't a terminal" {
+  run_lib 'printf "[%s]" "$color_red" "$color_reset"; error "Oops"'
+  [ "$status" -eq 0 ]
+  [ "$output" = "[][]✘ Error: Oops" ]
+}
+
+# Runs a command in a terminal with script, whose options differ between BSD and util-linux. Its
+# stdin must not be a socket, which BSD script can't use.
+run_in_terminal() {
+  if script --version >/dev/null 2>&1; then
+    run script -qec "$1" /dev/null </dev/null
+  else
+    run script -q /dev/null bash -c "$1" </dev/null
+  fi
+}
+
+@test "common.sh has colours on a terminal, unless NO_COLOR is set" {
+  if ! command -v script >/dev/null 2>&1; then
+    skip "script is not installed"
+  fi
+  run_in_terminal "bash -c 'source \"$LIB\"; printf \"[%s]\" \"\$color_red\"'"
+  [[ "$output" == *"["$'\e'"[0;31m]"* ]] || false
+  run_in_terminal "NO_COLOR=1 bash -c 'source \"$LIB\"; printf \"[%s]\" \"\$color_red\"'"
+  [[ "$output" == *"[]"* ]] || false
+}
+
+@test "absolute_path resolves a relative path and removes a trailing slash" {
+  run_lib 'cd /tmp && absolute_path "a/b/"; printf "|"; absolute_path /; printf "|"; absolute_path /x/'
+  [ "$output" = "/tmp/a/b|/|/x" ]
+}
+
+@test "require_value prints the error and the help, and exits with status 2" {
+  run_lib 'show_help() { printf "Usage: test\n"; }; require_value --os ""'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"✘ Error: --os requires a value."* ]] || false
+  [[ "$output" == *"Usage: test"* ]] || false
+}
+
+@test "log_message writes the type in upper case and the message without colours" {
+  run_lib "logging_enabled=true; log_file=\"$TMP/log\"; print_message warn \"\${color_green}Hi\${color_reset} there\""
+  [ "$status" -eq 0 ]
+  [[ "$(cat "$TMP/log")" =~ ^[0-9-]+\ [0-9:]+\ \[WARN\]:\ Hi\ there$ ]] || false
+}
+
+@test "log_message writes nothing when logging is disabled" {
+  run_lib "log_file=\"$TMP/log\"; error Oops"
+  [ ! -e "$TMP/log" ]
+}
+
+@test "select_item accepts a preset value from the items" {
+  run_lib 'json_path=p.json; items=(Linux Windows); select_item --os Windows "" "" "" info; printf "|%s" "$selection"'
+  [ "$status" -eq 0 ]
+  [ "$output" = $'✔ Selected OS: Windows\n|Windows' ]
+}
+
+@test "select_item rejects an unsupported preset and lists the options" {
+  run_lib 'json_path=p.json; items=(Linux Windows); select_item --os BSD "" "" "" info'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"✘ Error: Unsupported OS: BSD."* ]] || false
+  [[ "$output" == *"- Linux"*"- Windows"* ]] || false
+}
+
+@test "select_item requires the option with --auto-continue" {
+  run_lib 'show_help() { :; }; auto_continue=true; json_path=p.json; items=(a b); select_item --version "" "" "" "" back'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"--auto-continue requires --version."* ]] || false
+}
+
+@test "select_item shows the menu, warns about an invalid number, and selects by number" {
+  INPUT=$'9\n2'
+  run_lib 'project_name=P; project_version=1; menu_subtitle="T E S T"; json_path=p.json; items=(a b)
+    select_item --dist "" "Select one" "Choice: " "x-" back; printf "|%s" "$selection"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"T E S T"*"1: x-a"*"2: x-b"* ]] || false
+  [[ "$output" == *"Invalid Selection: Enter a number between 1 and 2."* ]] || false
+  [[ "$output" == *"|b" ]] || false
+}
+
+@test "select_item returns 1 when the user goes back" {
+  INPUT=b
+  run_lib 'project_name=P; project_version=1; menu_subtitle=T; json_path=p.json; items=(a)
+    select_item --dist "" "Select" "Choice: " "" back || printf "back"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *back ]] || false
+}

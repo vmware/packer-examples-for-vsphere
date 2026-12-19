@@ -14,6 +14,8 @@ setup() {
   : >"$CALLS"
 
   cp "$ROOT/build.sh" "$ROOT/project.json" "$PROJECT/"
+  mkdir -p "$PROJECT/scripts/lib"
+  cp "$ROOT/scripts/lib/common.sh" "$PROJECT/scripts/lib/"
   # The script only checks that the build directories exist.
   (cd "$ROOT" && find builds -type d) | while IFS= read -r dir; do mkdir -p "$PROJECT/$dir"; done
   bash "$ROOT/config.sh" "$CONFIG" >/dev/null

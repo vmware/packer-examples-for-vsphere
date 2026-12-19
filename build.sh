@@ -27,15 +27,11 @@ script_dir() {
     cd -P -- "$(dirname -- "$file")" && pwd
 }
 
-# Prints a path as an absolute path, relative to the working directory, without a trailing slash.
-absolute_path() {
-    local path=$1
-    [[ "$path" == /* ]] || path="$PWD/$path"
-    [[ "$path" == / ]] || path=${path%/}
-    printf '%s' "$path"
-}
-
 script_path=$(script_dir "$0")
+# shellcheck source=scripts/lib/common.sh
+source "$script_path/scripts/lib/common.sh"
+menu_subtitle="B U I L D"
+
 json_path="$script_path/project.json"
 config_path="$script_path/config"
 
@@ -50,30 +46,6 @@ run_check_dependencies=false
 logging_enabled=false
 log_file=""
 build_status=0
-
-# Writes a message to the log file when logging is enabled.
-log_message() {
-    [[ "$logging_enabled" == true ]] || return 0
-    printf '%s [%s]: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]')" "$2" >>"$log_file"
-}
-
-# Prints an error message.
-error() {
-    printf '\033[0;31m✘ Error:\033[0m %s\n' "$1" >&2
-    log_message error "$1"
-}
-
-# Prints an error message and exits, with status 1 unless another is given.
-fail() {
-    error "$1"
-    exit "${2:-1}"
-}
-
-# Prints a warning message.
-warn() {
-    printf '\033[0;33m%s\033[0m %s\n' "$1" "$2"
-    log_message warn "$1 $2"
-}
 
 show_help() {
     printf 'Usage: %s [options] [config_path]\n\n' "$(basename -- "$0")"
@@ -93,21 +65,6 @@ show_help() {
     printf 'config_path:\n'
     printf '  Specify the configuration directory.\n'
     printf '  Defaults to config/ next to this script.\n'
-}
-
-# Prints an error and the help, and exits with status 2.
-usage_error() {
-    error "$1"
-    printf '\n' >&2
-    show_help >&2
-    exit 2
-}
-
-# Fails unless the option has a value.
-require_value() {
-    if [[ $# -lt 2 || -z "$2" ]]; then
-        usage_error "$1 requires a value."
-    fi
 }
 
 positional=()
@@ -231,15 +188,15 @@ check_command() {
     name="$(printf '%s' "${cmd:0:1}" | tr '[:lower:]' '[:upper:]')${cmd:1}"
     read -r operator required <<<"$(version_requirement "$cmd")" || true
     if ! command -v "$cmd" >/dev/null 2>&1; then
-        printf '\033[0;31m[✘]\033[0m %s is not installed. %s or later is required.\n' "$name" "$required"
+        printf '%s[✘]%s %s is not installed. %s or later is required.\n' "$color_red" "$color_reset" "$name" "$required"
         return 1
     fi
     installed=$(installed_version "$cmd")
     if [[ -n "$operator" ]] && ! meets_requirement "$installed" "$operator" "$required"; then
-        printf '\033[0;31m[✘]\033[0m %s: %s is installed. %s or later is required.\n' "$name" "$installed" "$required"
+        printf '%s[✘]%s %s: %s is installed. %s or later is required.\n' "$color_red" "$color_reset" "$name" "$installed" "$required"
         return 1
     fi
-    printf '\033[0;32m[✔]\033[0m %s: %s is installed. %s or later is required.\n' "$name" "$installed" "$required"
+    printf '%s[✔]%s %s: %s is installed. %s or later is required.\n' "$color_green" "$color_reset" "$name" "$installed" "$required"
 }
 
 if [[ "$run_check_dependencies" == true ]]; then
@@ -248,8 +205,7 @@ if [[ "$run_check_dependencies" == true ]]; then
     done
     printf '\n'
     if [[ "$auto_continue" != true ]]; then
-        printf 'Press \033[32mEnter\033[0m to continue.\n'
-        read -r || exit 1
+        press_enter
     fi
 fi
 
@@ -276,50 +232,6 @@ branch_name=$(git -C "$script_path" symbolic-ref --short -q HEAD 2>/dev/null) ||
 # Run from the project root. The builds find the manifests, artifacts, and Ansible from their own
 # directory, so this only keeps relative paths in the output the same as before.
 cd "$script_path"
-
-clear_screen() {
-    if [[ -t 1 ]]; then
-        clear
-    fi
-}
-
-print_title() {
-    local title="$project_name $project_version" subtitle="B U I L D" line_width=80 padding
-    if [[ -n "$branch_name" ]]; then
-        title="$title (Branch: $branch_name)"
-    fi
-    padding=$(((line_width - ${#title}) / 2))
-    ((padding > 0)) || padding=0
-    printf '\033[34m%*s%s\033[0m\n' "$padding" '' "$title"
-    padding=$(((line_width - ${#subtitle}) / 2))
-    printf '\033[32m%*s%s\033[0m\n' "$padding" '' "$subtitle"
-}
-
-# Displays the information about the project.
-show_info() {
-    clear_screen
-    printf '\033[32m%s\033[0m: \033[34m%s\033[0m\n\n' "$project_name" "$project_version"
-    printf 'Copyright 2023-%s Broadcom. All Rights Reserved.\n\n' "$(date +%Y)"
-    printf 'License: %s\n\n' "$(jq -r '.project.license[0].name // ""' "$json_path")"
-    printf '%s\n\n' "$(jq -r '.project.description // ""' "$json_path")"
-    printf 'GitHub Repository: %s\n' "$(jq -r '.project.urls.github // ""' "$json_path")"
-    printf 'Documentation: %s\n\n' "$(jq -r '.project.urls.documentation // ""' "$json_path")"
-    show_help
-    printf 'Press \033[32mEnter\033[0m to continue.\n'
-    read -r || exit 1
-}
-
-# The jq filter for the selected distribution or Windows type.
-# shellcheck disable=SC2016 # $os and $dist are jq variables.
-dist_filter='.os[] | select(.name == $os) | (.distributions // .types // [])[] | select(.description == $dist)'
-
-list_os() {
-    jq -r '.os[].name' "$json_path"
-}
-
-list_dists() {
-    jq -r --arg os "$os" '.os[] | select(.name == $os) | (.distributions // .types // [])[] | .description' "$json_path" | sort
-}
 
 list_versions() {
     jq -r --arg os "$os" --arg dist "$dist" \
@@ -354,111 +266,11 @@ only_filter() {
         "$build_filter"' | .only | join(",")' "$json_path"
 }
 
-# Loads the output lines of a command into the items array.
-items=()
-load_items() {
-    local line
-    items=()
-    while IFS= read -r line; do
-        if [[ -n "$line" ]]; then
-            items+=("$line")
-        fi
-    done < <("$@")
-}
-
-# Prints the name of a selection option for messages.
-option_noun() {
-    case "$1" in
-    --os) printf 'OS' ;;
-    --dist) printf 'distribution' ;;
-    *) printf '%s' "${1#--}" ;;
-    esac
-}
-
 # Selects one of the items into $selection. The preset value is used when it is given, and the
 # menu is shown otherwise. Returns 1 when the user goes back.
 #
 # Arguments: the option name, the preset value, the menu heading, the prompt, the prefix for each
 # item, and whether the menu offers back (b) or info (i).
-selection=""
-select_item() {
-    local option=$1 preset=$2 heading=$3 prompt=$4 prefix=$5 extra=$6 noun input i
-    local show_menu=true
-    noun=$(option_noun "$option")
-
-    if ((${#items[@]} == 0)); then
-        fail "No $noun options found in $json_path."
-    fi
-
-    if [[ -n "$preset" ]]; then
-        for i in "${items[@]}"; do
-            if [[ "$i" == "$preset" ]]; then
-                selection=$preset
-                printf '\033[0;32m✔ Selected %s:\033[0m %s\n' "$noun" "$selection"
-                return 0
-            fi
-        done
-        error "Unsupported $noun: $preset."
-        printf '\033[0;34mℹ Supported options are:\033[0m\n' >&2
-        for i in "${items[@]}"; do
-            printf '\033[0;34m- %s\033[0m\n' "$i" >&2
-        done
-        exit 2
-    fi
-
-    if [[ "$auto_continue" == true ]]; then
-        usage_error "--auto-continue requires $option."
-    fi
-
-    while true; do
-        if [[ "$show_menu" == true ]]; then
-            clear_screen
-            print_title
-            printf '\n%s:\n\n' "$heading"
-            for i in "${!items[@]}"; do
-                printf '%s: %s%s\n' "$((i + 1))" "$prefix" "${items[$i]}"
-            done
-            if [[ "$extra" == info ]]; then
-                printf '\nEnter \033[31mq\033[0m to quit or \033[34mi\033[0m for info.\n\n'
-            else
-                printf '\nEnter \033[32mb\033[0m to go back, or \033[31mq\033[0m to quit.\n\n'
-            fi
-            show_menu=false
-        fi
-
-        if ! read -r -p "$prompt" input; then
-            fail "No input. Exiting."
-        fi
-        case "$input" in
-        [qQ])
-            exit 0
-            ;;
-        [bB])
-            if [[ "$extra" == back ]]; then
-                return 1
-            fi
-            ;;
-        [iI])
-            if [[ "$extra" == info ]]; then
-                show_info
-                show_menu=true
-                continue
-            fi
-            ;;
-        *)
-            if [[ "$input" =~ ^[0-9]+$ ]] && ((10#$input >= 1 && 10#$input <= ${#items[@]})); then
-                selection=${items[10#$input - 1]}
-                log_message info "Selected $noun: $selection"
-                return 0
-            fi
-            ;;
-        esac
-        printf '\n'
-        warn "Invalid Selection:" "Enter a number between 1 and ${#items[@]}."
-        printf '\n'
-    done
-}
-
 # Prints the build_username from the configuration, or PKR_VAR_build_username when it is not set there.
 build_username() {
     local value
@@ -615,7 +427,7 @@ choose_build() {
                     exit 2
                 fi
                 while true; do
-                    printf '\nWould you like to go (\033[0;33mb\033[0m)ack or (\033[0;31mq\033[0m)uit?\n'
+                    printf '\nWould you like to go (%sb%s)ack or (%sq%s)uit?\n' "$color_yellow" "$color_reset" "$color_red" "$color_reset"
                     read -r action || exit 1
                     case "$action" in
                     [bB]*) break ;;
@@ -629,7 +441,7 @@ choose_build() {
 
             printf '\nBuild a %s virtual machine image for VMware vSphere?\n' "$build_label"
             if [[ "$branch_name" == */* ]]; then
-                printf "\n\033[33mWarning:\033[0m The branch name contains a slash ('\033[33m/\033[0m') which may cause issues with the build.\n\n"
+                printf "\n%sWarning:%s The branch name contains a slash ('%s/%s') which may cause issues with the build.\n\n" "$color_yellow" "$color_reset" "$color_yellow" "$color_reset"
             fi
 
             if [[ "$auto_continue" == true ]]; then
@@ -638,7 +450,7 @@ choose_build() {
             fi
 
             while true; do
-                read -r -p $'\nWould you like to (\e[32mc\e[0m)ontinue, go (\e[33mb\e[0m)ack, or (\e[31mq\e[0m)uit? ' action || exit 1
+                read -r -p $'\n'"Would you like to (${color_green}c${color_reset})ontinue, go (${color_yellow}b${color_reset})ack, or (${color_red}q${color_reset})uit? " action || exit 1
                 log_message info "User selected: $action"
                 case "$action" in
                 [cC]*)
@@ -689,10 +501,10 @@ run_build() {
 
     printf 'Starting the build of %s...\n\n' "$build_label"
     if [[ "$show_command" == true ]]; then
-        printf '\n\033[32mThe following command is run for this build:\033[0m\n\n'
-        printf '\033[34m'
+        printf '\n%sThe following command is run for this build:%s\n\n' "$color_green" "$color_reset"
+        printf '%s' "$color_blue"
         printf '%q ' packer "${packer_args[@]}"
-        printf '\033[0m\n\n'
+        printf '%s\n\n' "$color_reset"
     fi
     log_message info "Running: packer ${packer_args[*]}"
     packer "${packer_args[@]}" || build_status=$?
@@ -714,7 +526,7 @@ while true; do
     fi
 
     while true; do
-        printf 'Would you like to (\033[0;32mc\033[0m)ontinue, or (\033[0;31mq\033[0m)uit? '
+        printf 'Would you like to (%sc%s)ontinue, or (%sq%s)uit? ' "$color_green" "$color_reset" "$color_red" "$color_reset"
         read -r action || exit "$build_status"
         log_message info "User selected: $action"
         case "$action" in

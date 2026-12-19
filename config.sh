@@ -17,12 +17,6 @@
 
 set -euo pipefail
 
-# Prints an error and exits.
-error() {
-    printf 'Error: %s\n' "$1" >&2
-    exit 1
-}
-
 # Prints the directory of this script, following symbolic links relative to their directory.
 script_dir() {
     local file=$1 dir
@@ -44,6 +38,8 @@ show_help() {
 }
 
 script_path=$(script_dir "$0")
+# shellcheck source=scripts/lib/common.sh
+source "$script_path/scripts/lib/common.sh"
 builds_path="$script_path/builds"
 
 while (($#)); do
@@ -57,9 +53,7 @@ while (($#)); do
         break
         ;;
     -?*)
-        printf 'Error: Invalid option: %s\n\n' "$1" >&2
-        show_help >&2
-        exit 1
+        usage_error "Invalid option: $1"
         ;;
     *)
         break
@@ -68,25 +62,25 @@ while (($#)); do
 done
 
 if (($# > 1)); then
-    error "Expected one config_path, got $#."
+    usage_error "Expected one config_path, got $#."
 fi
 config_path=${1:-$script_path/config}
 
 shopt -s nullglob
 
-mkdir -p -- "$config_path" || error "Failed to create directory: $config_path"
+mkdir -p -- "$config_path" || fail "Failed to create directory: $config_path"
 
 # Copy into a staging directory first, so a failed copy leaves the configuration as it was.
-staging=$(mktemp -d "$config_path/.config.XXXXXX") || error "Failed to create a staging directory in: $config_path"
+staging=$(mktemp -d "$config_path/.config.XXXXXX") || fail "Failed to create a staging directory in: $config_path"
 trap 'rm -rf -- "$staging"' EXIT
 
 # Copies an example file to the staging directory.
 stage() {
     local src=$1 name=$2
     if [[ -e "$staging/$name" ]]; then
-        error "More than one example file maps to $name: $src"
+        fail "More than one example file maps to $name: $src"
     fi
-    cp -- "$src" "$staging/$name" || error "Failed to copy $src to $config_path/$name"
+    cp -- "$src" "$staging/$name" || fail "Failed to copy $src to $config_path/$name"
 }
 
 for src in "$builds_path"/*.pkrvars.hcl.example; do
@@ -100,7 +94,7 @@ done < <(find "$builds_path" -mindepth 2 -type f -name '*.pkrvars.hcl.example' -
 
 staged=("$staging"/*)
 if ((${#staged[@]} == 0)); then
-    error "No example files found in: $builds_path"
+    fail "No example files found in: $builds_path"
 fi
 
 existing=("$config_path"/*.hcl)
@@ -114,11 +108,11 @@ if ((${#existing[@]} > 0)); then
         backup_dir="$backup_base.$n"
         n=$((n + 1))
     done
-    mkdir -- "$backup_dir" || error "Failed to create backup directory: $backup_dir"
-    mv -- "${existing[@]}" "$backup_dir/" || error "Failed to move the existing configuration files to: $backup_dir"
+    mkdir -- "$backup_dir" || fail "Failed to create backup directory: $backup_dir"
+    mv -- "${existing[@]}" "$backup_dir/" || fail "Failed to move the existing configuration files to: $backup_dir"
     echo "> Backup created: $backup_dir"
 fi
 
-mv -- "${staged[@]}" "$config_path/" || error "Failed to move the configuration files to: $config_path"
+mv -- "${staged[@]}" "$config_path/" || fail "Failed to move the configuration files to: $config_path"
 
 echo "> Configuration setup complete: $config_path"
