@@ -7,18 +7,13 @@
     path: /etc/ssh/sshd_config
     regexp: ^PubkeyAuthentication
     line: PubkeyAuthentication yes
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restarting the SSH daemon.
 
 # Task for setting the hostname.
 - name: Setting the hostname.
   ansible.builtin.hostname:
     name: localhost
-
-# Task for restarting the SSH daemon.
-- name: Restarting the SSH daemon.
-  ansible.builtin.systemd:
-    name: ssh
-    state: restarted
-    daemon_reload: true
 
 # Task for disabling systemd-tmpfiles.
 - name: Disabling systemd-tmpfiles.
@@ -29,7 +24,7 @@
 
 # Tasks for configuring cloud-init.
 - name: Configuring cloud-init.
-  when: enable_cloudinit == 'true'
+  when: enable_cloudinit | bool
   block:
     - name: "Message: Configuring cloud-init"
       ansible.builtin.debug:
@@ -66,7 +61,7 @@
 # Removes the DHCP configuration that the installer writes for the network
 # interface, so that only cloud-init configures the network.
 - name: Removing the installer network configuration for cloud-init.
-  when: enable_cloudinit == 'true' and ansible_facts['distribution'] == 'Debian'
+  when: enable_cloudinit | bool and ansible_facts['distribution'] == 'Debian'
   block:
     - name: Removing the installer network configuration for cloud-init.
       ansible.builtin.lineinfile:

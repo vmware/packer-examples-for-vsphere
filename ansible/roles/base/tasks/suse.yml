@@ -34,7 +34,7 @@
     # cloud-init is provided by the Public Cloud Module, which is not activated during the installation.
     - name: "Activating: {{ base_full_module_path }}."
       when:
-        - enable_cloudinit == 'true'
+        - enable_cloudinit | bool
         - ansible_facts['distribution_major_version'] == '15'
         - base_full_module_path not in base_suseconnect_status.stdout
       ansible.builtin.command: SUSEConnect -p {{ base_full_module_path }}
@@ -42,7 +42,7 @@
       changed_when: base_suseconnect_register.rc == 0
 
     - name: Installing cloud-init.
-      when: enable_cloudinit == 'true'
+      when: enable_cloudinit | bool
       community.general.zypper:
         name: cloud-init
         state: present

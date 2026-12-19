@@ -29,3 +29,7 @@
 - name: "{{ configure_task_name }}"
   ansible.builtin.include_tasks: windows.yml
   when: ansible_facts['os_family'] == "Windows"
+
+# Restarts the SSH daemon now if its configuration changed, before the clean role removes the host keys.
+- name: Restarting the SSH daemon if its configuration changed.
+  ansible.builtin.meta: flush_handlers

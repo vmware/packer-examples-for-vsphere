@@ -1,2 +1,46 @@
 ---
 clean_task_name: Clean the operating system.
+
+# The log files to remove, by operating system family.
+clean_log_files:
+  Debian:
+    - /var/log/audit/audit.log
+    - /var/log/auth.log
+    - /var/log/btmp
+    - /var/log/dpkg.log
+    - /var/log/faillog
+    - /var/log/kern.log
+    - /var/log/lastlog
+    - /var/log/syslog
+    - /var/log/wtmp
+  RedHat:
+    - /var/log/audit/audit.log
+    - /var/log/btmp
+    - /var/log/boot.log
+    - /var/log/cron
+    - /var/log/dnf.log
+    - /var/log/lastlog
+    - /var/log/maillog
+    - /var/log/messages
+    - /var/log/secure
+    - /var/log/wtmp
+    - /var/log/yum.log
+  Suse:
+    - /var/log/audit/audit.log
+    - /var/log/boot.log
+    - /var/log/lastlog
+    - /var/log/mail
+    - /var/log/messages
+    - /var/log/secure
+    - /var/log/warn
+    - /var/log/wtmp
+    - /var/log/zypper.log
+  VMware Photon OS:
+    - /var/log/audit/audit.log
+    - /var/log/lastlog
+    - /var/log/wtmp
+
+# The directories to empty, in addition to /tmp and /var/tmp, by operating system family.
+clean_cache_directories:
+  Suse:
+    - /var/cache/zypp

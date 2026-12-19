@@ -44,3 +44,12 @@ base_additional_packages:
     - git-core
     - net-tools
     - wget
+
+# The package that adds the EPEL repository, by distribution. Red Hat Enterprise Linux installs it from the
+# Fedora Project, after importing its key.
+base_epel_release:
+  AlmaLinux: epel-release
+  CentOS: epel-release
+  OracleLinux: "oracle-epel-release-el{{ ansible_facts['distribution_major_version'] }}"
+  RedHat: "https://dl.fedoraproject.org/pub/epel/epel-release-latest-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
+  Rocky: epel-release
