@@ -1,20 +1,64 @@
 ---
-# Tasks to remove the transcripts written by the Windows first logon scripts.
-- name: Finding the Packer transcripts.
+# Tasks to remove the answer files. Windows Setup keeps copies in C:\Windows\Panther, and on Windows
+# Server 2025 and Windows 11, unattend-original.xml has the passwords in plain text and is readable by
+# every user.
+- name: Finding the answer files.
   ansible.windows.win_find:
-    paths: C:\Windows\Temp
+    paths: C:\Windows\Panther
     patterns:
-      - packer-*.log
-  register: clean_packer_transcripts
+      - unattend*.xml
+    recurse: true
+  register: clean_answer_files
 
-- name: Removing the Packer transcripts.
+- name: Removing the answer files.
   ansible.windows.win_file:
     path: "{{ item.path }}"
     state: absent
-  loop: "{{ clean_packer_transcripts.files }}"
+  loop: "{{ clean_answer_files.files }}"
   loop_control:
     label: "{{ item.path }}"
-  when: clean_packer_transcripts.files | length > 0
+
+# Tasks to remove the updates that Windows Update downloaded. Windows Update holds the files while it runs.
+- name: Stopping Windows Update.
+  ansible.windows.win_service:
+    name: wuauserv
+    state: stopped
+
+# Some paths in a cumulative update are longer than MAX_PATH, so they're removed with the \\?\ prefix.
+- name: Removing the downloaded updates.
+  ansible.windows.win_powershell:
+    script: |
+      Get-ChildItem -LiteralPath '\\?\C:\Windows\SoftwareDistribution\Download' -Force |
+          Remove-Item -Recurse -Force
+    error_action: stop
+
+# Tasks to remove the superseded components that the updates replaced.
+- name: Cleaning the component store.
+  ansible.windows.win_command:
+    argv: [dism.exe, /Online, /Cleanup-Image, /StartComponentCleanup]
+  changed_when: true
+
+# Tasks to remove the temporary files, including the transcripts of the first logon scripts. Ansible runs
+# from the user's temporary directory, so the files in use are left.
+- name: Removing the temporary files.
+  ansible.windows.win_powershell:
+    script: |
+      foreach ($path in @("$env:SystemRoot\Temp", $env:TEMP)) {
+          Get-ChildItem -Path $path -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+      }
+
+# Tasks to clear the event logs. Runs after the other tasks, so that it also removes what they logged.
+- name: Clearing the event logs.
+  ansible.windows.win_powershell:
+    script: |
+      # Analytic and debug logs that are turned on can't be cleared, so they are left.
+      foreach ($log in Get-WinEvent -ListLog * -Force | Where-Object { $_.RecordCount }) {
+          try {
+              [System.Diagnostics.Eventing.Reader.EventLogSession]::GlobalSession.ClearLog($log.LogName)
+          } catch {
+              Write-Output "Not cleared: $($log.LogName)"
+          }
+      }
 
 # Runs last, so that the earlier tasks still have the network the build used. Only the persistent
 # configuration changes, so the connection to Packer stays up until the virtual machine shuts down.
