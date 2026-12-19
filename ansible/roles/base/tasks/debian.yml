@@ -24,3 +24,19 @@
         name: cloud-init
         state: latest # noqa package-latest
       when: enable_cloudinit == 'true' and (ansible_facts['distribution_version'] | int) >= 12
+
+# Tasks for installing time synchronization. The Debian preseed turns off tasksel, so no time
+# synchronization service is installed. Ubuntu installs chrony.
+- name: Installing time synchronization.
+  when: ansible_facts['distribution'] == 'Debian'
+  block:
+    - name: Installing systemd-timesyncd.
+      ansible.builtin.apt:
+        name: systemd-timesyncd
+        state: present
+
+    - name: Enabling systemd-timesyncd.
+      ansible.builtin.systemd_service:
+        name: systemd-timesyncd
+        enabled: true
+        state: started
