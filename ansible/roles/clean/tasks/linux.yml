@@ -1,12 +1,33 @@
 ---
 # Tasks for every Linux distribution. The tasks for an operating system family run first.
 
-# Tasks to clean the audit logs.
-- name: Cleaning the audit logs.
+# Tasks to clean the package cache.
+- name: Cleaning the package cache.
+  ansible.builtin.command:
+    argv: "{{ clean_package_cache_command[ansible_facts['os_family']] }}"
+  changed_when: true
+
+# Tasks to clean the logs.
+- name: Cleaning the logs.
   ansible.builtin.file:
     path: "{{ item }}"
     state: absent
   loop: "{{ clean_log_files[ansible_facts['os_family']] }}"
+
+# Tasks to clean the audit logs, including the ones that auditd rotated during the build.
+- name: Finding the audit logs.
+  ansible.builtin.find:
+    paths: /var/log/audit
+    patterns: audit.log*
+  register: clean_find_audit_logs
+
+- name: Cleaning the audit logs.
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ clean_find_audit_logs.files }}"
+  loop_control:
+    label: "{{ item.path }}"
 
 # Tasks to clean the persistent udev rules.
 - name: Cleaning persistent udev rules.
@@ -19,6 +40,7 @@
   ansible.builtin.find:
     paths: "{{ ['/tmp', '/var/tmp'] + clean_cache_directories[ansible_facts['os_family']] | default([]) }}"
     file_type: any
+    hidden: true
   register: clean_find_tmp_directories
 
 # Tasks to clean the /tmp directories.
@@ -68,8 +90,36 @@
         dest: /var/lib/dbus/machine-id
         state: link
 
-# Tasks to clean the shell history.
-- name: Cleaning the shell history.
+# Tasks to clean the shell and editor history.
+- name: Cleaning the shell and editor history.
   ansible.builtin.file:
-    path: "{{ ansible_facts['env']['HOME'] }}/.bash_history"
+    path: "{{ ansible_facts['env']['HOME'] }}/{{ item }}"
     state: absent
+  loop:
+    - .bash_history
+    - .viminfo
+
+# Tasks to clean the persistent journal. Runs last, so that it also removes what the earlier tasks logged.
+# journald writes to /run/log/journal until the virtual machine shuts down, and a clone starts a new
+# journal under its own machine-id.
+- name: Finding the persistent journal.
+  ansible.builtin.find:
+    paths: /var/log/journal
+    patterns: "^[0-9a-f]{32}$"
+    use_regex: true
+    file_type: directory
+  register: clean_find_journal
+
+- name: Moving the journal to /run/log/journal.
+  ansible.builtin.command:
+    cmd: journalctl --relinquish-var
+  when: clean_find_journal.files | length > 0
+  changed_when: true
+
+- name: Cleaning the persistent journal.
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ clean_find_journal.files }}"
+  loop_control:
+    label: "{{ item.path }}"
