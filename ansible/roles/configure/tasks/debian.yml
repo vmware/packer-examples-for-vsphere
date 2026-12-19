@@ -106,17 +106,34 @@
             enabled: true
             daemon_reload: true
 
-# Task for setting SSH keys to regenerate.
-- name: Setting SSH keys to regenerate.
-  ansible.builtin.copy:
-    dest: /etc/rc.local
-    content: |
-      #!/bin/bash
-      if test -z "$(find /etc/ssh/ -iname 'ssh_host_*_key*')"; then
-          dpkg-reconfigure openssh-server
-      fi
-      exit 0
-    mode: "0755"
+# Tasks for regenerating the SSH host keys, which the clean role removes, on the first boot of a clone.
+# The keys are made before the SSH server starts, so it doesn't fail without them. With socket activation
+# (Ubuntu), the socket triggers ssh.service, which still waits for the keys. Ordering the service before
+# ssh.socket would make a cycle with sockets.target.
+- name: Regenerating the SSH host keys on the first boot.
+  block:
+    - name: Adding the service that regenerates the SSH host keys.
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/ssh-host-keys.service
+        content: |
+          [Unit]
+          Description=Generate the SSH host keys that are missing
+          ConditionPathExistsGlob=!/etc/ssh/ssh_host_*_key
+          Before=ssh.service
+
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/bin/ssh-keygen -A
+
+          [Install]
+          WantedBy=multi-user.target
+        mode: "0644"
+
+    - name: Enabling the service that regenerates the SSH host keys.
+      ansible.builtin.systemd_service:
+        name: ssh-host-keys.service
+        enabled: true
+        daemon_reload: true
 
 # Task to force setting guest operating system information for VMware Tools.
 - name: Setting guest operating system information for VMware Tools.

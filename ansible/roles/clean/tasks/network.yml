@@ -85,14 +85,23 @@
         label: "{{ item.path }}"
 
 # ifupdown: Debian.
-- name: Resetting the static IP address in /etc/network/interfaces.
+- name: Resetting the static IP address in ifupdown.
   when: clean_network_renderer == 'ifupdown'
-  # With cloud-init, the configure role removes the DHCP stanza so that cloud-init manages the network.
-  # The static stanza is removed for the same reason.
-  ansible.builtin.replace:
-    path: "{{ clean_network_root }}/etc/network/interfaces"
-    regexp: '^iface (\S+) inet static\n(?:[ \t]+\S.*(?:\n|$))*'
-    replace: "{{ '' if (enable_cloudinit | default('false') | bool) else 'iface \\1 inet dhcp\\n' }}"
+  block:
+    # With cloud-init, the configure role removes the DHCP stanza so that cloud-init manages the network.
+    # The static stanza is removed for the same reason.
+    - name: Resetting the static IP address in /etc/network/interfaces.
+      ansible.builtin.replace:
+        path: "{{ clean_network_root }}/etc/network/interfaces"
+        regexp: '^iface (\S+) inet static\n(?:[ \t]+\S.*(?:\n|$))*'
+        replace: "{{ '' if (enable_cloudinit | default('false') | bool) else 'iface \\1 inet dhcp\\n' }}"
+
+    # The installer maps the hostname to the static IP address, or to 127.0.1.1 with DHCP.
+    - name: Resetting the static IP address in /etc/hosts.
+      ansible.builtin.replace:
+        path: "{{ clean_network_root }}/etc/hosts"
+        regexp: '^{{ reset_static_ip | regex_escape }}(\s)'
+        replace: '127.0.1.1\1'
 
 # systemd-networkd: VMware Photon OS.
 - name: Resetting the static IP address in systemd-networkd.

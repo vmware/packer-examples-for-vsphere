@@ -51,6 +51,18 @@ reset() {
   grep -qx 'iface lo inet loopback' "$file"
 }
 
+@test "ifupdown: maps the hostname in /etc/hosts to 127.0.1.1" {
+  fixture ifupdown
+  reset clean_network_renderer=ifupdown enable_cloudinit=false
+  [ "$status" -eq 0 ]
+  file="$TMP/root/etc/hosts"
+  grep -qx "$(printf '127.0.1.1\tdebian.example.com\tdebian')" "$file"
+  run ! grep -q '^172.16.100.192' "$file"
+  # Other addresses are left alone.
+  grep -qx "$(printf '172.16.100.19\tother.example.com\tother')" "$file"
+  grep -qx "$(printf '127.0.0.1\tlocalhost')" "$file"
+}
+
 @test "ifupdown: removes the static stanza when cloud-init manages the network" {
   fixture ifupdown
   reset clean_network_renderer=ifupdown enable_cloudinit=true
