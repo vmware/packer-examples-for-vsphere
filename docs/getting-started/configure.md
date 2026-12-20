@@ -101,6 +101,10 @@ Your public key has been saved in /Users/example/.ssh/id_ecdsa.pub.
 The content of the public key, `build_key`, is added the key to the `~/.ssh/authorized_keys` file of
 the `build_username` on the Linux guest operating systems.
 
+When a Linux build ends, it locks the password of the `build_username` and removes its `sudo` rule,
+so the templates don't keep the build credentials. The account stays, without administrator rights,
+and only the `build_key` can sign in with it.
+
 The Linux templates keep SSH password authentication on by default. To allow only public key
 authentication in the templates, set `build_ssh_password_authentication` to `false`.
 

@@ -168,7 +168,7 @@ source "vsphere-iso" "linux-fedora" {
   ]
   ip_wait_timeout   = var.common_ip_wait_timeout
   ip_settle_timeout = var.common_ip_settle_timeout
-  shutdown_command  = "sudo shutdown -P now"
+  shutdown_command  = "sudo sh -c 'usermod -L ${var.build_username} && rm -f /etc/sudoers.d/${var.build_username} && shutdown -P now'"
   shutdown_timeout  = var.common_shutdown_timeout
 
   // Communicator Settings and Credentials
