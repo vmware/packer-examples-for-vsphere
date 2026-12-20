@@ -26,6 +26,28 @@
     - ansible_facts['os_family'] != "Windows"
     - configure_cloud_cfg_d.stat.isdir | default(false)
 
+# Tasks for turning off cloud-init when the build doesn't use it. Some installers, such as Photon OS,
+# install and enable it anyway, and it would run on every clone with no data source.
+- name: Turning off cloud-init.
+  ansible.builtin.copy:
+    dest: /etc/cloud/cloud-init.disabled
+    content: |
+      # Added by the Packer build: cloud-init is turned off. Remove this file to turn it on.
+    mode: "0644"
+  when:
+    - ansible_facts['os_family'] != "Windows"
+    - configure_cloud_cfg_d.stat.isdir | default(false)
+    - not enable_cloudinit | bool
+
+# Tasks for removing the cloud-init state and logs, so that a deployed virtual machine runs cloud-init
+# as a new instance and reads its own data source. cloud-init may have run during the build.
+- name: Cleaning the cloud-init state.
+  ansible.builtin.command: cloud-init clean --logs
+  changed_when: true
+  when:
+    - ansible_facts['os_family'] != "Windows"
+    - configure_cloud_cfg_d.stat.isdir | default(false)
+
 - name: "{{ configure_task_name }}"
   ansible.builtin.include_tasks: windows.yml
   when: ansible_facts['os_family'] == "Windows"
