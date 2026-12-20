@@ -1,0 +1,19 @@
+#cloud-config
+users:
+  - name: ${jsonencode(username)}
+    primary_group: users
+    shell: /bin/bash
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    groups: sudo
+%{ if password_encrypted == null ~}
+    lock_passwd: true
+%{ else ~}
+    lock_passwd: false
+    passwd: ${jsonencode(password_encrypted)}
+%{ endif ~}
+%{ if length(ssh_authorized_keys) > 0 ~}
+    ssh_authorized_keys:
+%{ for key in ssh_authorized_keys ~}
+      - ${jsonencode(key)}
+%{ endfor ~}
+%{ endif ~}
