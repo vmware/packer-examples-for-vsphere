@@ -194,5 +194,14 @@ You can add the environmental variables using the `set-envvars.sh` script.
     `common_content_library_ovf = false` to import a VM template instead, or set
     `vm_remove_vtpm = false` to keep it in every case.
 
+???+ note "Microsoft Windows Guest Customization"
+
+    The Windows machine images aren't generalized with Sysprep. Deploy virtual machines from them
+    with a guest customization specification, such as the `windows_options` of the Terraform
+    examples, which runs Sysprep on each virtual machine and gives it a new security identifier
+    (SID) and computer name. Microsoft doesn't support copies of a Windows installation that
+    weren't generalized, and they share the identifiers that Key Management Service (KMS)
+    activation, Windows Server Update Services (WSUS), and management agents use.
+
 [//]: Links
 [packer-variable-precedence]: https://developer.hashicorp.com/packer/docs/templates/hcl_templates/variables#variable-definition-precedence
