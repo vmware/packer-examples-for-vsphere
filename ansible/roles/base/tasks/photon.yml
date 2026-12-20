@@ -55,3 +55,46 @@
   ansible.builtin.command: tdnf -y install cloud-init
   when: enable_cloudinit | bool
   changed_when: false
+
+# Tasks for adding the groups that systemd and udev use at boot. Photon OS 4 has no kvm and render groups,
+# so udev logs "Unknown group" for its default rules. dracut copies the systemd tmpfiles configuration and
+# the udev rules into the initramfs, but not these groups, so systemd-tmpfiles also logs "Failed to resolve
+# group 'systemd-journal'" on Photon OS 5. The dracut module adds the groups to the initramfs.
+- name: Adding the groups that systemd and udev use at boot.
+  block:
+    - name: Adding the kvm and render groups.
+      ansible.builtin.group:
+        name: "{{ item }}"
+        system: true
+      loop:
+        - kvm
+        - render
+
+    - name: Creating the dracut module directory.
+      ansible.builtin.file:
+        path: /usr/lib/dracut/modules.d/99boot-groups
+        state: directory
+        mode: "0755"
+
+    - name: Adding the dracut module for the groups.
+      ansible.builtin.copy:
+        dest: /usr/lib/dracut/modules.d/99boot-groups/module-setup.sh
+        mode: "0755"
+        content: |
+          #!/bin/bash
+          # Added by the Packer build: adds the groups that the systemd tmpfiles configuration and the
+          # udev rules in the initramfs use, when dracut hasn't.
+          check() { return 0; }
+          depends() { return 0; }
+          install() {
+              local group
+              for group in systemd-journal kvm render; do
+                  grep -qs "^$group:" "$initdir/etc/group" ||
+                      grep -s "^$group:" "${dracutsysrootdir-}/etc/group" >> "$initdir/etc/group"
+              done
+          }
+
+    # Runs after the updates, so that the initramfs of each installed kernel has the module.
+    - name: Regenerating the initramfs.
+      ansible.builtin.command: mkinitrd -f
+      changed_when: true
