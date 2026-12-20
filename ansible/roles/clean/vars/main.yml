@@ -1,20 +1,20 @@
 ---
 clean_task_name: Clean the operating system.
 
-# The log files to remove, by operating system family.
+# The log files and directories to remove, by operating system family.
 clean_log_files:
   Debian:
-    - /var/log/audit/audit.log
     - /var/log/auth.log
     - /var/log/btmp
     - /var/log/dpkg.log
     - /var/log/faillog
+    - /var/log/installer
     - /var/log/kern.log
     - /var/log/lastlog
     - /var/log/syslog
     - /var/log/wtmp
   RedHat:
-    - /var/log/audit/audit.log
+    - /var/log/anaconda
     - /var/log/btmp
     - /var/log/boot.log
     - /var/log/cron
@@ -26,7 +26,8 @@ clean_log_files:
     - /var/log/wtmp
     - /var/log/yum.log
   Suse:
-    - /var/log/audit/audit.log
+    - /var/log/YaST2
+    - /var/log/agama-installation
     - /var/log/boot.log
     - /var/log/lastlog
     - /var/log/mail
@@ -36,11 +37,20 @@ clean_log_files:
     - /var/log/wtmp
     - /var/log/zypper.log
   VMware Photon OS:
-    - /var/log/audit/audit.log
     - /var/log/lastlog
     - /var/log/wtmp
+
+# The command that removes the downloaded packages and repository metadata, by operating system family.
+clean_package_cache_command:
+  Debian: [apt-get, clean]
+  RedHat: [dnf, clean, all]
+  Suse: [zypper, --non-interactive, clean, --all]
+  VMware Photon OS: [tdnf, clean, all]
 
 # The directories to empty, in addition to /tmp and /var/tmp, by operating system family.
 clean_cache_directories:
   Suse:
     - /var/cache/zypp
+  # tdnf clean all leaves the repository metadata.
+  VMware Photon OS:
+    - /var/cache/tdnf
