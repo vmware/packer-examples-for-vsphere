@@ -43,6 +43,63 @@
   loop_control:
     label: "{{ item.path }}"
 
+# Tasks to remove the automatic logon of the build.
+- name: Removing the automatic logon values.
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
+    name: "{{ item }}"
+    state: absent
+  loop:
+    - AutoAdminLogon
+    - AutoLogonCount
+    - AutoLogonSID
+    - DefaultDomainName
+    - DefaultPassword
+    - DefaultUserName
+
+- name: Removing the automatic logon password from the LSA secrets.
+  ansible.windows.win_powershell:
+    script: |
+      Add-Type -TypeDefinition @'
+      using System;
+      using System.Runtime.InteropServices;
+      public static class LsaSecret {
+          [StructLayout(LayoutKind.Sequential)]
+          struct UnicodeString { public ushort Length; public ushort MaximumLength; public IntPtr Buffer; }
+          [StructLayout(LayoutKind.Sequential)]
+          struct ObjectAttributes {
+              public int Length; public IntPtr RootDirectory; public IntPtr ObjectName;
+              public uint Attributes; public IntPtr SecurityDescriptor; public IntPtr SecurityQualityOfService;
+          }
+          [DllImport("advapi32.dll")] static extern uint LsaOpenPolicy(IntPtr system, ref ObjectAttributes attributes, uint access, out IntPtr policy);
+          [DllImport("advapi32.dll")] static extern uint LsaStorePrivateData(IntPtr policy, ref UnicodeString key, IntPtr data);
+          [DllImport("advapi32.dll")] static extern uint LsaClose(IntPtr policy);
+          [DllImport("advapi32.dll")] static extern uint LsaNtStatusToWinError(uint status);
+          // Deletes the secret. Returns false when it doesn't exist.
+          public static bool Remove(string name) {
+              ObjectAttributes attributes = new ObjectAttributes();
+              IntPtr policy;
+              uint status = LsaOpenPolicy(IntPtr.Zero, ref attributes, 0x20, out policy); // POLICY_CREATE_SECRET
+              if (status != 0) { throw new System.ComponentModel.Win32Exception((int)LsaNtStatusToWinError(status)); }
+              UnicodeString key = new UnicodeString();
+              key.Buffer = Marshal.StringToHGlobalUni(name);
+              key.Length = (ushort)(name.Length * 2);
+              key.MaximumLength = (ushort)(key.Length + 2);
+              try {
+                  status = LsaStorePrivateData(policy, ref key, IntPtr.Zero);
+              } finally {
+                  Marshal.FreeHGlobal(key.Buffer);
+                  LsaClose(policy);
+              }
+              if (status == 0xC0000034) { return false; } // STATUS_OBJECT_NAME_NOT_FOUND
+              if (status != 0) { throw new System.ComponentModel.Win32Exception((int)LsaNtStatusToWinError(status)); }
+              return true;
+          }
+      }
+      '@
+      $Ansible.Changed = [LsaSecret]::Remove('DefaultPassword')
+    error_action: stop
+
 # Tasks to remove the updates that Windows Update downloaded. Windows Update holds the files while it runs.
 - name: Stopping Windows Update.
   ansible.windows.win_service:
