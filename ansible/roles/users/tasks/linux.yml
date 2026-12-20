@@ -1,49 +1,81 @@
 ---
 # Linux distribution specific tasks.
 
-# Tasks for creating the local group for Ansible.
-- name: Creating the local group for Ansible.
-  ansible.builtin.group:
-    name: "{{ ansible_username }}"
+# Tasks for checking the additional users (guest_users).
+- name: Checking the additional users.
+  ansible.builtin.assert:
+    that:
+      - item.name is string
+      - item.name is match('^[a-z_]([a-z0-9_-]{0,31}|[a-z0-9_-]{0,30}\$)$')
+      - item.name not in ['root', build_username]
+      - item.ssh_keys | default([]) | length > 0
+      - item.ssh_keys | select('string') | select('match', '^\S+ \S+') | list | length == item.ssh_keys | length
+    fail_msg: >-
+      Each user in guest_users needs a valid name that isn't root or the build user, and one or more public
+      keys in ssh_keys.
+    quiet: true
+  loop: "{{ guest_users }}"
+  loop_control:
+    label: "{{ item.name | default('') }}"
 
-# Tasks for creating the sudo group.
-- name: Creating the sudo group.
-  ansible.builtin.group:
-    name: sudo
+- name: Checking that the additional users have different names.
+  ansible.builtin.assert:
+    that: guest_users | map(attribute='name') | unique | length == guest_users | length
+    fail_msg: Each user in guest_users needs a different name.
+    quiet: true
 
-# Tasks for creating the local user for Ansible.
-- name: Creating the local user for Ansible.
+# Tasks for creating the additional users.
+- name: Creating the groups for the additional users.
+  ansible.builtin.group:
+    name: "{{ item.name }}"
+  loop: "{{ guest_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Creating the additional users.
   ansible.builtin.user:
-    name: "{{ ansible_username }}"
-    group: "{{ ansible_username }}"
-    groups: sudo
+    name: "{{ item.name }}"
+    group: "{{ item.name }}"
     password: "!"
     shell: /bin/bash
+  loop: "{{ guest_users }}"
+  loop_control:
+    label: "{{ item.name }}"
 
-# Tasks for managing the authorized keys for the local users.
-- name: Managing the authorized keys for the local users.
+# Tasks for managing the authorized keys for the build user and the additional users.
+- name: Managing the authorized keys for the build user.
   ansible.posix.authorized_key:
-    user: "{{ item.user }}"
-    key: "{{ item.key }}"
-  loop:
-    - user: "{{ ansible_username }}"
-      key: "{{ ansible_key }}"
-    - user: "{{ build_username }}"
-      key: "{{ build_key }}"
+    user: "{{ build_username }}"
+    key: "{{ build_key }}"
+  when: build_key | default('') | length > 0
   no_log: true
 
-# Tasks for managing sudoers.d for the local users.
-- name: Managing sudoers.d for the local users.
+- name: Managing the authorized keys for the additional users.
+  ansible.posix.authorized_key:
+    user: "{{ item.0.name }}"
+    key: "{{ item.1 }}"
+  loop: "{{ guest_users | subelements('ssh_keys') }}"
+  loop_control:
+    label: "{{ item.0.name }}"
+
+# Tasks for managing sudoers.d.
+- name: Managing sudoers.d for the build user.
   community.general.sudoers:
-    name: "{{ item }}"
-    user: "{{ item }}"
+    name: "{{ build_username }}"
+    user: "{{ build_username }}"
     commands: ALL
-  loop:
-    - "{{ build_username }}"
-    - "{{ ansible_username }}"
+
+- name: Managing sudoers.d for the additional users.
+  community.general.sudoers:
+    name: "{{ item.name }}"
+    user: "{{ item.name }}"
+    commands: ALL
+  loop: "{{ guest_users | selectattr('sudo', 'defined') | selectattr('sudo') | list }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 # Tasks for locking the root password. The Photon OS and SUSE Linux Enterprise Server 16 installers set it
-# to the build password, and the other installers lock it. The build and Ansible users use sudo.
+# to the build password, and the other installers lock it. The build user and the additional users use sudo.
 - name: Locking the root password.
   ansible.builtin.user:
     name: root

@@ -1,0 +1,22 @@
+# © Broadcom. All Rights Reserved.
+# The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-2-Clause
+
+/*
+    DESCRIPTION:
+    Additional user variables used for Linux builds.
+    - Each user signs in with its public keys. Their passwords are locked.
+    - A user with sudo = true gets a sudo rule without a password.
+*/
+
+// Additional Users
+guest_users = []
+
+// Example: an account for Ansible.
+// guest_users = [
+//   {
+//     name     = "ansible"
+//     ssh_keys = [file("${path.root}/config/ssh/ansible_id_ed25519.pub")]
+//     sudo     = true
+//   }
+// ]

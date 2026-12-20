@@ -43,10 +43,10 @@ check() {
       (if $os == "Windows" then
         (if has("editions") then .editions[] else "\($d.description) \($v.version): no editions" end | . as $e |
           (["edition", "enabled", "only"] - keys | .[] | "\($d.description) \($v.version) \($e.edition // "?"): no \(.)"),
-          ([$o, $d, $v, $e] | map(.build_files // {}) | add | ["vsphere", "build", "ansible", "proxy", "common"] - keys | .[]
+          ([$o, $d, $v, $e] | map(.build_files // {}) | add | ["vsphere", "build", "proxy", "common"] - keys | .[]
             | "\($d.description) \($v.version) \($e.edition): no \(.) in build_files"))
       else
-        ([$o, $d, $v] | map(.build_files // {}) | add | ["vsphere", "build", "ansible", "proxy", "common"] - keys | .[]
+        ([$o, $d, $v] | map(.build_files // {}) | add | ["vsphere", "build", "users", "proxy", "common"] - keys | .[]
           | "\($d.description) \($v.version): no \(.) in build_files")
       end)),
     (.. | objects | select(has("build_files")) | .build_files | select(type != "object")

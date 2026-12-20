@@ -588,28 +588,6 @@ variable "guest_no_proxy" {
   default     = ""
 }
 
-// Ansible Credentials
-
-variable "ansible_username" {
-  type        = string
-  description = "The username for Ansible to login to the guest operating system."
-  sensitive   = true
-  validation {
-    condition     = var.ansible_username == null || !strcontains(var.ansible_username, "{{")
-    error_message = "The ansible_username must not contain \"{{\", which the Packer plugins read as the start of a template."
-  }
-}
-
-variable "ansible_key" {
-  type        = string
-  description = "The public key for Ansible to login to the guest operating system."
-  sensitive   = true
-  validation {
-    condition     = var.ansible_key == null || !strcontains(var.ansible_key, "{{")
-    error_message = "The ansible_key must not contain \"{{\", which the Packer plugins read as the start of a template."
-  }
-}
-
 // Provisioner Settings
 
 variable "scripts" {

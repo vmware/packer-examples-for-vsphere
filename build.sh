@@ -347,6 +347,9 @@ prepare_build() {
         fi
     done
     if ((${#missing[@]} > 0)); then
+        if [[ " ${missing[*]} " == *" users.pkrvars.hcl "* && -f "$config_path/ansible.pkrvars.hcl" ]]; then
+            fail "The Ansible account was removed, and users.pkrvars.hcl replaces ansible.pkrvars.hcl. Copy builds/users.pkrvars.hcl.example to $config_path/users.pkrvars.hcl, add the account to guest_users if you need it, and remove $config_path/ansible.pkrvars.hcl."
+        fi
         fail "Missing configuration files in $config_path: ${missing[*]}. Run ./config.sh to create them."
     fi
 

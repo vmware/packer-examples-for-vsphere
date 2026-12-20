@@ -526,25 +526,31 @@ variable "communicator_timeout" {
   default     = "30m"
 }
 
-// Ansible Credentials
+// Guest Users
 
-variable "ansible_username" {
-  type        = string
-  description = "The username for Ansible to login to the guest operating system."
-  sensitive   = true
+variable "guest_users" {
+  type = list(object({
+    name     = string
+    ssh_keys = list(string)
+    sudo     = optional(bool, false)
+  }))
+  description = "The additional users to add to the machine image. Each user signs in with its public keys (ssh_keys), and gets a sudo rule without a password when sudo is true. Their passwords are locked."
+  default     = []
   validation {
-    condition     = can(regex("^[a-z_]([a-z0-9_-]{0,31}|[a-z0-9_-]{0,30}\\$)$", var.ansible_username))
-    error_message = "The ansible_username must start with a lowercase letter or an underscore, followed by up to 31 lowercase letters, digits, underscores, or hyphens."
+    condition     = alltrue([for user in var.guest_users : can(regex("^[a-z_]([a-z0-9_-]{0,31}|[a-z0-9_-]{0,30}\\$)$", user.name))])
+    error_message = "Each name in guest_users must start with a lowercase letter or an underscore, followed by up to 31 lowercase letters, digits, underscores, or hyphens."
   }
-}
-
-variable "ansible_key" {
-  type        = string
-  description = "The public key for Ansible to login to the guest operating system."
-  sensitive   = true
   validation {
-    condition     = var.ansible_key == null || !strcontains(var.ansible_key, "{{")
-    error_message = "The ansible_key must not contain \"{{\", which the Packer plugins read as the start of a template."
+    condition     = alltrue([for user in var.guest_users : length(user.ssh_keys) > 0])
+    error_message = "Each user in guest_users needs one or more public keys in ssh_keys."
+  }
+  validation {
+    condition     = length(distinct([for user in var.guest_users : user.name])) == length(var.guest_users)
+    error_message = "Each user in guest_users needs a different name."
+  }
+  validation {
+    condition     = !strcontains(jsonencode(var.guest_users), "{{")
+    error_message = "The guest_users must not contain \"{{\", which the Packer plugins read as the start of a template."
   }
 }
 

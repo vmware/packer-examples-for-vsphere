@@ -93,7 +93,6 @@ source_script() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"__RC=0"* ]] || false
   [[ "$output" == *"PKR_VAR_common_vm_version=21"* ]] || false
-  [[ "$output" == *"PKR_VAR_ansible_username=ansible"* ]] || false
   [[ "$output" == *"PKR_VAR_common_data_source=http"* ]] || false
   [[ "$output" == *"PKR_VAR_common_http_port_min=8000"* ]] || false
   [[ "$output" == *"PKR_VAR_common_http_port_max=8099"* ]] || false

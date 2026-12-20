@@ -184,7 +184,7 @@ list() {
     dir=$(dirname "${example#"$ROOT"/builds/}")
     [ -f "$TMP/out/$(printf '%s' "$dir" | tr '/' '-').pkrvars.hcl" ]
   done < <(find "$ROOT/builds" -mindepth 2 -name '*.pkrvars.hcl.example')
-  for name in vsphere build ansible proxy common network linux-storage rhsm scc; do
+  for name in vsphere build users proxy common network linux-storage rhsm scc; do
     [ -f "$TMP/out/$name.pkrvars.hcl" ]
   done
   [ "$(list "$TMP/out" | wc -l)" -eq "$(find "$ROOT/builds" -name '*.pkrvars.hcl.example' | wc -l)" ]

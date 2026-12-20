@@ -233,8 +233,7 @@ build {
       "--extra-vars", "display_skipped_hosts=false",
       "--extra-vars", "build_username=${var.build_username}",
       "--extra-vars", "build_key='${var.build_key}'",
-      "--extra-vars", "ansible_username=${var.ansible_username}",
-      "--extra-vars", "ansible_key='${var.ansible_key}'",
+      "--extra-vars", jsonencode({ guest_users = var.guest_users }),
       "--extra-vars", "enable_cloudinit=${var.vm_guest_os_cloudinit}",
       "--extra-vars", "ssh_password_authentication=${var.build_ssh_password_authentication}",
       "--extra-vars", "reset_static_ip=${local.reset_static_ip}",
@@ -246,7 +245,6 @@ build {
     strip_path = true
     strip_time = true
     custom_data = {
-      ansible_username         = var.ansible_username
       build_username           = var.build_username
       build_date               = local.build_date
       build_version            = local.build_version

@@ -109,7 +109,7 @@
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^(vsphere|build|ansible|proxy|common|network|storage|rhsm|scc)$": {
+                "^(vsphere|build|users|proxy|common|network|storage|rhsm|scc)$": {
                     "type": "string",
                     "pattern": "^[a-z0-9-]+\\.pkrvars\\.hcl$"
                 }
