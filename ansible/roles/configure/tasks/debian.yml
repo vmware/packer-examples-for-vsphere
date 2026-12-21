@@ -15,12 +15,24 @@
   ansible.builtin.hostname:
     name: localhost
 
-# Task for disabling systemd-tmpfiles.
-- name: Disabling systemd-tmpfiles.
-  ansible.builtin.replace:
-    path: /usr/lib/tmpfiles.d/tmp.conf
-    regexp: ^D
-    replace: "#D"
+# Tasks for keeping the contents of /tmp at boot. Where the systemd tmp.conf empties /tmp at boot (a "D"
+# line, as on Debian 12), a copy in /etc/tmpfiles.d without that line takes its place. Package upgrades
+# replace the file in /usr/lib/tmpfiles.d, but not the copy.
+- name: Keeping the contents of /tmp at boot.
+  block:
+    - name: Reading the systemd tmp.conf.
+      ansible.builtin.slurp:
+        src: /usr/lib/tmpfiles.d/tmp.conf
+      register: configure_tmp_conf
+
+    - name: Adding a tmp.conf that does not empty /tmp at boot.
+      ansible.builtin.copy:
+        dest: /etc/tmpfiles.d/tmp.conf
+        content: |
+          # Added by the Packer build: /usr/lib/tmpfiles.d/tmp.conf without the lines that empty /tmp at boot.
+          {{ configure_tmp_conf.content | b64decode | regex_replace('(?m)^D ', '#D ') }}
+        mode: "0644"
+      when: configure_tmp_conf.content | b64decode is search('(?m)^D ')
 
 # Tasks for configuring cloud-init.
 - name: Configuring cloud-init.
