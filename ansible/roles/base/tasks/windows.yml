@@ -85,12 +85,8 @@
 
 - name: Updating the operating system.
   ansible.windows.win_updates:
-    category_names:
-      - SecurityUpdates
-      - CriticalUpdates
-    reject_list:
-      - 5034439
-      - 5034441
+    category_names: "{{ base_windows_update_categories }}"
+    reject_list: "{{ base_windows_update_reject_list }}"
     reboot: true
   register: base_win_updates
   until: not base_win_updates.failed

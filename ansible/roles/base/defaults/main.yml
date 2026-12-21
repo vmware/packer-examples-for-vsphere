@@ -1,0 +1,13 @@
+---
+# The Windows Update classifications to install on Windows. Definition updates keep the Microsoft
+# Defender security intelligence current, and update rollups include the Malicious Software Removal
+# Tool. Drivers are left out because VMware Tools installs the drivers for the virtual hardware.
+# Other names that ansible.windows.win_updates accepts include Drivers, Updates, and FeaturePacks.
+base_windows_update_categories:
+  - SecurityUpdates
+  - CriticalUpdates
+  - UpdateRollups
+  - DefinitionUpdates
+
+# The updates never to install on Windows: knowledge base numbers (such as 5034439) or title patterns.
+base_windows_update_reject_list: []
