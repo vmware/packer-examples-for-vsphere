@@ -866,7 +866,6 @@
           usermod -aG wheel ${build_username}
           echo '${build_username} ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/${build_username}
           chmod 0440 /etc/sudoers.d/${build_username}
-          sed -i '/NOPASSWD/s/^# //g' /etc/sudoers
           ]]>
         </source>
       </script>
