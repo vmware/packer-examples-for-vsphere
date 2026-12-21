@@ -90,7 +90,7 @@ locals {
     "netcfg/get_gateway=${var.vm_ip_gateway}",
     "netcfg/get_nameservers=\"${join(" ", var.vm_dns_list)}\"",
     "netcfg/confirm_static=true",
-  ]) : ""
+  ]) : "netcfg/dhcp_timeout=60"
   mount_cdrom_command = "<leftAltOn><f2><leftAltOff> <enter><wait> mount /dev/sr1 /media<enter> <leftAltOn><f1><leftAltOff>"
   mount_cdrom         = var.common_data_source == "http" ? " " : local.mount_cdrom_command
   vm_name             = "${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}-${local.build_version}"
@@ -167,7 +167,7 @@ source "vsphere-iso" "linux-debian" {
     " debconf/priority=critical",
     // This types the value of the 'data_source_command' local variable. This is used to specify the kickstart data source configured in the common variables.
     " ${local.data_source_command}",
-    // This types the static network settings, if any.
+    // This types the static network settings or, with DHCP, a DHCP timeout of 60 seconds, for a slow DHCP server.
     " ${local.network_boot_options}",
     // This types a string that sets the noprompt option and then sends the "enter" key. This is used to prevent the installer from pausing for user input.
     " noprompt --<enter>",
