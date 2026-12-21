@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   lint:
+    name: Run Lint
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -47,3 +48,55 @@ jobs:
           VALIDATE_TERRAFORM_FMT: true
           VALIDATE_TERRAFORM_TFLINT: true
           VALIDATE_YAML: true
+
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ansible: ${{ steps.changes.outputs.ansible }}
+    steps:
+      - name: Checkout Repository
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Detect Changes
+        id: changes
+        shell: bash
+        run: |
+          ansible=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
+            git diff --quiet HEAD^1 HEAD -- '.github/linters/.ansible-lint*' .github/workflows/lint.yml ansible; then
+            ansible=false
+          fi
+          echo "ansible=${ansible}" >>"$GITHUB_OUTPUT"
+          echo "Ansible: ${ansible}"
+
+  ansible:
+    name: Lint Ansible
+    needs: changes
+    if: needs.changes.outputs.ansible == 'true'
+    env:
+      ANSIBLE_LINT_VERSION: 26.11.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ansible-lint
+        # --include-deps also installs ansible-galaxy from ansible-core.
+        run: pipx install --include-deps "ansible-lint==${ANSIBLE_LINT_VERSION}"
+      - name: Install Collections
+        run: |
+          for requirements in ansible/*-requirements.yml; do
+            ansible-galaxy collection install -r "$requirements"
+          done
+      - name: Lint Playbooks and Roles
+        run: |
+          ansible-lint --offline --project-dir . \
+            -c .github/linters/.ansible-lint.yml \
+            ansible
