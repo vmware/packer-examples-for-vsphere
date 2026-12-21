@@ -13,8 +13,7 @@ vm_guest_os_name    = "fedora"
 vm_guest_os_version = "45"
 
 // Virtual Machine Guest Operating System Setting
-vm_guest_os_type      = "fedora64Guest"
-vm_guest_os_cloudinit = true
+vm_guest_os_type = "fedora64Guest"
 
 // Virtual Machine Hardware Settings
 vm_firmware = "efi-secure"
