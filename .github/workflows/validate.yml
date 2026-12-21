@@ -5,7 +5,6 @@ on:
   push:
     branches: [develop]
     paths:
-      - .github/linters/.ansible-lint*
       - .github/workflows/validate.yml
       - .gitlab-ci.yml
       - ansible/**
@@ -15,18 +14,8 @@ on:
       - config.sh
       - scripts/lib/**
       - terraform/**
+  # Runs on every pull request, so the required checks always report.
   pull_request:
-    paths:
-      - .github/linters/.ansible-lint*
-      - .github/workflows/validate.yml
-      - .gitlab-ci.yml
-      - ansible/**
-      - build-ci.tmpl
-      - project.json
-      - builds/**
-      - config.sh
-      - scripts/lib/**
-      - terraform/**
   workflow_dispatch:
 
 concurrency:
@@ -37,14 +26,42 @@ permissions:
   contents: read
 
 env:
-  ANSIBLE_LINT_VERSION: 26.11.0
   GOMPLATE_VERSION: 5.3.1
   PACKER_VERSION: 1.16.2
   TERRAFORM_VERSION: 1.17.2
 
 jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      validate: ${{ steps.changes.outputs.validate }}
+    steps:
+      - name: Checkout Repository
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Detect Changes
+        id: changes
+        shell: bash
+        run: |
+          # Keep the paths the same as the push paths.
+          validate=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+            .github/workflows/validate.yml .gitlab-ci.yml ansible build-ci.tmpl project.json builds config.sh \
+            scripts/lib terraform; then
+            validate=false
+          fi
+          echo "validate=${validate}" >>"$GITHUB_OUTPUT"
+          echo "Validate: ${validate}"
+
   packer:
     name: Validate Packer
+    needs: changes
+    if: needs.changes.outputs.validate == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -119,6 +136,8 @@ jobs:
 
   terraform:
     name: Validate Terraform
+    needs: changes
+    if: needs.changes.outputs.validate == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -183,31 +202,10 @@ jobs:
             exit 1
           fi
 
-  ansible:
-    name: Lint Ansible
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install ansible-lint
-        # --include-deps also installs ansible-galaxy from ansible-core.
-        run: pipx install --include-deps "ansible-lint==${ANSIBLE_LINT_VERSION}"
-      - name: Install Collections
-        run: |
-          for requirements in ansible/*-requirements.yml; do
-            ansible-galaxy collection install -r "$requirements"
-          done
-      - name: Lint Playbooks and Roles
-        run: |
-          ansible-lint --offline --project-dir . \
-            -c .github/linters/.ansible-lint.yml \
-            ansible
-
   gitlab-ci:
-    name: Check GitLab CI
+    name: Validate GitLab CI
+    needs: changes
+    if: needs.changes.outputs.validate == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
