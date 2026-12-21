@@ -112,9 +112,6 @@ text|build_username||Enter the username for the account.
 secret|build_password||Enter the password for the account.
 secret|build_password_encrypted||Enter the SHA-512 encrypted password for the account.
 text|build_key||Enter the public key for the account.
-header|||Set the Ansible credentials.
-text|ansible_username|ansible|Enter the username for the account.
-text|ansible_key||Enter the public key for the account
 header|||Set the Red Hat Subscription Manager credentials.
 gate|rhsm|false|Build Red Hat Enterprise Linux?
 secret|rhsm_activation_key||Enter the activation key.

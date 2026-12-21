@@ -90,14 +90,45 @@
         dest: /var/lib/dbus/machine-id
         state: link
 
-# Tasks to clean the shell and editor history.
+# Tasks to clean the DHCP leases of the build.
+- name: Finding the DHCP leases.
+  ansible.builtin.find:
+    paths:
+      - /var/lib/NetworkManager
+      - /var/lib/dhcp
+      - /var/lib/dhclient
+      - /var/lib/wicked
+      - /var/lib/systemd/network
+    patterns:
+      - "*.lease"
+      - "*.leases"
+      - "lease-*"
+  register: clean_find_dhcp_leases
+
+- name: Cleaning the DHCP leases.
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ clean_find_dhcp_leases.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+# Tasks to clean the shell and editor history of root and the build user.
+- name: Finding the home directory of the build user.
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ build_username }}"
+  register: clean_build_user_entry
+  failed_when: false
+
 - name: Cleaning the shell and editor history.
   ansible.builtin.file:
-    path: "{{ ansible_facts['env']['HOME'] }}/{{ item }}"
+    path: "{{ item.0 }}/{{ item.1 }}"
     state: absent
-  loop:
-    - .bash_history
-    - .viminfo
+  loop: >-
+    {{ (['/root'] + ([clean_build_user_entry.ansible_facts.getent_passwd[build_username][4]]
+        if clean_build_user_entry.ansible_facts is defined else []))
+       | product(['.bash_history', '.viminfo', '.lesshst', '.python_history']) | list }}
 
 # Tasks to clean the persistent journal. Runs last, so that it also removes what the earlier tasks logged.
 # journald writes to /run/log/journal until the virtual machine shuts down, and a clone starts a new

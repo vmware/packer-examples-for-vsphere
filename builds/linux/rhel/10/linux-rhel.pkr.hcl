@@ -168,7 +168,7 @@ source "vsphere-iso" "linux-rhel" {
   ]
   ip_wait_timeout   = var.common_ip_wait_timeout
   ip_settle_timeout = var.common_ip_settle_timeout
-  shutdown_command  = "sudo shutdown -P now"
+  shutdown_command  = "sudo sh -c 'usermod -L ${var.build_username} && rm -f /etc/sudoers.d/${var.build_username} && shutdown -P now'"
   shutdown_timeout  = var.common_shutdown_timeout
 
   // Communicator Settings and Credentials
@@ -234,8 +234,7 @@ build {
       "--extra-vars", "display_skipped_hosts=false",
       "--extra-vars", "build_username=${var.build_username}",
       "--extra-vars", "build_key='${var.build_key}'",
-      "--extra-vars", "ansible_username=${var.ansible_username}",
-      "--extra-vars", "ansible_key='${var.ansible_key}'",
+      "--extra-vars", jsonencode({ guest_users = var.guest_users }),
       "--extra-vars", "enable_cloudinit=${var.vm_guest_os_cloudinit}",
       "--extra-vars", "ssh_password_authentication=${var.build_ssh_password_authentication}",
       "--extra-vars", "reset_static_ip=${local.reset_static_ip}",
@@ -249,7 +248,6 @@ build {
     strip_path = true
     strip_time = true
     custom_data = {
-      ansible_username         = var.ansible_username
       build_username           = var.build_username
       build_date               = local.build_date
       build_version            = local.build_version

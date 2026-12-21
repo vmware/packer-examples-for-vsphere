@@ -54,7 +54,7 @@ variables:
 
 ##############################################################################
 {{- /* The shared configuration files, in the order that build.sh passes them. */}}
-{{- $names := coll.Slice "vsphere" "build" "ansible" "proxy" "common" "network" "storage" "rhsm" "scc" }}
+{{- $names := coll.Slice "vsphere" "build" "users" "proxy" "common" "network" "storage" "rhsm" "scc" }}
 {{- range $os := (ds "project").os }}
 {{- $list := coll.Slice }}
 {{- if coll.Has $os "distributions" }}{{ $list = $os.distributions }}{{ else }}{{ $list = $os.types }}{{ end }}

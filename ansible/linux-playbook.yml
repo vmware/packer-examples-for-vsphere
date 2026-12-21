@@ -8,6 +8,9 @@
   vars:
     enable_cloudinit: false
     ssh_password_authentication: true
+    # The additional users (guest_users): each has a name, one or more public keys (ssh_keys), and, when sudo
+    # is true, a sudo rule without a password. Their passwords are locked.
+    guest_users: []
     # The proxy for the build. It is set in the environment of each task, so the template doesn't keep it.
     guest_proxy_url: "{{ lookup('ansible.builtin.env', 'GUEST_PROXY_URL') }}"
     guest_no_proxy: "{{ lookup('ansible.builtin.env', 'GUEST_NO_PROXY') }}"

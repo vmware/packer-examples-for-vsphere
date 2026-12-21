@@ -6,7 +6,7 @@ setup() {
 }
 
 # Usernames are marked sensitive but are recorded in the manifest on purpose.
-ALLOWED="ansible_username build_username"
+ALLOWED="build_username"
 
 # Prints the sensitive variables declared in a build directory.
 sensitive_variables() {

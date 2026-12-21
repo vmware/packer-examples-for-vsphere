@@ -101,6 +101,10 @@ Your public key has been saved in /Users/example/.ssh/id_ecdsa.pub.
 The content of the public key, `build_key`, is added the key to the `~/.ssh/authorized_keys` file of
 the `build_username` on the Linux guest operating systems.
 
+When a Linux build ends, it locks the password of the `build_username` and removes its `sudo` rule,
+so the templates don't keep the build credentials. The account stays, without administrator rights,
+and only the `build_key` can sign in with it.
+
 The Linux templates keep SSH password authentication on by default. To allow only public key
 authentication in the templates, set `build_ssh_password_authentication` to `false`.
 
@@ -115,27 +119,34 @@ user data of a virtual machine can override.
 !!! warning "Public Keys"
 
     Make sure that the accounts you sign in with have a public key, such as the `build_key` or the
-    `ansible_key`, before you turn off password authentication.
+    `ssh_keys` of the `guest_users`, before you turn off password authentication.
 
-### Ansible
+### Additional Users
 
-Edit the `config/ansible.pkrvars.hcl` file to configure the credentials for the Ansible account on
-Linux machine images.
+Edit the `config/users.pkrvars.hcl` file to add user accounts to the Linux machine images. The list
+is empty by default, so the machine images have no accounts other than the `build_username`.
 
-```hcl title="config/ansible.pkrvars.hcl"
-ansible_username = "ansible"
-ansible_key      = "<public_key>"
+Each user signs in with the public keys in `ssh_keys`. Their passwords are locked. A user with
+`sudo = true` gets a `sudo` rule without a password; `sudo` is `false` by default.
+
+```hcl title="config/users.pkrvars.hcl"
+guest_users = [
+  {
+    name     = "ansible"
+    ssh_keys = [file("${path.root}/config/ssh/ansible_id_ed25519.pub")]
+    sudo     = true
+  }
+]
 ```
 
-???+ info "Ansible User Password"
+You can also add the users when you deploy a virtual machine, with cloud-init user data, so that
+the machine images don't keep them.
 
-    A random password is auto-generated for the Ansible user.
+???+ warning "Ansible Account"
 
-    You can also override the `ansible_key` value with contents of a file, if required.
-
-    ```hcl title="config/ansible.pkrvars.hcl"
-    ansible_key = file("${path.root}/config/ssh/ansible_id_ecdsa.pub")
-    ```
+    Earlier releases added an `ansible` account with the `ansible_key` to every Linux machine
+    image. To keep it, add it to `guest_users` as in the example, and remove the
+    `config/ansible.pkrvars.hcl` file.
 
 ### Common
 
