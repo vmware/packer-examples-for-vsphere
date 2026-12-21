@@ -40,6 +40,23 @@ data "vsphere_virtual_machine" "template" {
   datacenter_id = data.vsphere_datacenter.datacenter.id
 }
 
+locals {
+  # The cloud-init network configuration and user data, rendered from the variables.
+  metadata = templatefile("${path.module}/metadata.yml.tftpl", {
+    hostname     = var.vm_name
+    interface    = var.vm_network_interface
+    ipv4_address = var.vm_ipv4_address
+    ipv4_gateway = var.vm_ipv4_gateway
+    dns_servers  = var.vm_dns_servers
+    dns_search   = var.vm_dns_search
+  })
+  userdata = templatefile("${path.module}/userdata.yml.tftpl", {
+    username            = var.vm_username
+    password_encrypted  = var.vm_password_encrypted
+    ssh_authorized_keys = var.vm_ssh_authorized_keys
+  })
+}
+
 resource "vsphere_virtual_machine" "vm" {
   name                    = var.vm_name
   folder                  = var.vsphere_folder
@@ -68,9 +85,9 @@ resource "vsphere_virtual_machine" "vm" {
     ]
   }
   extra_config = {
-    "guestinfo.metadata"          = base64encode(file("${path.module}/metadata.yml"))
+    "guestinfo.metadata"          = base64encode(local.metadata)
     "guestinfo.metadata.encoding" = "base64"
-    "guestinfo.userdata"          = base64encode(file("${path.module}/userdata.yml"))
+    "guestinfo.userdata"          = base64encode(local.userdata)
     "guestinfo.userdata.encoding" = "base64"
   }
 }

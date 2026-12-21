@@ -34,3 +34,14 @@ vm_memory                  = 4096
 vm_disk_size               = 60
 vm_firmware                = "efi"
 vm_efi_secure_boot_enabled = true
+
+# Guest Settings (cloud-init)
+
+vm_network_interface   = "ens33"
+vm_ipv4_address        = "172.16.100.192/24"
+vm_ipv4_gateway        = "172.16.100.1"
+vm_dns_servers         = ["172.16.11.4", "172.16.11.5"]
+vm_dns_search          = ["example.com"]
+vm_username            = "terraform"
+vm_password_encrypted  = null # Or an encrypted password, such as the output of "mkpasswd -m sha-512".
+vm_ssh_authorized_keys = ["<public_key>"]
