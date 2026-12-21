@@ -156,6 +156,32 @@ jobs:
             printf 'Failed: %s\n' "${failed[@]}"
             exit 1
           fi
+      - name: Test Modules
+        shell: bash
+        run: |
+          # Runs terraform test with mocked providers: in a module for its tests/ folder, or in terraform/tests for the examples.
+          export TF_PLUGIN_CACHE_DIR="$RUNNER_TEMP/plugins"
+          mapfile -t suites < <(find terraform -name '*.tftest.hcl' -exec dirname {} \; | sort -u)
+          if [ "${#suites[@]}" -eq 0 ]; then
+            echo "::error::No tests found."
+            exit 1
+          fi
+          failed=()
+          for suite in "${suites[@]}"; do
+            dir="$suite"
+            compgen -G "$dir/*.tf" >/dev/null || dir="$(dirname "$suite")"
+            echo "::group::${dir}"
+            if ! terraform -chdir="$dir" init -backend=false -input=false || ! terraform -chdir="$dir" test; then
+              echo "::error::${dir} failed its tests."
+              failed+=("$dir")
+            fi
+            echo "::endgroup::"
+          done
+          echo "Tested ${#suites[@]} suites; ${#failed[@]} failed."
+          if [ "${#failed[@]}" -ne 0 ]; then
+            printf 'Failed: %s\n' "${failed[@]}"
+            exit 1
+          fi
 
   ansible:
     name: Lint Ansible

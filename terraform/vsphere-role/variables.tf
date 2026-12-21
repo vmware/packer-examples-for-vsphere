@@ -35,18 +35,16 @@ variable "vsphere_insecure" {
   default     = false
 }
 
-# Roles
+# Role
 
 variable "packer_vsphere_role" {
   type        = string
-  description = "The name for the HashiCorp Packer to VMware vSphere custom role."
+  description = "The name of the custom role for HashiCorp Packer."
+  default     = "Packer to vSphere Integration"
 }
 
-variable "packer_vsphere_privileges" {
+variable "packer_vsphere_additional_privileges" {
   type        = list(string)
-  description = "The vSphere privileges for the HashiCorp Packer to VMware vSphere custom role."
-  validation {
-    condition     = length(var.packer_vsphere_privileges) > 0
-    error_message = "The packer_vsphere_privileges must list at least one privilege."
-  }
+  description = "Privileges to add to the privileges that the builds need. (e.g. [\"Cryptographer.EncryptNew\"])"
+  default     = []
 }
