@@ -127,7 +127,9 @@ user data of a virtual machine can override.
 ### Additional Users
 
 Edit the `config/users.pkrvars.hcl` file to add user accounts to the Linux machine images. The list
-is empty by default, so the machine images have no accounts other than the `build_username`.
+is empty by default, so the machine images have no accounts other than the `build_username`, which
+signs in only with the `build_key` and can't use `sudo`: it stays in the `wheel` or `sudo` group, but
+its password is locked. `root` is locked and can't sign in over SSH.
 
 Each user signs in with the public keys in `ssh_keys`. Their passwords are locked. A user with
 `sudo = true` gets a `sudo` rule without a password; `sudo` is `false` by default.
@@ -143,7 +145,13 @@ guest_users = [
 ```
 
 You can also add the users when you deploy a virtual machine, with cloud-init user data, so that
-the machine images don't keep them.
+the machine images don't keep them. This needs a machine image built with
+[cloud-init](#cloud-init).
+
+!!! warning "Administrator Account"
+
+    Guest customization can't add users. To manage virtual machines that you deploy with guest
+    customization, add a user with `sudo = true` to `guest_users`.
 
 ???+ warning "Ansible Account"
 
@@ -299,9 +307,8 @@ machine hardware settings, as required:
     All `variables.auto.pkrvars.hcl` default to using:
 
     - VMware Paravirtual SCSI controller storage device
-    - VMXNET 3]network card device
+    - VMXNET 3 network card device
     - EFI Secure Boot firmware
-    - Cloud Init
     - CD-ROM Type
     - CD-ROM Count
     - CPU Core and Count
@@ -319,6 +326,19 @@ be installed on the Linux guest operating system during the build.
 ```hcl title="config/linux-ubuntu.pkrvars.hcl"
 // Additional Settings
 additional_packages = ["git", "make", "vim"]
+```
+
+#### cloud-init
+
+cloud-init is off by default. The build turns it off in the machine image, so a virtual machine
+deployed from it ignores cloud-init data and gets its hostname and network from guest customization.
+
+To deploy virtual machines with cloud-init, set `vm_guest_os_cloudinit` to `true`. The machine image
+then reads the metadata and user data from the VMware data source, and doesn't add the default user
+of the distribution, such as `fedora`. Add users in the user data.
+
+```hcl title="config/linux-rocky-10.pkrvars.hcl"
+vm_guest_os_cloudinit = true
 ```
 
 #### Red Hat Subscription Manager
