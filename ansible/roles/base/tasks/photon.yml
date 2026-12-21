@@ -1,7 +1,8 @@
 ---
 # VMware Photon OS specific tasks.
 
-# Tasks to update the operating system and install additional packages.
+# Tasks to update the operating system and install additional packages. tdnf prints "Nothing to do." on
+# standard error when it changes nothing, so the tasks report a change only without it.
 - name: Update the operating system and install additional packages.
   block:
     - name: Getting guest operating system information.
@@ -11,17 +12,22 @@
     - name: Updating the operating system.
       ansible.builtin.command: tdnf -y update
       when: (ansible_facts['distribution_version'] | int) >= 5
-      changed_when: false
+      register: base_tdnf_update
+      changed_when: "'Nothing to do' not in base_tdnf_update.stderr"
 
 - name: Update Photon OS Repositories and System
   when: (ansible_facts['distribution_version'] | int) <= 4
   block:
     - name: Updating the repository URL.
-      ansible.builtin.shell: |
-        cd /etc/yum.repos.d/ && \
-        sed -i 's/dl.bintray.com\/vmware/packages.vmware.com\/photon\/$releasever/g' \
-        photon.repo photon-updates.repo photon-extras.repo photon-debuginfo.repo
-      changed_when: false
+      ansible.builtin.replace:
+        path: /etc/yum.repos.d/{{ item }}
+        regexp: dl\.bintray\.com/vmware
+        replace: packages.vmware.com/photon/$releasever
+      loop:
+        - photon.repo
+        - photon-updates.repo
+        - photon-extras.repo
+        - photon-debuginfo.repo
 
     - name: Importing Photon repository keys.
       ansible.builtin.rpm_key:
@@ -33,7 +39,8 @@
 
     - name: Updating the photon-repos.
       ansible.builtin.command: tdnf -y update photon-repos
-      changed_when: false
+      register: base_tdnf_repos
+      changed_when: "'Nothing to do' not in base_tdnf_repos.stderr"
 
     - name: Cleaning the cache.
       ansible.builtin.command: tdnf clean all
@@ -45,16 +52,19 @@
 
     - name: Updating the operating system.
       ansible.builtin.command: tdnf -y update
-      changed_when: false
+      register: base_tdnf_update
+      changed_when: "'Nothing to do' not in base_tdnf_update.stderr"
 
 - name: Installing additional packages.
   ansible.builtin.command: tdnf -y install {{ base_additional_packages[ansible_facts['os_family']] | join(' ') }}
-  changed_when: false
+  register: base_tdnf_install
+  changed_when: "'Nothing to do' not in base_tdnf_install.stderr"
 
 - name: Installing cloud-init.
   ansible.builtin.command: tdnf -y install cloud-init
   when: enable_cloudinit | bool
-  changed_when: false
+  register: base_tdnf_cloudinit
+  changed_when: "'Nothing to do' not in base_tdnf_cloudinit.stderr"
 
 # Tasks for adding the groups that systemd and udev use at boot. Photon OS 4 has no kvm and render groups,
 # so udev logs "Unknown group" for its default rules. dracut copies the systemd tmpfiles configuration and
