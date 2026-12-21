@@ -1,4 +1,9 @@
 ---
+# Tasks for configuring the SSH daemon on Linux.
+- name: "{{ configure_task_name }}"
+  ansible.builtin.include_tasks: ssh.yml
+  when: ansible_facts['os_family'] != "Windows"
+
 - name: "{{ configure_task_name }}"
   ansible.builtin.include_tasks: "{{ ansible_facts['os_family'] | lower }}.yml"
   when: ansible_facts['os_family'] in ['Debian', 'RedHat', 'Suse']

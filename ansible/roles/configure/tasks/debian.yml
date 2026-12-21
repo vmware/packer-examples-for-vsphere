@@ -1,15 +1,6 @@
 ---
 # Debian or derivative specific tasks.
 
-# Task for configuring SSH for public key authentication.
-- name: Configuring SSH for Public Key Authentication.
-  ansible.builtin.lineinfile:
-    path: /etc/ssh/sshd_config
-    regexp: ^PubkeyAuthentication
-    line: PubkeyAuthentication yes
-    validate: /usr/sbin/sshd -t -f %s
-  notify: Restarting the SSH daemon.
-
 # Task for setting the hostname.
 - name: Setting the hostname.
   ansible.builtin.hostname:

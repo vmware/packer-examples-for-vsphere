@@ -8,31 +8,15 @@
   changed_when: false
   failed_when: false
 
-# Tasks for configuring SSH for public key authentication.
-- name: Configuring SSH for public key authentication.
-  block:
-    - name: Disable root login
-      ansible.builtin.lineinfile:
-        path: /etc/ssh/sshd_config
-        regexp: ^PermitRootLogin
-        line: PermitRootLogin no
-        validate: /usr/sbin/sshd -t -f %s
-      notify: Restarting the SSH daemon.
-    - name: Enable public key authentication
-      ansible.builtin.lineinfile:
-        path: /etc/ssh/sshd_config
-        regexp: ^PubkeyAuthentication
-        line: PubkeyAuthentication yes
-        validate: /usr/sbin/sshd -t -f %s
-      notify: Restarting the SSH daemon.
-    - name: Enable password authentication
-      when: enable_cloudinit | bool
-      ansible.builtin.lineinfile:
-        path: /etc/ssh/sshd_config
-        regexp: ^PasswordAuthentication
-        line: PasswordAuthentication yes
-        validate: /usr/sbin/sshd -t -f %s
-      notify: Restarting the SSH daemon.
+# Tasks for turning on SSH password authentication for cloud-init.
+- name: Enable password authentication
+  when: enable_cloudinit | bool
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: ^PasswordAuthentication
+    line: PasswordAuthentication yes
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restarting the SSH daemon.
 
 # Tasks for disabling cloud-init ssh module.
 - name: Disable cloud-init ssh module
