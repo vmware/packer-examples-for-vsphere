@@ -1,6 +1,9 @@
 # © Broadcom. All Rights Reserved.
 # The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-2-Clause
+##################################################################################
+# PROVIDERS
+##################################################################################
 
 provider "vsphere" {
   vsphere_server       = var.vsphere_server
@@ -9,69 +12,49 @@ provider "vsphere" {
   allow_unverified_ssl = var.vsphere_insecure
 }
 
-data "vsphere_datacenter" "datacenter" {
-  name = var.vsphere_datacenter
+##################################################################################
+# MODULES
+##################################################################################
+
+module "placement" {
+  source = "../../modules/placement"
+
+  datacenter = var.vsphere_datacenter
+  cluster    = var.vsphere_cluster
+  datastore  = var.vsphere_datastore
+  networks   = [var.vsphere_network]
+  folder     = var.vsphere_folder
 }
 
-data "vsphere_network" "network" {
-  name          = var.vsphere_network
-  datacenter_id = data.vsphere_datacenter.datacenter.id
+module "image" {
+  source = "../../modules/image"
+
+  datacenter_id = module.placement.datacenter_id
+  template      = var.vsphere_template
 }
 
-data "vsphere_compute_cluster" "cluster" {
-  name          = var.vsphere_cluster
-  datacenter_id = data.vsphere_datacenter.datacenter.id
-}
+module "virtual_machine" {
+  source = "../../modules/virtual-machine"
 
-data "vsphere_datastore" "datastore" {
-  name          = var.vsphere_datastore
-  datacenter_id = data.vsphere_datacenter.datacenter.id
-}
-
-data "vsphere_virtual_machine" "template" {
-  name          = var.vsphere_template
-  datacenter_id = data.vsphere_datacenter.datacenter.id
-}
-
-resource "vsphere_virtual_machine" "vm" {
   name                    = var.vm_name
-  folder                  = var.vsphere_folder
+  folder                  = module.placement.folder
+  resource_pool_id        = module.placement.resource_pool_id
+  datastore_id            = module.placement.datastore_id
+  image                   = module.image.image
   num_cpus                = var.vm_cpus
   memory                  = var.vm_memory
   firmware                = var.vm_firmware
   efi_secure_boot_enabled = var.vm_efi_secure_boot_enabled
-  guest_id                = data.vsphere_virtual_machine.template.guest_id
-  datastore_id            = data.vsphere_datastore.datastore.id
-  resource_pool_id        = data.vsphere_compute_cluster.cluster.resource_pool_id
-  network_interface {
-    network_id = data.vsphere_network.network.id
-  }
-  disk {
-    label            = "disk0"
-    size             = data.vsphere_virtual_machine.template.disks[0].size
-    eagerly_scrub    = data.vsphere_virtual_machine.template.disks[0].eagerly_scrub
-    thin_provisioned = data.vsphere_virtual_machine.template.disks[0].thin_provisioned
-  }
-  clone {
-    template_uuid = data.vsphere_virtual_machine.template.id
-    customize {
-      linux_options {
-        host_name = var.vm_hostname
-        domain    = var.vm_domain
-      }
-      network_interface {
-        ipv4_address = var.vm_ipv4_address
-        ipv4_netmask = var.vm_ipv4_netmask
-      }
+  network_interfaces      = [{ network_id = module.placement.network_ids[0] }]
 
-      ipv4_gateway    = var.vm_ipv4_gateway
-      dns_suffix_list = var.vm_dns_suffix_list
-      dns_server_list = var.vm_dns_server_list
+  guest_customization = {
+    linux = {
+      host_name = var.vm_hostname
+      domain    = var.vm_domain
     }
-  }
-  lifecycle {
-    ignore_changes = [
-      clone[0].template_uuid,
-    ]
+    network_interfaces = [{ ipv4_address = "${var.vm_ipv4_address}/${var.vm_ipv4_netmask}" }]
+    ipv4_gateway       = var.vm_ipv4_gateway
+    dns_server_list    = var.vm_dns_server_list
+    dns_suffix_list    = var.vm_dns_suffix_list
   }
 }

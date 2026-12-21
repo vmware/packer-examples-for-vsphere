@@ -14,10 +14,12 @@ provider "vsphere" {
 }
 
 ##################################################################################
-# RESOURCES
+# MODULES
 ##################################################################################
 
-resource "vsphere_role" "packer_vsphere" {
-  name            = var.packer_vsphere_role
-  role_privileges = var.packer_vsphere_privileges
+module "packer_role" {
+  source = "../modules/packer-role"
+
+  name                  = var.packer_vsphere_role
+  additional_privileges = var.packer_vsphere_additional_privileges
 }

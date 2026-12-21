@@ -24,6 +24,7 @@ nav = [
     { Privileges = "getting-started/privileges.md" },
     { Configure = "getting-started/configure.md" },
     { Build = "getting-started/build.md" },
+    { Deploy = "getting-started/deploy.md" },
     { "GitLab CI/CD" = "getting-started/gitlab-ci-cd.md" },
     { FAQ = "getting-started/faq.md" },
   ]},

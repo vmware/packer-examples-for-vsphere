@@ -89,8 +89,13 @@ allow access to workload domains:
 
 ### :material-terraform: Terraform Example
 
-If you would like to automate the creation of the custom vSphere role, a Terraform example is
-included in the project.
+To automate the creation of the custom vSphere role, use the `packer-role` module in
+`terraform/modules`. It creates the role with the privileges listed above. Add privileges with
+`additional_privileges`, or replace them with `privileges`. The module doesn't assign permissions,
+because the `vsphere_entity_permissions` resource of the Terraform provider manages every permission
+on an object and removes the ones it didn't create. Assign the global permission as shown above.
+
+The project includes an example that uses the module.
 
 1. Navigate to the directory for the example.
 

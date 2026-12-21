@@ -1,6 +1,9 @@
 # © Broadcom. All Rights Reserved.
 # The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-2-Clause
+##################################################################################
+# PROVIDERS
+##################################################################################
 
 provider "vsphere" {
   vsphere_server       = var.vsphere_server
@@ -9,84 +12,62 @@ provider "vsphere" {
   allow_unverified_ssl = var.vsphere_insecure
 }
 
-data "vsphere_datacenter" "datacenter" {
-  name = var.vsphere_datacenter
+##################################################################################
+# MODULES
+##################################################################################
+
+module "placement" {
+  source = "../../modules/placement"
+
+  datacenter = var.vsphere_datacenter
+  cluster    = var.vsphere_cluster
+  datastore  = var.vsphere_datastore
+  networks   = [var.vsphere_network]
+  folder     = var.vsphere_folder
 }
 
-data "vsphere_network" "network" {
-  name          = var.vsphere_network
-  datacenter_id = data.vsphere_datacenter.datacenter.id
-}
+module "hcp_packer_image" {
+  source = "../../modules/hcp-packer-image"
 
-data "vsphere_compute_cluster" "cluster" {
-  name          = var.vsphere_cluster
-  datacenter_id = data.vsphere_datacenter.datacenter.id
-}
-
-data "vsphere_datastore" "datastore" {
-  name          = var.vsphere_datastore
-  datacenter_id = data.vsphere_datacenter.datacenter.id
-}
-
-data "hcp_packer_artifact" "image" {
   bucket_name    = var.hcp_packer_bucket_name
   channel_name   = var.hcp_packer_channel
-  platform       = "vsphere"
   region         = var.vsphere_datacenter
   component_type = var.hcp_packer_component_type
 }
 
-data "vsphere_content_library" "content_library" {
-  name = split("/", data.hcp_packer_artifact.image.labels.content_library_destination)[0]
+module "image" {
+  source = "../../modules/image"
+
+  datacenter_id   = module.placement.datacenter_id
+  content_library = merge(module.hcp_packer_image.content_library, { type = "ovf" })
 }
 
-data "vsphere_content_library_item" "content_library_item" {
-  name       = split("/", data.hcp_packer_artifact.image.labels.content_library_destination)[1]
-  type       = "ovf"
-  library_id = data.vsphere_content_library.content_library.id
-}
+module "virtual_machine" {
+  source = "../../modules/virtual-machine"
 
-resource "vsphere_virtual_machine" "vm" {
   name                    = var.vm_name
-  folder                  = var.vsphere_folder
+  folder                  = module.placement.folder
+  resource_pool_id        = module.placement.resource_pool_id
+  datastore_id            = module.placement.datastore_id
+  image                   = module.image.image
   num_cpus                = var.vm_cpus
   memory                  = var.vm_memory
   firmware                = var.vm_firmware
   efi_secure_boot_enabled = var.vm_efi_secure_boot_enabled
-  datastore_id            = data.vsphere_datastore.datastore.id
-  resource_pool_id        = data.vsphere_compute_cluster.cluster.resource_pool_id
-  network_interface {
-    network_id = data.vsphere_network.network.id
-  }
-  disk {
-    label            = "disk0"
-    size             = var.vm_disk_size
-    thin_provisioned = true
-  }
-  clone {
-    template_uuid = data.vsphere_content_library_item.content_library_item.id
-    customize {
-      windows_options {
-        computer_name         = var.vm_name
-        join_domain           = var.domain
-        domain_admin_user     = var.domain_admin_username
-        domain_admin_password = var.domain_admin_password
-        admin_password        = var.vm_admin_password
-      }
-      network_interface {
-        ipv4_address = var.vm_ipv4_address
-        ipv4_netmask = var.vm_ipv4_netmask
-      }
+  network_interfaces      = [{ network_id = module.placement.network_ids[0] }]
+  disks                   = [{ size = var.vm_disk_size }]
 
-      ipv4_gateway    = var.vm_ipv4_gateway
-      dns_suffix_list = var.vm_dns_suffix_list
-      dns_server_list = var.vm_dns_server_list
+  guest_customization = {
+    windows = {
+      computer_name         = var.vm_name
+      admin_password        = var.vm_admin_password
+      join_domain           = var.domain
+      domain_admin_user     = var.domain_admin_username
+      domain_admin_password = var.domain_admin_password
     }
-  }
-
-  lifecycle {
-    ignore_changes = [
-      clone[0].template_uuid,
-    ]
+    network_interfaces = [{ ipv4_address = "${var.vm_ipv4_address}/${var.vm_ipv4_netmask}" }]
+    ipv4_gateway       = var.vm_ipv4_gateway
+    dns_server_list    = var.vm_dns_server_list
+    dns_suffix_list    = var.vm_dns_suffix_list
   }
 }

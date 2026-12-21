@@ -8,10 +8,15 @@
 
 output "role_id" {
   description = "The ID of the role."
-  value       = vsphere_role.packer_vsphere.id
+  value       = module.packer_role.id
 }
 
 output "role_name" {
   description = "The name of the role."
-  value       = vsphere_role.packer_vsphere.name
+  value       = module.packer_role.name
+}
+
+output "role_privileges" {
+  description = "The privileges of the role."
+  value       = module.packer_role.privileges
 }

@@ -21,6 +21,8 @@ updates:
   - package-ecosystem: "terraform"
     target-branch: develop
     directories:
+      - "/terraform/modules/*"
+      - "/terraform/tests"
       - "/terraform/vsphere-role"
       - "/terraform/vsphere-virtual-machine/*"
     schedule:

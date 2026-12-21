@@ -55,14 +55,14 @@ You can choose between two options to get the source code:
 
 The directory structure of the project.
 
-| Directory       | Description                                                                              |
-| :---            | :---                                                                                     |
-| **`ansible`**   | Contains the Ansible roles to prepare Linux machine image builds.                        |
-| **`artifacts`** | Contains the OVF artifacts exported by the builds, if enabled.                           |
-| **`builds`**    | Contains the templates, variables, and configuration files for the machine image builds. |
-| **`manifests`** | Manifests created after the completion of the machine image builds.                      |
-| **`scripts`**   | Contains the scripts to initialize and prepare Windows machine image builds.             |
-| **`terraform`** | Contains example Terraform plans to create a custom role and test machine image builds.  |
+| Directory       | Description                                                                                 |
+| :---            | :---                                                                                        |
+| **`ansible`**   | Contains the Ansible roles to prepare Linux machine image builds.                           |
+| **`artifacts`** | Contains the OVF artifacts exported by the builds, if enabled.                              |
+| **`builds`**    | Contains the templates, variables, and configuration files for the machine image builds.    |
+| **`manifests`** | Manifests created after the completion of the machine image builds.                         |
+| **`scripts`**   | Contains the scripts to initialize and prepare Windows machine image builds.                |
+| **`terraform`** | Contains Terraform modules, and examples to create a custom role and deploy machine images. |
 
 ???+ warning "Forking the Project"
       When forking the project for upstream contribution, please be mindful not to make changes that

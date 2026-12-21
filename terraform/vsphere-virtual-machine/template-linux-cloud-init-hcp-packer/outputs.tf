@@ -8,20 +8,20 @@
 
 output "vm_name" {
   description = "The name of the virtual machine."
-  value       = vsphere_virtual_machine.vm.name
+  value       = module.virtual_machine.name
 }
 
 output "vm_ip_address" {
   description = "The IP address that VMware Tools reports for the virtual machine."
-  value       = vsphere_virtual_machine.vm.default_ip_address
+  value       = module.virtual_machine.default_ip_address
 }
 
 output "vm_moid" {
   description = "The managed object ID of the virtual machine."
-  value       = vsphere_virtual_machine.vm.moid
+  value       = module.virtual_machine.moid
 }
 
 output "vm_uuid" {
   description = "The UUID of the virtual machine."
-  value       = vsphere_virtual_machine.vm.uuid
+  value       = module.virtual_machine.uuid
 }
