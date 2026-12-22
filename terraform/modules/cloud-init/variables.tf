@@ -10,7 +10,7 @@
 
 variable "hostname" {
   type        = string
-  description = "The host name of the guest."
+  description = "The hostname of the guest."
   validation {
     condition     = can(regex("^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$", var.hostname))
     error_message = "The hostname must be 1 to 63 letters, numbers, or hyphens, and can't start or end with a hyphen."
