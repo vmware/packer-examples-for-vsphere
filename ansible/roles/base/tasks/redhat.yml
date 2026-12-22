@@ -72,12 +72,18 @@
         patterns: RPM-GPG-KEY-*
       register: base_rpm_gpg_keys
 
+    # Imports each file on its own and skips the keys that rpm can't use, such as the post-quantum keys
+    # and the keys with SHA-1 signatures on Enterprise Linux 9.
     - name: Importing the RPM GPG keys.
-      when: base_rpm_gpg_keys.matched > 0
       become: true
       ansible.builtin.command:
-        argv: "{{ ['rpm', '--import'] + (base_rpm_gpg_keys.files | map(attribute='path') | sort) }}"
+        argv: [rpm, --import, "{{ item }}"]
+      loop: "{{ base_rpm_gpg_keys.files | map(attribute='path') | sort }}"
+      register: base_rpm_gpg_import
       changed_when: false
+      failed_when:
+        - base_rpm_gpg_import.rc != 0
+        - base_rpm_gpg_import.stderr is not search('Unsupported version of key|Hash algorithm SHA1 not available')
 
     - name: Updating the operating system.
       become: true
