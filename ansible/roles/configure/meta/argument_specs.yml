@@ -10,6 +10,10 @@ argument_specs:
       enable_cloudinit:
         type: bool
         description: Leave cloud-init on in the Linux template. Set by the playbook from C(vm_guest_os_cloudinit).
+      configure_disabled_units:
+        type: list
+        elements: str
+        description: The systemd units to disable on Linux. Units that aren't installed are skipped.
       configure_selinux_state:
         type: str
         choices: [enforcing, permissive, disabled]
