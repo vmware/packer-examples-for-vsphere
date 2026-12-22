@@ -1,6 +1,4 @@
 ---
-clean_task_name: Clean the operating system.
-
 # The log files and directories to remove, by operating system family.
 clean_log_files:
   Debian:

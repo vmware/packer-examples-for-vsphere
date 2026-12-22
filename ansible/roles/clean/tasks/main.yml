@@ -7,20 +7,20 @@
     - ansible_facts['os_family'] != "Windows"
     - not (ssh_password_authentication | default(true) | bool)
 
-- name: "{{ clean_task_name }}"
+- name: Clean the operating system.
   ansible.builtin.include_tasks: "{{ ansible_facts['os_family'] | lower }}.yml"
   when: ansible_facts['os_family'] in ['Debian', 'RedHat', 'Suse']
 
-- name: "{{ clean_task_name }}"
+- name: Clean the operating system.
   ansible.builtin.include_tasks: linux.yml
   when: ansible_facts['os_family'] in ['Debian', 'RedHat', 'Suse', 'VMware Photon OS']
 
-- name: "{{ clean_task_name }}"
+- name: Clean the operating system.
   ansible.builtin.include_tasks: windows.yml
   when: ansible_facts['os_family'] == "Windows"
 
 # Runs last, so that the earlier tasks still have the network the build used.
-- name: "{{ clean_task_name }}"
+- name: Clean the operating system.
   ansible.builtin.include_tasks: network.yml
   when:
     - ansible_facts['os_family'] in ['Debian', 'RedHat', 'Suse', 'VMware Photon OS']

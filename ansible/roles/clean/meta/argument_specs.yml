@@ -1,0 +1,22 @@
+---
+argument_specs:
+  main:
+    short_description: Removes the build state and the build credentials from the template.
+    options:
+      build_username:
+        type: str
+        required: true
+        description: The build user.
+      enable_cloudinit:
+        type: bool
+        description: Whether cloud-init configures the virtual machines deployed from the Linux template.
+      ssh_password_authentication:
+        type: bool
+        default: true
+        description: Keep SSH password authentication on in the Linux template.
+      reset_static_ip:
+        type: str
+        description: The static IP address of the build, reset to DHCP at the end of the build. Empty to keep it.
+      guest_proxy_url:
+        type: str
+        description: The proxy for the build, removed from Windows at the end of the build. Empty for none.

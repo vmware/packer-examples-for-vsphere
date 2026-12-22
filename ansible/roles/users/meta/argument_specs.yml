@@ -1,0 +1,30 @@
+---
+argument_specs:
+  main:
+    short_description: Configures the build user and the additional users on Linux.
+    options:
+      build_username:
+        type: str
+        required: true
+        description: The build user.
+      build_key:
+        type: str
+        description: The public key of the build user. Empty for none.
+      guest_users:
+        type: list
+        elements: dict
+        description: The additional users. Their passwords are locked, so they sign in with a key.
+        options:
+          name:
+            type: str
+            required: true
+            description: The user name. It can't be C(root) or the build user.
+          ssh_keys:
+            type: list
+            elements: str
+            required: true
+            description: One or more public keys.
+          sudo:
+            type: bool
+            default: false
+            description: Allow the user to run any command with sudo, without a password.

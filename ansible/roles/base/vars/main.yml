@@ -4,7 +4,6 @@ base_sle_module_name: sle-module-public-cloud
 base_sle_module_version: 15.7
 base_sle_architecture: x86_64
 
-base_task_name: Update the operating system and install additional packages.
 base_additional_packages:
 
   # OS family: VMware Photon OS

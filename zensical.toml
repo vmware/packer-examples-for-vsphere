@@ -28,6 +28,15 @@ nav = [
     { "GitLab CI/CD" = "getting-started/gitlab-ci-cd.md" },
     { FAQ = "getting-started/faq.md" },
   ]},
+  { Reference = [
+    { "Ansible Roles" = [
+      "reference/ansible/index.md",
+      { base = "reference/ansible/base.md" },
+      { users = "reference/ansible/users.md" },
+      { configure = "reference/ansible/configure.md" },
+      { clean = "reference/ansible/clean.md" },
+    ]},
+  ]},
   { Community = [
     "community/index.md",
     { Support = "community/support.md" },
