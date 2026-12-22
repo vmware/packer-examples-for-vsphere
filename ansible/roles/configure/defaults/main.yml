@@ -1,4 +1,28 @@
 ---
+# The systemd units to disable on Linux, for hardware that a virtual machine doesn't have. Units that aren't
+# installed are skipped. Set to [] to keep the distribution defaults.
+configure_disabled_units:
+  - apport-autoreport.path
+  - apport-autoreport.timer
+  - apport-forward.socket
+  - apport.service
+  - bluetooth.service
+  - check-battery.timer
+  - fwupd-refresh.timer
+  - gpu-manager.service
+  - mdcheck_continue.timer
+  - mdcheck_start.timer
+  - mdmonitor-oneshot.timer
+  - mdmonitor.service
+  - ModemManager.service
+  - multipathd.service
+  - raid-check.timer
+  - smartd.service
+  - smartd_generate_opts.path
+  - thermald.service
+  - udisks2.service
+  - wpa_supplicant.service
+
 # The SELinux state of Red Hat Enterprise Linux and derivative templates: enforcing, permissive, or disabled.
 configure_selinux_state: enforcing
 
