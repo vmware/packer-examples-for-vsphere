@@ -36,6 +36,21 @@ nav = [
       { configure = "reference/ansible/configure.md" },
       { clean = "reference/ansible/clean.md" },
     ]},
+    { Terraform = [
+      "reference/terraform/index.md",
+      { Modules = [
+        { placement = "reference/terraform/placement.md" },
+        { image = "reference/terraform/image.md" },
+        { hcp-packer-image = "reference/terraform/hcp-packer-image.md" },
+        { cloud-init = "reference/terraform/cloud-init.md" },
+        { virtual-machine = "reference/terraform/virtual-machine.md" },
+        { packer-role = "reference/terraform/packer-role.md" },
+      ]},
+      { Examples = [
+        { "Virtual Machines" = "reference/terraform/vsphere-virtual-machine.md" },
+        { "vSphere Role" = "reference/terraform/vsphere-role.md" },
+      ]},
+    ]},
   ]},
   { Community = [
     "community/index.md",

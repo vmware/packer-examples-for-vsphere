@@ -9,43 +9,8 @@ icon: material/rocket-launch
 The `terraform/modules` folder has small modules that each do one thing. You combine them in a root
 module to deploy a virtual machine from a machine image that the project built.
 
-| Module             | Purpose                                                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `placement`        | Looks up the datacenter, resource pool, datastore or datastore cluster, networks, folder, and tags by name. |
-| `hcp-packer-image` | Looks up the template or content library item that an HCP Packer channel points to.                         |
-| `image`            | Looks up a template or a content library item, and the hardware of a template.                              |
-| `cloud-init`       | Renders the cloud-init metadata and user data for the VMware datasource.                                    |
-| `virtual-machine`  | Clones the image, with guest customization for Linux or Windows, or with cloud-init.                        |
-
-Only `placement`, `image`, and `hcp-packer-image` read from vCenter Server or HCP Packer. The
-`virtual-machine` module takes IDs, so you can pass IDs from your own data sources or other modules
-instead.
-
-The modules set only the minimum provider versions they need. Set the range of provider versions
-you accept in your root module, as the examples do.
-
-The `virtual-machine` module supports:
-
-- A template or a content library item (OVF template or virtual machine template). A clone of a
-  template keeps its guest ID, firmware, Secure Boot, virtual TPM, SCSI controller, adapter type, and
-  disks, unless you set them.
-- Several network adapters, each with a static MAC address if you need one.
-- Disks: grow the disks of the image, add disks (with their own datastore, storage policy, and disk
-  mode), and a datastore cluster for Storage DRS.
-- Guest customization for Linux and Windows, with static IPv4 and IPv6 addresses or DHCP for each
-  adapter, joining an Active Directory domain or a workgroup, and run-once commands.
-- cloud-init, through the `extra_config` output of the `cloud-init` module.
-- Linked clones, tags, custom attributes, notes, CPU and memory hot add, and the virtual hardware
-  version.
-
-Each input is checked when you plan, so a mistake such as a gateway outside the network of the
-address, a Windows computer name longer than 15 characters, or a disk smaller than the disk of the
-image fails before anything is created.
-
-???+ note "Changing the image"
-
-    The `virtual-machine` module ignores changes to the image after the virtual machine is created. A
-    new template, or a new HCP Packer channel assignment, applies to new virtual machines only.
+The [Terraform reference](../reference/terraform/index.md) describes each module, with its inputs,
+outputs, and an example.
 
 ## :material-file-code: Examples
 

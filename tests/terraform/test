@@ -1,0 +1,67 @@
+#!/usr/bin/env bats
+
+# Checks that each Terraform module and example documents its inputs and outputs, and that the
+# documentation site includes it.
+
+setup() {
+  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." >/dev/null 2>&1 && pwd)"
+  TF="$ROOT/terraform"
+}
+
+# Prints the modules, and the examples with their own inputs and outputs.
+modules() {
+  find "$TF/modules" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort | sed 's|^|modules/|'
+  echo vsphere-role
+}
+
+# Prints the names of the blocks of a kind, such as variable or output, in a file.
+block_names() {
+  sed -n "s/^$1 \"\\([^\"]*\\)\" {.*/\\1/p" "$2"
+}
+
+# Prints the documentation page that includes a README, by its folder under terraform.
+docs_page() {
+  case "$1" in
+    modules/*) echo "docs/reference/terraform/${1#modules/}.md" ;;
+    .) echo docs/reference/terraform/index.md ;;
+    *) echo "docs/reference/terraform/$1.md" ;;
+  esac
+}
+
+@test "every module and example has a README" {
+  local missing=()
+  for folder in . $(modules) vsphere-virtual-machine; do
+    [ -f "$TF/$folder/README.md" ] || missing+=("terraform/$folder/README.md")
+  done
+  [ "${#missing[@]}" -eq 0 ] || { printf 'missing: %s\n' "${missing[@]}"; false; }
+}
+
+@test "every input and output is in the README of its module" {
+  local missing=()
+  for folder in $(modules); do
+    for name in $(block_names variable "$TF/$folder/variables.tf") $(block_names output "$TF/$folder/outputs.tf"); do
+      grep -q "^| \`$name\` " "$TF/$folder/README.md" || missing+=("$folder: $name")
+    done
+  done
+  [ "${#missing[@]}" -eq 0 ] || { printf 'not in the README: %s\n' "${missing[@]}"; false; }
+}
+
+@test "every virtual machine example is in the README of the examples" {
+  local missing=()
+  for example in $(find "$TF/vsphere-virtual-machine" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort); do
+    grep -q "^| \`$example\` " "$TF/vsphere-virtual-machine/README.md" || missing+=("$example")
+  done
+  [ "${#missing[@]}" -eq 0 ] || { printf 'not in the README: %s\n' "${missing[@]}"; false; }
+}
+
+@test "the documentation site includes every README" {
+  local missing=() page readme
+  for folder in . $(modules) vsphere-virtual-machine; do
+    page="$(docs_page "$folder")"
+    readme="./terraform/$folder/README.md"
+    [ "$folder" = . ] && readme=./terraform/README.md
+    grep -qF -- "--8<-- \"$readme\"" "$ROOT/$page" 2>/dev/null || missing+=("$page")
+    grep -qF "\"${page#docs/}\"" "$ROOT/zensical.toml" || missing+=("zensical.toml: ${page#docs/}")
+  done
+  [ "${#missing[@]}" -eq 0 ] || { printf 'missing: %s\n' "${missing[@]}"; false; }
+}
