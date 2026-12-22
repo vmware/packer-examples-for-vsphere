@@ -105,6 +105,9 @@ When a Linux build ends, it locks the password of the `build_username` and remov
 so the templates don't keep the build credentials. The account stays, without administrator rights,
 and only the `build_key` can sign in with it.
 
+The SSH daemon has the same settings on every Linux template: `root` can't sign in, and X11
+forwarding and keyboard-interactive authentication are off.
+
 The Linux templates keep SSH password authentication on by default. To allow only public key
 authentication in the templates, set `build_ssh_password_authentication` to `false`.
 

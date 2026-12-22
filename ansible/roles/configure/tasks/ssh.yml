@@ -1,0 +1,66 @@
+---
+# Tasks for choosing the SSH daemon settings.
+- name: Reading the SSH daemon settings.
+  ansible.builtin.command: /usr/sbin/sshd -T
+  register: configure_sshd_settings
+  changed_when: false
+
+- name: Choosing the SSH daemon settings.
+  ansible.builtin.set_fact:
+    configure_sshd_lines: >-
+      {{ ['PermitRootLogin no', 'PubkeyAuthentication yes', 'X11Forwarding no']
+         + (['KbdInteractiveAuthentication no'] if 'passwordauthentication yes' in (configure_sshd_settings.stdout | lower).splitlines() else [])
+         + (['ChallengeResponseAuthentication no']
+            if 'passwordauthentication yes' in (configure_sshd_settings.stdout | lower).splitlines()
+            and configure_sshd_settings.stdout is search('(?mi)^challengeresponseauthentication ')
+            else []) }}
+
+# Tasks for checking the SSH daemon configuration files.
+- name: Checking for the SSH daemon configuration file.
+  ansible.builtin.stat:
+    path: /etc/ssh/sshd_config
+  register: configure_sshd_config
+
+- name: Checking whether the SSH daemon configuration reads drop-in files.
+  when: configure_sshd_config.stat.exists
+  ansible.builtin.command:
+    cmd: grep -Eq '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\.d/' /etc/ssh/sshd_config
+  register: configure_sshd_config_include
+  changed_when: false
+  failed_when: configure_sshd_config_include.rc > 1
+
+# Task for configuring the SSH daemon in a drop-in file.
+- name: Configuring the SSH daemon in a drop-in file.
+  when: not configure_sshd_config.stat.exists or configure_sshd_config_include.rc == 0
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-packer.conf
+    content: "{{ (['# Added by the Packer build.'] + configure_sshd_lines) | join('\n') }}\n"
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restarting the SSH daemon.
+
+# Task for configuring the SSH daemon in sshd_config.
+- name: Configuring the SSH daemon in sshd_config.
+  when: configure_sshd_config.stat.exists and configure_sshd_config_include.rc != 0
+  ansible.builtin.blockinfile:
+    path: /etc/ssh/sshd_config
+    insertbefore: BOF
+    marker: "# {mark} Added by the Packer build."
+    block: "{{ configure_sshd_lines | join('\n') }}"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restarting the SSH daemon.
+
+# Tasks for checking the SSH daemon settings.
+- name: Reading the SSH daemon settings again.
+  ansible.builtin.command: /usr/sbin/sshd -T
+  register: configure_sshd_settings
+  changed_when: false
+
+- name: Checking the SSH daemon settings.
+  ansible.builtin.assert:
+    that: item | lower in (configure_sshd_settings.stdout | lower).splitlines()
+    fail_msg: "The SSH daemon doesn't use '{{ item }}'. Another configuration file may set it first."
+    quiet: true
+  loop: "{{ configure_sshd_lines | reject('match', 'ChallengeResponseAuthentication') }}"
