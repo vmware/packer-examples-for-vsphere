@@ -32,12 +32,6 @@
     name: localhost
 
 # Task for setting the SELinux state.
-- name: Checking the SELinux state.
-  ansible.builtin.assert:
-    that: configure_selinux_state in ['enforcing', 'permissive', 'disabled']
-    fail_msg: "configure_selinux_state must be enforcing, permissive, or disabled, not '{{ configure_selinux_state }}'."
-    quiet: true
-
 - name: Setting the SELinux state.
   ansible.builtin.lineinfile:
     path: /etc/selinux/config

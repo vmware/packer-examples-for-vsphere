@@ -1,0 +1,58 @@
+#!/usr/bin/env bats
+
+# Checks that each Ansible role documents its variables, and that the documentation site includes it.
+
+setup() {
+  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." >/dev/null 2>&1 && pwd)"
+  ROLES="$ROOT/ansible/roles"
+}
+
+# Prints the roles.
+roles() {
+  find "$ROLES" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort
+}
+
+# Prints the variables in the argument specification of a role.
+role_variables() {
+  awk '/^ {6}[a-z_]+:$/ { sub(/:$/, ""); gsub(/ /, ""); print }' "$ROLES/$1/meta/argument_specs.yml"
+}
+
+@test "every role has a README and an argument specification" {
+  local missing=()
+  for role in $(roles); do
+    [ -f "$ROLES/$role/README.md" ] || missing+=("$role/README.md")
+    [ -f "$ROLES/$role/meta/argument_specs.yml" ] || missing+=("$role/meta/argument_specs.yml")
+  done
+  [ "${#missing[@]}" -eq 0 ] || { printf 'missing: %s\n' "${missing[@]}"; false; }
+}
+
+@test "every variable in an argument specification is in the README of the role" {
+  local missing=()
+  for role in $(roles); do
+    for variable in $(role_variables "$role"); do
+      grep -q "^| \`$variable\` " "$ROLES/$role/README.md" || missing+=("$role: $variable")
+    done
+  done
+  [ "${#missing[@]}" -eq 0 ] || { printf 'not in the README: %s\n' "${missing[@]}"; false; }
+}
+
+@test "every variable that a build passes to Ansible is in an argument specification" {
+  local specified missing=()
+  specified="$(for role in $(roles); do role_variables "$role"; done | sort -u)"
+  while read -r variable; do
+    case "$variable" in ansible_* | display_skipped_hosts | use_proxy) continue ;; esac
+    grep -qx "$variable" <<<"$specified" || missing+=("$variable")
+  done < <(grep -rhoE '"--extra-vars", "[a-z_]+=|jsonencode\(\{ *[a-z_]+' "$ROOT/builds" |
+    sed -E 's/.*"([a-z_]+)=$/\1/; s/jsonencode\(\{ *//' | sort -u)
+  [ "${#missing[@]}" -eq 0 ] || { printf 'not in an argument specification: %s\n' "${missing[@]}"; false; }
+}
+
+@test "the documentation site includes the README of every role" {
+  local missing=()
+  for role in $(roles); do
+    grep -qF -- "--8<-- \"./ansible/roles/$role/README.md\"" "$ROOT/docs/reference/ansible/$role.md" 2>/dev/null ||
+      missing+=("docs/reference/ansible/$role.md")
+    grep -qF "\"reference/ansible/$role.md\"" "$ROOT/zensical.toml" || missing+=("zensical.toml: $role")
+  done
+  [ "${#missing[@]}" -eq 0 ] || { printf 'missing: %s\n' "${missing[@]}"; false; }
+}

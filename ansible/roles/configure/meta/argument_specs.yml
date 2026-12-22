@@ -1,0 +1,27 @@
+---
+argument_specs:
+  main:
+    short_description: Configures the operating system.
+    options:
+      build_username:
+        type: str
+        required: true
+        description: The build user.
+      enable_cloudinit:
+        type: bool
+        description: Leave cloud-init on in the Linux template. Set by the playbook from C(vm_guest_os_cloudinit).
+      configure_selinux_state:
+        type: str
+        choices: [enforcing, permissive, disabled]
+        default: enforcing
+        description: The SELinux state of Red Hat Enterprise Linux and derivative templates.
+      configure_windows_rdp_nla:
+        type: bool
+        default: true
+        description: Require Network Level Authentication for Remote Desktop on Windows.
+      configure_windows_winrm_secure:
+        type: bool
+        default: true
+        description: >-
+          Turn off Windows Remote Management Basic authentication and unencrypted traffic when a virtual
+          machine first starts from the template.

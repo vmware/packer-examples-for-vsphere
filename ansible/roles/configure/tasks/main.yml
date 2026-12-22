@@ -1,14 +1,14 @@
 ---
 # Tasks for configuring the SSH daemon on Linux.
-- name: "{{ configure_task_name }}"
+- name: Configure the operating system.
   ansible.builtin.include_tasks: ssh.yml
   when: ansible_facts['os_family'] != "Windows"
 
-- name: "{{ configure_task_name }}"
+- name: Configure the operating system.
   ansible.builtin.include_tasks: "{{ ansible_facts['os_family'] | lower }}.yml"
   when: ansible_facts['os_family'] in ['Debian', 'RedHat', 'Suse']
 
-- name: "{{ configure_task_name }}"
+- name: Configure the operating system.
   ansible.builtin.include_tasks: "{{ ansible_facts['lsb']['codename'] | lower }}.yml"
   when: ansible_facts['distribution'] == 'VMware Photon OS'
 
@@ -53,7 +53,7 @@
     - ansible_facts['os_family'] != "Windows"
     - configure_cloud_cfg_d.stat.isdir | default(false)
 
-- name: "{{ configure_task_name }}"
+- name: Configure the operating system.
   ansible.builtin.include_tasks: windows.yml
   when: ansible_facts['os_family'] == "Windows"
 
