@@ -4,6 +4,11 @@
     "dockerfile": "Dockerfile"
   },
   "features": {},
+  "containerEnv": {
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "core.fileMode",
+    "GIT_CONFIG_VALUE_0": "false"
+  },
   "customizations": {
     "vscode": {
       "extensions": [
@@ -16,7 +21,8 @@
         "hashicorp.terraform",
         "ms-vscode.powershell",
         "redhat.ansible",
-        "streetsidesoftware.code-spell-checker"
+        "streetsidesoftware.code-spell-checker",
+        "timonwong.shellcheck"
       ]
     }
   }
