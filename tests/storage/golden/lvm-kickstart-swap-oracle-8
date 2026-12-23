@@ -1,6 +1,6 @@
 ### Sets how the boot loader should be installed.
 ### Activates the volume groups at boot, so that the file systems on them are mounted as local file systems.
-bootloader --location=mbr --append="rd.lvm.vg=sysvg"
+bootloader --append="rd.lvm.vg=sysvg"
 
 ### Installs only on the first disk, so that the additional disks are left unpartitioned.
 ignoredisk --only-use=sda

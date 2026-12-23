@@ -1,5 +1,5 @@
 ### Sets how the boot loader should be installed.
-bootloader --location=mbr
+bootloader
 
 ### Installs only on the first disk, so that the additional disks are left unpartitioned.
 ignoredisk --only-use=${device}

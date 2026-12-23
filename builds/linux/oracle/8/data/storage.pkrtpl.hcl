@@ -1,9 +1,9 @@
 ### Sets how the boot loader should be installed.
 %{ if length(lvm) > 0 ~}
 ### Activates the volume groups at boot, so that the file systems on them are mounted as local file systems.
-bootloader --location=mbr --append="${join(" ", [for volume_group in lvm : "rd.lvm.vg=${volume_group.name}"])}"
+bootloader --append="${join(" ", [for volume_group in lvm : "rd.lvm.vg=${volume_group.name}"])}"
 %{ else ~}
-bootloader --location=mbr
+bootloader
 %{ endif ~}
 
 ### Installs only on the first disk, so that the additional disks are left unpartitioned.
