@@ -97,8 +97,8 @@ variable "vm_memory" {
 variable "vm_firmware" {
   type = string
   validation {
-    condition     = contains(["bios", "efi"], var.vm_firmware)
-    error_message = "The vm_firmware must be bios or efi. Use vm_efi_secure_boot_enabled for Secure Boot."
+    condition     = var.vm_firmware == "efi"
+    error_message = "The vm_firmware must be efi. Use vm_efi_secure_boot_enabled for Secure Boot."
   }
 }
 

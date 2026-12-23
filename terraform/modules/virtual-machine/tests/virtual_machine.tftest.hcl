@@ -264,12 +264,12 @@ run "linked_clone_of_content_library_fails" {
   expect_failures = [var.linked_clone]
 }
 
-run "secure_boot_on_bios_fails" {
+run "bios_firmware_fails" {
   command = plan
   variables {
     firmware = "bios"
   }
-  expect_failures = [vsphere_virtual_machine.vm]
+  expect_failures = [var.firmware]
 }
 
 run "uneven_cores_per_socket_fail" {
