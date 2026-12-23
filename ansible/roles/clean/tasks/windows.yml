@@ -142,6 +142,29 @@
           }
       }
 
+# Tasks to add the Sysprep script that the shutdown command starts.
+- name: Adding the Sysprep script.
+  when: windows_sysprep | default(false) | bool
+  block:
+    - name: Adding the directory for the Sysprep script.
+      ansible.windows.win_file:
+        path: C:\Windows\Setup\Scripts
+        state: directory
+
+    - name: Adding the Sysprep script.
+      ansible.windows.win_copy:
+        src: windows-sysprep.ps1
+        dest: C:\Windows\Setup\Scripts\packer-sysprep.ps1
+
+    - name: Adding the scheduled task for the Sysprep script.
+      ansible.windows.win_powershell:
+        script: |
+          $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument (
+              '-NoProfile -ExecutionPolicy Bypass -File C:\Windows\Setup\Scripts\packer-sysprep.ps1'
+          )
+          $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -RunLevel Highest
+          Register-ScheduledTask -TaskName 'packer-sysprep' -Action $action -Principal $principal -Force | Out-Null
+
 # Runs last, so that the earlier tasks still have the network the build used. Only the persistent
 # configuration changes, so the connection to Packer stays up until the virtual machine shuts down.
 - name: Resetting the static IP address to DHCP.
