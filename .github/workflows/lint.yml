@@ -79,7 +79,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.ansible == 'true'
     env:
-      ANSIBLE_LINT_VERSION: 26.11.0
+      ANSIBLE_LINT_VERSION: 26.11.1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

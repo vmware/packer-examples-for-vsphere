@@ -22,4 +22,3 @@ vm_firmware = "efi-secure"
 iso_datastore_path       = "iso/linux/oracle-linux/9/amd64"
 iso_content_library_item = "OracleLinux-R9-U9-x86_64-dvd"
 iso_file                 = "OracleLinux-R9-U9-x86_64-dvd.iso"
-

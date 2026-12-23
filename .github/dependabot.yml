@@ -85,3 +85,24 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-patch"]
+  - package-ecosystem: "pre-commit"
+    target-branch: develop
+    directory: "/"
+    schedule:
+      interval: weekly
+      timezone: "America/New_York"
+      day: "sunday"
+      time: "00:00"
+    labels:
+      - "area/dependencies"
+      - "type/chore"
+    commit-message:
+      prefix: "chore(deps):"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-patch"]
+    # Open one pull request for all the hooks.
+    groups:
+      pre-commit:
+        patterns:
+          - "*"

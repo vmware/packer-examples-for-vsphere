@@ -6,6 +6,7 @@ on:
     branches: [develop]
     paths:
       - .github/workflows/validate.yml
+      - .github/scripts/packer-validate.sh
       - .gitlab-ci.yml
       - ansible/**
       - build-ci.tmpl
@@ -27,8 +28,8 @@ permissions:
 
 env:
   GOMPLATE_VERSION: 5.3.1
-  PACKER_VERSION: 1.16.2
-  TERRAFORM_VERSION: 1.17.2
+  PACKER_VERSION: 1.16.3
+  TERRAFORM_VERSION: 1.17.3
 
 jobs:
   changes:
@@ -51,8 +52,8 @@ jobs:
           # Keep the paths the same as the push paths.
           validate=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
-            .github/workflows/validate.yml .gitlab-ci.yml ansible build-ci.tmpl project.json builds config.sh \
-            scripts/lib terraform; then
+            .github/workflows/validate.yml .github/scripts/packer-validate.sh .gitlab-ci.yml ansible build-ci.tmpl \
+            project.json builds config.sh scripts/lib terraform; then
             validate=false
           fi
           echo "validate=${validate}" >>"$GITHUB_OUTPUT"
@@ -96,43 +97,7 @@ jobs:
           fi
       - name: Validate Builds
         shell: bash
-        run: |
-          config="$RUNNER_TEMP/config"
-          # Validate with the configuration that config.sh creates from the example files.
-          ./config.sh "$config"
-          mapfile -t builds < <(find builds -name '*.pkr.hcl' ! -name 'variables*.pkr.hcl' -exec dirname {} \; | sort -u)
-          if [ "${#builds[@]}" -eq 0 ]; then
-            echo "::error::No builds found."
-            exit 1
-          fi
-          # Shared variables files are those not named after a build, e.g. vsphere.pkrvars.hcl.
-          mapfile -t shared < <(find builds -maxdepth 1 -name '*.pkrvars.hcl.example' -exec basename {} .example \; | sort)
-          failed=()
-          for build in "${builds[@]}"; do
-            echo "::group::${build}"
-            own="$config/$(tr / - <<<"${build#builds/}").pkrvars.hcl"
-            declared=$(sed -n 's/^variable "\([^"]*\)".*/\1/p' "$build"/*.pkr.hcl | sort -u)
-            args=()
-            # Pass a shared file only when the build declares one of its variables.
-            for file in "${shared[@]}"; do
-              if sed -n 's/^\([a-z0-9_]*\) *=.*/\1/p' "$config/$file" | grep -qxF "$declared"; then
-                args+=(-var-file="$config/$file")
-              fi
-            done
-            if [ ! -f "$own" ]; then
-              echo "::error::No variables file for ${build}: ${own#"$config"/}"
-              failed+=("$build")
-            elif ! packer init "$build" || ! packer validate "${args[@]}" -var-file="$own" "$build"; then
-              echo "::error::${build} is not valid."
-              failed+=("$build")
-            fi
-            echo "::endgroup::"
-          done
-          echo "Validated ${#builds[@]} builds; ${#failed[@]} failed."
-          if [ "${#failed[@]}" -ne 0 ]; then
-            printf 'Failed: %s\n' "${failed[@]}"
-            exit 1
-          fi
+        run: .github/scripts/packer-validate.sh
 
   terraform:
     name: Validate Terraform

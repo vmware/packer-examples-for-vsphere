@@ -15,9 +15,9 @@ permissions:
   contents: read
 
 env:
-  PACKER_VERSION: 1.16.2
+  PACKER_VERSION: 1.16.3
   GOMPLATE_VERSION: 5.3.1
-  PESTER_VERSION: 6.2.0
+  PESTER_VERSION: 6.3.0
 
 jobs:
   bats:
