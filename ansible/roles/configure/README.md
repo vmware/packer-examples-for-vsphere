@@ -18,7 +18,7 @@ Configures the operating system.
   the distribution. When `enable_cloudinit` is false, turns it off. Removes its state, so each virtual
   machine runs it as a new instance.
 - **Red Hat Enterprise Linux and derivatives:** sets the SELinux state.
-- **Debian:** keeps the contents of `/tmp` at boot, and regenerates the SSH host keys on the first boot.
+- **Debian:** keeps the contents of `/tmp` at boot, keeps the `kdump-tools` udev rule from writing under `/var` before it is mounted, and regenerates the SSH host keys on the first boot.
 - **Windows:** sets the Explorer options, turns off hibernation, TLS 1.0, and TLS 1.1, turns on Remote
   Desktop, and secures Windows Remote Management when a virtual machine first starts.
 
