@@ -18,16 +18,18 @@ don't share them.
 - **Red Hat Enterprise Linux and SUSE Linux Enterprise Server:** unregisters from Red Hat Subscription
   Manager or SUSE Customer Center.
 - **Windows:** resets the build proxy, and removes the answer files, the automatic logon values, the
-  downloaded updates, the temporary files, and the event logs, and cleans the component store.
+  downloaded updates, the temporary files, and the event logs, and cleans the component store. When
+  `windows_sysprep` is true, adds the script that generalizes Windows with Sysprep at the end of the build.
 - **Linux and Windows:** resets the static IP address of the build to DHCP when `reset_static_ip` is set.
   This runs last.
 
 ## Variables
 
-| Variable                      | Type | Default             | Description                                                                          |
-| ----------------------------- | ---- | ------------------- | ------------------------------------------------------------------------------------ |
-| `build_username`              | str  |                     | Required. The build user.                                                            |
-| `enable_cloudinit`            | bool | Set by the playbook | Whether cloud-init configures the virtual machines deployed from the Linux template. |
-| `ssh_password_authentication` | bool | `true`              | Keep SSH password authentication on in the Linux template.                           |
-| `reset_static_ip`             | str  | Empty               | The static IP address of the build, reset to DHCP. Empty to keep it.                 |
-| `guest_proxy_url`             | str  | Set by the playbook | The proxy for the build, removed from Windows. Empty for none.                       |
+| Variable                      | Type | Default             | Description                                                                                      |
+| ----------------------------- | ---- | ------------------- | ------------------------------------------------------------------------------------------------ |
+| `build_username`              | str  |                     | Required. The build user.                                                                        |
+| `enable_cloudinit`            | bool | Set by the playbook | Whether cloud-init configures the virtual machines deployed from the Linux template.             |
+| `ssh_password_authentication` | bool | `true`              | Keep SSH password authentication on in the Linux template.                                       |
+| `reset_static_ip`             | str  | Empty               | The static IP address of the build, reset to DHCP. Empty to keep it.                             |
+| `guest_proxy_url`             | str  | Set by the playbook | The proxy for the build, removed from Windows. Empty for none.                                   |
+| `windows_sysprep`             | bool | `false`             | Add the script that generalizes Windows with Sysprep, which Packer runs at the end of the build. |

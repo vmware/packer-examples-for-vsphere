@@ -107,7 +107,8 @@ For Windows, set `guest_customization` instead of `extra_config`:
 ```
 
 The Windows images aren't generalized, so deploy them with guest customization, which runs Sysprep
-on each clone.
+on each clone. Images built with `vm_sysprep = true` are already generalized; deploy them without
+guest customization.
 
 ## :material-test-tube: Tests
 

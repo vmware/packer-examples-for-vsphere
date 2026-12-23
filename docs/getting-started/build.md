@@ -203,5 +203,12 @@ You can add the environmental variables using the `set-envvars.sh` script.
     weren't generalized, and they share the identifiers that Key Management Service (KMS)
     activation, Windows Server Update Services (WSUS), and management agents use.
 
+    To use the images without guest customization, for example as exported OVF templates, set
+    `vm_sysprep = true` in the build's configuration file. The build then ends with Sysprep, which
+    generalizes Windows and shuts it down. Each virtual machine gets a new SID and computer name at its
+    first boot, and keeps the accounts from the build. Windows Server with the Desktop Experience asks
+    for the administrator password at its first boot. Don't deploy these images with a guest
+    customization specification.
+
 [//]: Links
 [packer-variable-precedence]: https://developer.hashicorp.com/packer/docs/templates/hcl_templates/variables#variable-definition-precedence

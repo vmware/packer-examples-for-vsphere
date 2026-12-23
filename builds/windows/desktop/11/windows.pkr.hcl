@@ -174,7 +174,7 @@ source "vsphere-iso" "windows-desktop" {
   ip_wait_address   = local.static_ip ? "${var.vm_ip_address}/32" : null
   ip_wait_timeout   = var.common_ip_wait_timeout
   ip_settle_timeout = var.common_ip_settle_timeout
-  shutdown_command  = var.vm_shutdown_command
+  shutdown_command  = var.vm_sysprep ? "schtasks.exe /run /tn packer-sysprep" : var.vm_shutdown_command
   shutdown_timeout  = var.common_shutdown_timeout
 
   // Communicator Settings and Credentials
@@ -261,6 +261,7 @@ build {
       "--extra-vars", "ansible_port='${var.communicator_port}'",
       "--extra-vars", "build_username='${var.build_username}'",
       "--extra-vars", "reset_static_ip=${local.reset_static_ip}",
+      "--extra-vars", "windows_sysprep=${var.vm_sysprep}",
     ]
   }
 

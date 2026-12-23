@@ -20,3 +20,7 @@ argument_specs:
       guest_proxy_url:
         type: str
         description: The proxy for the build, removed from Windows at the end of the build. Empty for none.
+      windows_sysprep:
+        type: bool
+        default: false
+        description: Add the script that generalizes Windows with Sysprep at the end of the build.

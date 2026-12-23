@@ -502,6 +502,12 @@ variable "vm_boot_command" {
   default     = ["<spacebar><spacebar>"]
 }
 
+variable "vm_sysprep" {
+  type        = bool
+  description = "Generalize Windows with Sysprep at the end of the build, instead of shutting it down. Deploy with guest customization only when false."
+  default     = false
+}
+
 variable "vm_shutdown_command" {
   type        = string
   description = "Command(s) for guest operating system shutdown."
