@@ -439,6 +439,16 @@ variable "iso_content_library_item" {
   description = "The vSphere content library item name for the guest operating system ISO."
 }
 
+variable "vm_tools_iso_path" {
+  type        = string
+  description = "The VMware Tools ISO, as a datastore path (\"[datastore] path/windows.iso\") or a content library path (\"library/item/windows.iso\"). Empty for the ISO of the ESX host."
+  default     = ""
+  validation {
+    condition     = var.vm_tools_iso_path == "" || endswith(lower(var.vm_tools_iso_path), ".iso")
+    error_message = "The vm_tools_iso_path must be empty or end with \".iso\"."
+  }
+}
+
 // Boot Settings
 
 variable "common_data_source" {
