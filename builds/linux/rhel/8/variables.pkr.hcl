@@ -256,6 +256,16 @@ variable "vm_disk_thin_provisioned" {
   default     = true
 }
 
+variable "vm_disk_additional" {
+  type        = list(number)
+  description = "The sizes of the additional virtual disks in MB. The disks are added unpartitioned."
+  default     = []
+  validation {
+    condition     = alltrue([for size in var.vm_disk_additional : size >= 1])
+    error_message = "Each size in vm_disk_additional must be a positive number of MB."
+  }
+}
+
 variable "vm_network_card" {
   type        = string
   description = "The virtual network card type."

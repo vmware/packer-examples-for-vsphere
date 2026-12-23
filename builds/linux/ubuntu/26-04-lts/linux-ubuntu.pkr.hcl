@@ -126,6 +126,13 @@ source "vsphere-iso" "linux-ubuntu" {
     disk_size             = var.vm_disk_size
     disk_thin_provisioned = var.vm_disk_thin_provisioned
   }
+  dynamic "storage" {
+    for_each = var.vm_disk_additional
+    content {
+      disk_size             = storage.value
+      disk_thin_provisioned = var.vm_disk_thin_provisioned
+    }
+  }
   network_adapters {
     network      = var.vsphere_network
     network_card = var.vm_network_card

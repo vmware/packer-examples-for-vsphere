@@ -316,6 +316,20 @@ machine hardware settings, as required:
     - Disk Drive Size
     - Communicator Port (22 SSH, 5985 RDP)
 
+#### Additional Disks
+
+To add disks, for example for data or logs, set `vm_disk_additional` to their sizes in MB. The disks
+use the same controller and provisioning as the first disk.
+
+```hcl title="config/linux-rocky-10.pkrvars.hcl"
+vm_disk_additional = [20480, 10240]
+```
+
+The operating system is installed on the first disk only, so the additional disks are left
+unpartitioned. Partition and format them on the virtual machines, for example with the user data of
+cloud-init. On Windows Server, the default SAN policy also keeps them offline, so bring them online
+first, for example with `Set-Disk -Number 1 -IsOffline $false`.
+
 ### Linux Specific
 
 #### Additional Packages
