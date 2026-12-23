@@ -14,10 +14,14 @@ argument_specs:
         description: The hosts and domains that bypass the proxy, separated by commas.
       rhsm_activation_key:
         type: str
-        description: The Red Hat Subscription Manager activation key. Red Hat Enterprise Linux only.
+        description: The Red Hat Subscription Manager activation key. Red Hat Enterprise Linux only. Empty to build without registering.
       rhsm_organization:
         type: str
         description: The Red Hat Subscription Manager organization ID. Red Hat Enterprise Linux only.
+      base_epel_enabled:
+        type: bool
+        default: true
+        description: Install the EPEL repository on Red Hat Enterprise Linux and its derivatives.
       base_windows_update_categories:
         type: list
         elements: str

@@ -15,8 +15,9 @@
 
 variable "rhsm_activation_key" {
   type        = string
-  description = "The activation key for Red Hat Subscription Manager."
+  description = "The activation key for Red Hat Subscription Manager. Leave it empty to build without registering, with the repositories that are already configured."
   sensitive   = true
+  default     = ""
   validation {
     condition     = var.rhsm_activation_key == null || !strcontains(var.rhsm_activation_key, "{{")
     error_message = "The rhsm_activation_key must not contain \"{{\", which the Packer plugins read as the start of a template."
@@ -27,6 +28,7 @@ variable "rhsm_organization" {
   type        = string
   description = "The organization ID for Red Hat Subscription Manager. Numeric value (e.g., 1234567)."
   sensitive   = true
+  default     = ""
   validation {
     condition     = var.rhsm_organization == null || !strcontains(var.rhsm_organization, "{{")
     error_message = "The rhsm_organization must not contain \"{{\", which the Packer plugins read as the start of a template."
