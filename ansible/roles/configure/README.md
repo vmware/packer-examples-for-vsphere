@@ -14,9 +14,10 @@ Configures the operating system.
   `root` can't sign in, keyboard-interactive authentication and X11 forwarding are off. Sets the hostname
   to `localhost`. Disables the services for hardware that a virtual machine doesn't have, such as
   Bluetooth, modems, RAID monitoring, and disk health (`configure_disabled_units`).
-- **Linux, cloud-init:** configures cloud-init for vSphere and stops it from adding the default user of
-  the distribution. When `enable_cloudinit` is false, turns it off. Removes its state, so each virtual
-  machine runs it as a new instance.
+- **Linux, cloud-init:** configures cloud-init for vSphere, makes it wait for the volumes of
+  `/var/lib/cloud` and `/var/log`, and stops it from adding the default user of the distribution. When
+  `enable_cloudinit` is false, turns it off. Removes its state, so each virtual machine runs it as a new
+  instance.
 - **Red Hat Enterprise Linux and derivatives:** sets the SELinux state.
 - **Debian:** keeps the contents of `/tmp` at boot, keeps the `kdump-tools` udev rule from writing under `/var` before it is mounted, and regenerates the SSH host keys on the first boot.
 - **Windows:** sets the Explorer options, turns off hibernation, TLS 1.0, and TLS 1.1, turns on Remote

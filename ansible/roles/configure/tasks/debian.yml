@@ -110,16 +110,6 @@
         - /etc/cloud/cloud.cfg.d/99-installer.cfg
         - /etc/netplan/00-installer-config.yaml
       when: ansible_distribution == 'Ubuntu'
-    - name: Ensure disable_vmware_customization is set to false in cloud.cfg
-      ansible.builtin.lineinfile:
-        path: /etc/cloud/cloud.cfg
-        regexp: '^disable_vmware_customization:'
-        line: "disable_vmware_customization: false"
-    - name: Set datasource_list in 90_dpkg.cfg
-      ansible.builtin.copy:
-        content: "datasource_list: [ VMware, OVF, None ]"
-        dest: /etc/cloud/cloud.cfg.d/90_dpkg.cfg
-        mode: "0644"
     - name: "Running cloud-init clean command"
       ansible.builtin.command: cloud-init clean --machine-id
       become: true
