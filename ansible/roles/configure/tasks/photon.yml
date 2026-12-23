@@ -13,21 +13,3 @@
     value: "1"
     state: present
     reload: true
-
-# Tasks for configuring cloud-init.
-- name: Configuring cloud-init.
-  when: enable_cloudinit | bool
-  block:
-    - name: "Message: Configuring cloud-init"
-      ansible.builtin.debug:
-        msg: Configuring cloud-init
-    - name: Ensure disable_vmware_customization is set to false in cloud.cfg
-      ansible.builtin.lineinfile:
-        path: /etc/cloud/cloud.cfg
-        regexp: '^disable_vmware_customization:'
-        line: "disable_vmware_customization: false"
-    - name: Set datasource_list in 90_dpkg.cfg
-      ansible.builtin.copy:
-        content: "datasource_list: [ VMware, OVF, None ]"
-        dest: /etc/cloud/cloud.cfg.d/90_dpkg.cfg
-        mode: "0644"

@@ -43,6 +43,49 @@
     - ansible_facts['os_family'] != "Windows"
     - configure_cloud_cfg_d.stat.isdir | default(false)
 
+# Tasks for configuring cloud-init for vSphere.
+- name: Configuring cloud-init for vSphere.
+  when:
+    - ansible_facts['os_family'] != "Windows"
+    - configure_cloud_cfg_d.stat.isdir | default(false)
+    - enable_cloudinit | bool
+  vars:
+    configure_cloudinit_units: "{{ ['cloud-init-main.service', 'cloud-init-local.service'] | select('in', ansible_facts['services']) }}"
+  block:
+    - name: Turning on VMware guest customization in cloud-init.
+      ansible.builtin.lineinfile:
+        path: /etc/cloud/cloud.cfg
+        regexp: '^disable_vmware_customization:'
+        line: "disable_vmware_customization: false"
+
+    - name: Setting the cloud-init data sources.
+      ansible.builtin.copy:
+        dest: /etc/cloud/cloud.cfg.d/90_dpkg.cfg
+        content: "datasource_list: [ VMware, OVF, None ]"
+        mode: "0644"
+
+    # The first stage of cloud-init starts before the file systems are mounted. It waits for /var/lib/cloud
+    # and /var/log, so that its state and log aren't written under the mount points of separate volumes.
+    - name: Listing the services.
+      ansible.builtin.service_facts:
+
+    - name: Adding the directories for the cloud-init service settings.
+      ansible.builtin.file:
+        path: "/etc/systemd/system/{{ item }}.d"
+        state: directory
+        mode: "0755"
+      loop: "{{ configure_cloudinit_units }}"
+
+    - name: Making cloud-init wait for its state and log directories.
+      ansible.builtin.copy:
+        dest: "/etc/systemd/system/{{ item }}.d/mounts.conf"
+        content: |
+          # Added by the Packer build: wait for the volumes of the cloud-init state and log.
+          [Unit]
+          RequiresMountsFor=/var/lib/cloud /var/log
+        mode: "0644"
+      loop: "{{ configure_cloudinit_units }}"
+
 # Tasks for turning off cloud-init when the build doesn't use it. Some installers, such as Photon OS,
 # install and enable it anyway, and it would run on every clone with no data source.
 - name: Turning off cloud-init.

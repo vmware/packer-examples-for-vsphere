@@ -355,6 +355,11 @@ of the distribution, such as `fedora`. Add users in the user data.
 vm_guest_os_cloudinit = true
 ```
 
+A virtual machine deployed with cloud-init metadata, as the Terraform examples pass, or with a guest
+customization specification reports `done` for `cloud-init status --long`. Without either, cloud-init
+finds no data and uses its fallback data source, so it reports `degraded done` with the warning "Used
+fallback datasource". This is expected.
+
 #### Red Hat Subscription Manager
 
 Edit the `config/rhsm.pkrvars.hcl` file to configure the activation key and organization for your

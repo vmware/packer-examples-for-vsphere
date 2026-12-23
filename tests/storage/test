@@ -2,6 +2,7 @@
 
 # Renders the storage template of every Linux build and compares it with the golden file for its installer.
 # Run with UPDATE_GOLDEN=1 to rewrite the golden files from the first build of each installer.
+# A build that differs on purpose has its own golden file, named after the build.
 
 setup() {
   command -v packer >/dev/null || skip "packer is not installed"
@@ -32,7 +33,7 @@ distribution() {
 
 # Renders the template of every build that uses an installer and compares it with a golden file.
 check() {
-  local installer=$1 vars=$2 golden="$DIR/golden/$3" template build output count=0 failed=0
+  local installer=$1 vars=$2 golden="$DIR/golden/$3" template build output expected count=0 failed=0
   while IFS= read -r template; do
     [ "$(installer "$(distribution "$template")")" = "$installer" ] || continue
     build=${template#"$ROOT"/builds/linux/}
@@ -46,11 +47,14 @@ check() {
       cat "$output.log"
       return 1
     fi
-    if [ "${UPDATE_GOLDEN:-}" = 1 ] && [ "$count" -eq 0 ]; then
-      cp "$output" "$golden"
+    # A build with its own golden file, e.g. golden/lvm-kickstart-oracle-8, is compared with that file.
+    expected=$golden
+    [ -f "$golden-${build//\//-}" ] && expected="$golden-${build//\//-}"
+    if [ "${UPDATE_GOLDEN:-}" = 1 ] && { [ "$count" -eq 0 ] || [ "$expected" != "$golden" ]; }; then
+      cp "$output" "$expected"
     fi
     count=$((count + 1))
-    diff -u --label "golden/$3" --label "$build" "$golden" "$output" || failed=1
+    diff -u --label "golden/${expected##*/}" --label "$build" "$expected" "$output" || failed=1
   done < <(templates)
   [ "$count" -gt 0 ] || {
     printf 'No builds use %s.\n' "$installer"
