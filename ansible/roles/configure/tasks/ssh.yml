@@ -1,5 +1,15 @@
 ---
 # Tasks for choosing the SSH daemon settings.
+# On Debian and Ubuntu, systemd removes /run/sshd when the SSH service stops, and sshd -T and -t need it.
+- name: Creating the SSH daemon privilege separation directory.
+  when: ansible_facts['os_family'] == "Debian"
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Reading the SSH daemon settings.
   ansible.builtin.command: /usr/sbin/sshd -T
   register: configure_sshd_settings
