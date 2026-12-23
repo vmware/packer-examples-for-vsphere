@@ -50,7 +50,7 @@ locals {
   iso_paths = {
     content_library = "${var.common_iso_content_library}/${var.iso_content_library_item}/${var.iso_file}",
     datastore       = "[${var.common_iso_datastore}] ${var.iso_datastore_path}/${var.iso_file}"
-    tools           = "[] /vmimages/tools-isoimages/${var.vm_guest_os_family}.iso"
+    tools           = var.vm_tools_iso_path != "" ? var.vm_tools_iso_path : "[] /vmimages/tools-isoimages/${var.vm_guest_os_family}.iso"
   }
   manifest_date   = formatdate("YYYYMMDD'T'hhmmss'Z'", timestamp())
   manifest_path   = "${local.repo_root}/manifests/"

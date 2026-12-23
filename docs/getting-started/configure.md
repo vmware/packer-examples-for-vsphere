@@ -446,6 +446,29 @@ Edit the `config/linux-storage.pkrvars.hcl` file to configure a partitioning sch
     Setting `size = -1` can also be used for the last partition (Logical Volume) of `vm_disk_lvm` so
     that it fills the remaining space of the Volume Group.
 
+### Windows Specific
+
+#### VMware Tools
+
+The Windows builds install VMware Tools from the ISO of the ESX host,
+`[] /vmimages/tools-isoimages/windows.iso`. To install another version, upload its `windows.iso` to a
+datastore or a content library, and set `vm_tools_iso_path` to its path.
+
+=== ":material-database: &nbsp; Datastore"
+
+    ```hcl title="config/windows-server-2025.pkrvars.hcl"
+    vm_tools_iso_path = "[sfo-w01-cl01-ds-nfs01] iso/vmware-tools/13.0.5/windows.iso"
+    ```
+
+=== ":material-library-shelves: &nbsp; Content Library"
+
+    ```hcl title="config/windows-server-2025.pkrvars.hcl"
+    vm_tools_iso_path = "sfo-w01-lib01/vmware-tools-13.0.5/windows.iso"
+    ```
+
+Windows Setup loads the VMware Paravirtual SCSI driver from the ISO to find the disk, so the ISO must
+include `Program Files\VMware\VMware Tools\Drivers\pvscsi\Win8\amd64`.
+
 [//]: Links
 [packer-variables]: https://developer.hashicorp.com/packer/docs/templates/hcl_templates/variables
 [Linux Distributions]: ../index.md#linux-distributions
