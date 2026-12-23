@@ -1,6 +1,9 @@
 ### Sets how the boot loader should be installed.
 bootloader --location=mbr
 
+### Installs only on the first disk, so that the additional disks are left unpartitioned.
+ignoredisk --only-use=${device}
+
 ### Initialize any invalid partition tables found on disks.
 zerombr
 

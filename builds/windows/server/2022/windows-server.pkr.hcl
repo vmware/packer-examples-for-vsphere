@@ -145,6 +145,14 @@ source "vsphere-iso" "windows-server" {
     disk_controller_index = 0
     disk_thin_provisioned = var.vm_disk_thin_provisioned
   }
+  dynamic "storage" {
+    for_each = var.vm_disk_additional
+    content {
+      disk_size             = storage.value
+      disk_controller_index = 0
+      disk_thin_provisioned = var.vm_disk_thin_provisioned
+    }
+  }
   network_adapters {
     network      = var.vsphere_network
     network_card = var.vm_network_card
