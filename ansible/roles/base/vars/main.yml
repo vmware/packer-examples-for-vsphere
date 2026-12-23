@@ -52,3 +52,6 @@ base_epel_release:
   OracleLinux: "oracle-epel-release-el{{ ansible_facts['distribution_major_version'] }}"
   RedHat: "https://dl.fedoraproject.org/pub/epel/epel-release-latest-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
   Rocky: epel-release
+
+# Registers Red Hat Enterprise Linux with Red Hat Subscription Manager when an activation key is set.
+base_rhsm_register: "{{ rhsm_activation_key | default('') | length > 0 }}"

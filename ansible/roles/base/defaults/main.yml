@@ -11,3 +11,7 @@ base_windows_update_categories:
 
 # The updates never to install on Windows: knowledge base numbers (such as 5034439) or title patterns.
 base_windows_update_reject_list: []
+
+# Installs the EPEL repository on Red Hat Enterprise Linux and its derivatives. EPEL is downloaded from
+# the internet; set it to false for a build that uses only local repositories.
+base_epel_enabled: true

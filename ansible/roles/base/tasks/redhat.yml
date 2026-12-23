@@ -5,9 +5,12 @@
   ansible.builtin.debug:
     msg: "OS: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
 
-# Tasks for Red Hat subscription management.
+# Tasks for Red Hat subscription management. Without an activation key, the build doesn't register and
+# uses the repositories that are already configured, such as a local mirror.
 - name: Red Hat Subscription Management
-  when: ansible_facts['distribution'] == 'RedHat'
+  when:
+    - ansible_facts['distribution'] == 'RedHat'
+    - base_rhsm_register
   become: true
   block:
     - name: Registering with Red Hat Subscription Manager.
@@ -31,12 +34,15 @@
         state: enabled
 
     - name: Importing the EPEL GPG key.
+      when: base_epel_enabled | bool
       ansible.builtin.rpm_key:
         key: "https://dl.fedoraproject.org/pub/epel/RPM-GPG-KEY-EPEL-{{ ansible_facts['distribution_major_version'] }}"
         state: present
 
 - name: Checking the Red Hat Subscription Manager status.
-  when: ansible_facts['distribution'] == 'RedHat'
+  when:
+    - ansible_facts['distribution'] == 'RedHat'
+    - base_rhsm_register
   ansible.builtin.command:
     cmd: subscription-manager status
   register: base_result
@@ -51,17 +57,34 @@
     name: almalinux-release
     state: latest # noqa package-latest
 
-# The package that adds the EPEL repository differs by distribution (base_epel_release).
+# The package that adds the EPEL repository differs by distribution (base_epel_release). On Red Hat
+# Enterprise Linux, EPEL needs the CodeReady Builder repository, so it is installed only when registered.
 - name: Installing EPEL repository.
-  when: ansible_facts['distribution'] in base_epel_release
+  when:
+    - base_epel_enabled | bool
+    - ansible_facts['distribution'] in base_epel_release
+    - ansible_facts['distribution'] != 'RedHat' or base_rhsm_register
   become: true
   ansible.builtin.dnf:
     name: "{{ base_epel_release[ansible_facts['distribution']] }}"
     state: present
 
+# Task for finding the repositories of an image that isn't registered. Without any, the image keeps the
+# packages from the ISO.
+- name: Listing the enabled repositories.
+  when:
+    - ansible_facts['distribution'] == 'RedHat'
+    - not base_rhsm_register
+  ansible.builtin.command:
+    cmd: dnf repolist --enabled --quiet
+  register: base_dnf_repolist
+  changed_when: false
+
 # Tasks for updating the operating system and installing additional packages.
 - name: Updating the operating system and installing additional packages.
-  when: (ansible_facts['distribution'] == 'Fedora') or (ansible_facts['os_family'] == 'RedHat' and (ansible_facts['distribution_major_version'] | int) >= 8)
+  when:
+    - (ansible_facts['distribution'] == 'Fedora') or (ansible_facts['os_family'] == 'RedHat' and (ansible_facts['distribution_major_version'] | int) >= 8)
+    - base_dnf_repolist.stdout | default('repositories') | length > 0
   block:
     # The keys of the distribution and of EPEL, so that the update doesn't stop to ask for them.
     # rpm --import is used instead of ansible.builtin.rpm_key, which checks only the first key in a file,

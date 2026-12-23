@@ -6,6 +6,7 @@
     DESCRIPTION:
     Red Hat Subscription Manager activation credentials used for Red Hat Enterprise Linux builds.
     - Variables are passed to and used by configuration scripts.
+    - Leave rhsm_activation_key empty to build without registering.
 */
 
 // Red Hat Subscription Manager Credentials

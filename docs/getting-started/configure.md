@@ -347,7 +347,7 @@ Edit the `config/rhsm.pkrvars.hcl` file to configure the activation key and orga
 Red Hat Subscription Manager account.
 
 ```hcl linenums="1" title="config/rhsm.pkrvars.hcl" hl_lines="1"
---8<-- "./builds/rhsm.pkrvars.hcl.example:10:100"
+--8<-- "./builds/rhsm.pkrvars.hcl.example:11:100"
 ```
 
 These variables are **only** used if you are performing a Red Hat Enterprise Linux Server build and
@@ -355,6 +355,15 @@ are used to register the image with Red Hat Subscription Manager during the buil
 and package installation.
 
 Before the build completes, the machine image is disconnected from Red Hat Subscription Manager.
+
+To build without registering, for example with Red Hat Satellite or a local mirror that the image
+already uses, leave `rhsm_activation_key` empty. The build then updates the image
+and installs the packages from the repositories that are already configured, and doesn't install EPEL,
+which needs the CodeReady Builder repository. Without any configured repository, the image keeps the
+packages from the ISO.
+
+To leave out EPEL on Red Hat Enterprise Linux and its derivatives, set `base_epel_enabled` to `false`
+in `ansible/roles/base/defaults/main.yml`.
 
 #### SUSE Customer Connect
 
