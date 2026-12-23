@@ -25,6 +25,74 @@
         mode: "0644"
       when: configure_tmp_conf.content | b64decode is search('(?m)^D ')
 
+# Tasks for keeping kdump from writing under /var before it is mounted. The kdump-tools udev rule
+# reloads kdump for CPU and memory events, which also arrive at boot, before /var is mounted. A copy
+# in /etc/udev/rules.d takes its place and skips the events when no crash kernel is loaded, or when
+# the kernel updates the crash kernel itself.
+- name: Keeping kdump from writing under /var before it is mounted.
+  block:
+    - name: Checking for the kdump-tools udev rule.
+      ansible.builtin.stat:
+        path: /usr/lib/udev/rules.d/50-kdump-tools.rules
+      register: configure_kdump_rules_stat
+
+    - name: Reading the kdump-tools udev rule.
+      ansible.builtin.slurp:
+        src: /usr/lib/udev/rules.d/50-kdump-tools.rules
+      register: configure_kdump_rules
+      when: configure_kdump_rules_stat.stat.exists
+
+    - name: Adding a kdump-tools udev rule that skips the events with nothing to reload.
+      ansible.builtin.copy:
+        dest: /etc/udev/rules.d/50-kdump-tools.rules
+        content: |
+          # Added by the Packer build: /usr/lib/udev/rules.d/50-kdump-tools.rules, skipped when no crash
+          # kernel is loaded, or when the kernel updates the crash kernel for CPU and memory changes.
+          SUBSYSTEM!="cpu|memory", GOTO="kdump_reload_end"
+          ATTRS{crash_hotplug}=="1", GOTO="kdump_reload_end"
+          PROGRAM="/usr/bin/cat /sys/kernel/kexec_crash_loaded", RESULT!="1", GOTO="kdump_reload_end"
+
+          {{ configure_kdump_rules.content | b64decode | trim }}
+
+          LABEL="kdump_reload_end"
+        mode: "0644"
+      when: configure_kdump_rules_stat.stat.exists
+
+    # Tasks for removing what the rule wrote under /var on the root file system during the build.
+    - name: Removing the kdump files under the /var mount point.
+      when:
+        - configure_kdump_rules_stat.stat.exists
+        - ansible_facts['mounts'] | selectattr('mount', 'equalto', '/var') | list | length > 0
+      block:
+        - name: Creating a directory for the root file system.
+          ansible.builtin.tempfile:
+            state: directory
+          register: configure_root_dir
+
+        - name: Mounting the root file system.
+          ansible.posix.mount:
+            path: "{{ configure_root_dir.path }}"
+            src: /
+            fstype: none
+            opts: bind
+            state: ephemeral
+
+        - name: Removing the kdump files under the /var mount point.
+          ansible.builtin.file:
+            path: "{{ configure_root_dir.path }}/var/crash"
+            state: absent
+
+      always:
+        - name: Unmounting the root file system.
+          ansible.posix.mount:
+            path: "{{ configure_root_dir.path }}"
+            state: unmounted
+
+        - name: Removing the directory for the root file system.
+          ansible.builtin.file:
+            path: "{{ configure_root_dir.path }}"
+            state: absent
+
 # Tasks for configuring cloud-init.
 - name: Configuring cloud-init.
   when: enable_cloudinit | bool
