@@ -122,11 +122,11 @@ variable "vm_guest_os_cloudinit" {
 
 variable "vm_firmware" {
   type        = string
-  description = "The virtual machine firmware."
+  description = "The virtual machine firmware, efi or efi-secure. BIOS is not supported."
   default     = "efi-secure"
   validation {
-    condition     = contains(["bios", "efi", "efi-secure"], var.vm_firmware)
-    error_message = "The vm_firmware must be \"bios\", \"efi\", or \"efi-secure\"."
+    condition     = contains(["efi", "efi-secure"], var.vm_firmware)
+    error_message = "The vm_firmware must be \"efi\" or \"efi-secure\"."
   }
 }
 

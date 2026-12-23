@@ -135,11 +135,11 @@ variable "memory_hot_add_enabled" {
 
 variable "firmware" {
   type        = string
-  description = "The firmware, bios or efi. Leave it null to keep the firmware of a template image."
+  description = "The firmware, efi. BIOS is not supported. Leave it null to keep the firmware of a template image."
   default     = null
   validation {
-    condition     = var.firmware == null || contains(["bios", "efi"], coalesce(var.firmware, "bios"))
-    error_message = "The firmware must be bios or efi. Use efi_secure_boot_enabled for Secure Boot."
+    condition     = var.firmware == null || var.firmware == "efi"
+    error_message = "The firmware must be efi. Use efi_secure_boot_enabled for Secure Boot."
   }
 }
 

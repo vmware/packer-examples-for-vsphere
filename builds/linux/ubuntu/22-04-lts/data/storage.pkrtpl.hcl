@@ -13,9 +13,6 @@
 %{ else ~}
         size: ${partition.size}
 %{ endif ~}
-%{ if partition.mount.path == "/boot" ~}
-        flag: bios_grub
-%{ endif ~}
 %{ if partition.mount.path == "/boot/efi" ~}
         flag: boot
 %{ endif ~}
