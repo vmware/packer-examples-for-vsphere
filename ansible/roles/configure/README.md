@@ -11,9 +11,9 @@ Configures the operating system.
 ## Tasks
 
 - **Linux:** sets the same SSH daemon settings on every distribution and checks them with `sshd -T`:
-  `root` can't sign in, keyboard-interactive authentication and X11 forwarding are off. Sets the hostname
-  to `localhost`. Disables the services for hardware that a virtual machine doesn't have, such as
-  Bluetooth, modems, RAID monitoring, and disk health (`configure_disabled_units`).
+  `root` can't sign in, keyboard-interactive authentication and X11 forwarding are off. Disables the
+  services for hardware that a virtual machine doesn't have, such as Bluetooth, modems, RAID
+  monitoring, and disk health (`configure_disabled_units`).
 - **Linux, cloud-init:** configures cloud-init for vSphere, makes it wait for the volumes of
   `/var/lib/cloud` and `/var/log`, and stops it from adding the default user of the distribution. When
   `enable_cloudinit` is false, turns it off. Removes its state, so each virtual machine runs it as a new

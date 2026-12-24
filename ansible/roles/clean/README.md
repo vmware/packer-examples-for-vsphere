@@ -11,9 +11,9 @@ don't share them.
 
 ## Tasks
 
-- **Linux:** removes the package cache, logs, audit logs, `/tmp`, the SSH host keys, the machine ID, the
-  DHCP leases, the shell history, and the persistent journal. The Packer shutdown command then removes
-  the `sudo` rule of the build user and locks its password.
+- **Linux:** removes the package cache, logs, audit logs, `/tmp`, the SSH host keys, the machine ID,
+  the static hostname, the DHCP leases, the shell history, and the persistent journal. The Packer
+  shutdown command then removes the `sudo` rule of the build user and locks its password.
 - **Linux:** turns off SSH password authentication when `ssh_password_authentication` is false.
 - **Red Hat Enterprise Linux and SUSE Linux Enterprise Server:** unregisters from Red Hat Subscription
   Manager or SUSE Customer Center.

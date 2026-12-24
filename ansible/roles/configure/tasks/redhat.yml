@@ -26,11 +26,6 @@
     regexp: "^ssh_pwauth: false"
     line: "ssh_pwauth: true"
 
-# Task for setting the hostname.
-- name: Setting the hostname.
-  ansible.builtin.hostname:
-    name: localhost
-
 # Task for setting the SELinux state.
 - name: Setting the SELinux state.
   ansible.builtin.lineinfile:

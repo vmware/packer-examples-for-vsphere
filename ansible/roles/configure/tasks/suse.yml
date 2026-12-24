@@ -10,11 +10,6 @@
     - SUSEConnect -d
     - SUSEConnect --cleanup
 
-# Tasks for setting the hostname.
-- name: Setting the hostname.
-  ansible.builtin.hostname:
-    name: localhost
-
 # Tasks for enabling the cloud-init services.
 # Not started, so that cloud-init doesn't apply its fallback DHCP configuration during the build.
 - name: Enabling the cloud-init services.

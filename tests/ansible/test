@@ -73,3 +73,8 @@ role_variables() {
       END { exit !(extra && clean && extra < clean) }' "$ROOT/ansible/$playbook-playbook.yml"
   done
 }
+
+@test "no role sets a static hostname, and clean empties /etc/hostname on Linux" {
+  ! grep -rn 'ansible\.builtin\.hostname' "$ROLES" || false
+  grep -A2 -- '- name: Emptying the /etc/hostname\.' "$ROLES/clean/tasks/linux.yml" | grep -q 'path: /etc/hostname'
+}
