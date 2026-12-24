@@ -222,6 +222,22 @@ project_build_commands() {
   [ -z "$(packer_builds)" ]
 }
 
+@test "build.sh installs the Ansible collections of the operating system before the build" {
+  mkdir -p "$PROJECT/ansible"
+  touch "$PROJECT/ansible/linux-requirements.yml" "$PROJECT/ansible/windows-requirements.yml"
+  fake_tool ansible-galaxy 'ansible-galaxy [core 2.19.0]'
+  auto_build --os Linux --dist "Rocky Linux" --version 9
+  [ "$status" -eq 0 ]
+  [ "$(grep -v '^cwd ' "$CALLS" | cut -d' ' -f1-2)" = "$(printf '%s\n' 'packer [init]' 'ansible-galaxy [collection]' 'packer [build]')" ]
+  grep -qF "ansible-galaxy [collection] [install] [-r] [$PROJECT/ansible/linux-requirements.yml]" "$CALLS"
+
+  : >"$CALLS"
+  FAKE_FAIL=collection:5 auto_build --os Linux --dist "Rocky Linux" --version 9
+  [ "$status" -eq 5 ]
+  [[ "$output" == *"ansible-galaxy failed with exit status 5."* ]] || false
+  [ -z "$(packer_builds)" ]
+}
+
 @test "build.sh warns about a slash in the branch name only when there is one" {
   auto_build --os Linux --dist "Rocky Linux" --version 9
   [[ "$output" != *"branch name contains a slash"* ]] || false
