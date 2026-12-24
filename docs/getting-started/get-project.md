@@ -21,6 +21,7 @@ You can choose between two options to get the source code:
       git init -b main
       git add .
       git commit -m "chore: initial commit"
+      git tag "$TAG_NAME"
       git switch -c $TAG_NAME HEAD
       ```
 
@@ -47,9 +48,11 @@ You can choose between two options to get the source code:
 
       :octicons-bug-16: &nbsp; There could be bugs or breaking changes in flight.
 
-???+ note "Branches"
-      :octicons-git-branch-16: &nbsp; A branch is mandatory since it is used for the build version and in
-      the virtual machine name. It can be based on the `HEAD` or a release tag.
+???+ note "Template Names"
+      :octicons-git-branch-16: &nbsp; `build.sh` reads the commit, branch, and tag from Git for the
+      template notes and the name tokens. The default name has no version. To name the templates
+      after the release, end `vm_name_pattern` with `{tag}`.
+      Refer to [Template Names](configure.md#template-names).
 
 ## Project Structure
 

@@ -23,31 +23,28 @@ packer {
       source  = "github.com/hashicorp/ansible"
       version = ">= 1.1.6, < 2.0.0"
     }
-    git = {
-      source  = "github.com/ethanmdavidson/git"
-      version = ">= 0.6.7, < 0.7.0"
-    }
   }
-}
-
-//  BLOCK: data
-//  Defines the data sources.
-
-// The repository that contains this build. The paths below are relative to it, so a build can be
-// started from any working directory.
-data "git-repository" "cwd" {
-  path = abspath("${path.root}/../../../..")
 }
 
 //  BLOCK: locals
 //  Defines the local variables.
 
 locals {
-  repo_root         = abspath("${path.root}/../../../..")
-  build_by          = "Built by: HashiCorp Packer ${packer.version}"
-  build_date        = formatdate("YYYY-MM-DD hh:mm ZZZ", timestamp())
-  build_version     = data.git-repository.cwd.head
-  build_description = "Version: ${local.build_version}\nBuilt on: ${local.build_date}\n${local.build_by}"
+  repo_root       = abspath("${path.root}/../../../..")
+  build_by        = "Built by: HashiCorp Packer ${packer.version}"
+  build_date      = formatdate("YYYY-MM-DD hh:mm ZZZ", timestamp())
+  build_timestamp = formatdate("YYYYMMDD-hhmm", timestamp())
+  build_commit    = var.build_commit != "" ? var.build_commit : local.build_timestamp
+  build_branch    = var.build_branch != "" ? regex_replace(var.build_branch, "[^A-Za-z0-9._-]", "-") : local.build_commit
+  build_tag       = var.build_tag != "" ? regex_replace(var.build_tag, "[^A-Za-z0-9._-]", "-") : local.build_commit
+  build_release   = var.build_tag == var.build_commit || can(regex("-[0-9]+-g[0-9a-f]+$", var.build_tag)) ? "" : var.build_tag
+  build_description = join("\n", compact([
+    local.build_release != "" ? "Tag: ${local.build_release}" : "",
+    var.build_branch != "" ? "Branch: ${var.build_branch}" : "",
+    var.build_commit != "" ? "Commit: ${var.build_commit}" : "",
+    "Built on: ${local.build_date}",
+    local.build_by,
+  ]))
   iso_paths = {
     content_library = "${var.common_iso_content_library}/${var.iso_content_library_item}/${var.iso_file}",
     datastore       = "[${var.common_iso_datastore}] ${var.iso_datastore_path}/${var.iso_file}"
@@ -91,7 +88,7 @@ locals {
     var.vm_network_device != null ? var.vm_network_device : ""
   ) : local.http_ks_command
   data_source_command = var.common_data_source == "http" ? local.http_data_source_command : "inst.ks=cdrom:/ks.cfg"
-  vm_name             = "${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}-${local.build_version}"
+  vm_name             = replace(replace(replace(replace(replace(replace(replace(var.vm_name_pattern, "{family}", var.vm_guest_os_family), "{os}", var.vm_guest_os_name), "{version}", var.vm_guest_os_version), "{branch}", local.build_branch), "{commit}", local.build_commit), "{tag}", local.build_tag), "{date}", formatdate("YYYYMMDD", timestamp()))
   bucket_name         = replace("${var.vm_guest_os_family}-${var.vm_guest_os_name}-${var.vm_guest_os_version}", ".", "")
   bucket_description  = "${var.vm_guest_os_family} ${var.vm_guest_os_name} ${var.vm_guest_os_version}"
   reset_static_ip     = var.vm_ip_address != null && var.vm_ip_reset ? var.vm_ip_address : ""
@@ -256,7 +253,9 @@ build {
     custom_data = {
       build_username           = var.build_username
       build_date               = local.build_date
-      build_version            = local.build_version
+      build_version            = var.build_commit
+      build_branch             = var.build_branch
+      build_tag                = local.build_release
       common_data_source       = var.common_data_source
       common_vm_version        = var.common_vm_version
       vm_cpu_cores             = var.vm_cpu_cores
@@ -287,7 +286,8 @@ build {
         "os_version" : var.vm_guest_os_version,
       }
       build_labels = {
-        "build_version" : local.build_version,
+        "build_version" : local.build_commit,
+        "build_branch" : local.build_branch,
         "packer_version" : packer.version,
       }
     }

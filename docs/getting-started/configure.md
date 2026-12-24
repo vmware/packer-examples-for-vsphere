@@ -330,6 +330,47 @@ unpartitioned. Partition and format them on the virtual machines, for example wi
 cloud-init. On Windows Server, the default SAN policy also keeps them offline, so bring them online
 first, for example with `Set-Disk -Number 1 -IsOffline $false`.
 
+#### Template Names
+
+The virtual machine and template are named from `vm_name_pattern`. The default is
+`{family}-{os}-{version}`. The Windows builds add `{edition}`, and the Windows Server builds also
+add `{experience}`, so each edition has its own name.
+
+The default name doesn't change between builds, so each build replaces the previous template and
+the virtual machines deploy the latest one. To keep a template for each build, add `{commit}`,
+`{tag}`, or `{date}` to the pattern.
+
+| Token          | Value                                                                              |
+| -------------- | ---------------------------------------------------------------------------------- |
+| `{family}`     | The guest operating system family (`vm_guest_os_family`).                          |
+| `{os}`         | The guest operating system name (`vm_guest_os_name`).                              |
+| `{version}`    | The guest operating system version (`vm_guest_os_version`).                        |
+| `{edition}`    | The Windows edition. Required on Windows.                                          |
+| `{experience}` | The Windows Server experience. Required on Windows Server.                         |
+| `{branch}`     | The Git branch, with `/` as `-`.                                                   |
+| `{commit}`     | The short commit SHA.                                                              |
+| `{tag}`        | The release tag, or the output of `git describe --tags --always` between releases. |
+| `{date}`       | The build date, as `YYYYMMDD`.                                                     |
+
+Other letters, digits, `.`, `_`, and `-` are kept. Set the pattern in the variables file of a build:
+
+```hcl title="config/<build>.pkrvars.hcl"
+vm_name_pattern = "golden-{os}-{version}-{date}-{commit}"
+```
+
+`build.sh` sets the branch, commit, and tag from Git. Without Git, for example in a downloaded
+archive or with `packer build`, the Git tokens are a timestamp, for example `20261224-0951`. To
+set them yourself, use `build_branch`, `build_commit`, and `build_tag` in a variables file or
+`PKR_VAR_build_commit` in the environment.
+
+The template notes show the tag when the commit is a release, the branch, the commit, the build
+date, and the Packer version, so you can tell which build a template is from with any pattern.
+
+???+ note
+
+    The names ended in the branch before. To keep that, add `-{branch}` to the end of the default
+    pattern.
+
 #### Your Own Ansible Roles
 
 To add your own configuration, such as agents, hardening, or more packages, without changing the

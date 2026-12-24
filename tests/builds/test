@@ -69,14 +69,36 @@ setup() {
     count=$((count + 1))
     if grep -q 'path\.cwd' "$file" ||
       ! grep -qE '^ *repo_root += abspath\("\$\{path\.root\}/\.\./\.\./\.\./\.\."\) *$' "$file" ||
-      ! grep -qE '^ *path += abspath\("\$\{path\.root\}/\.\./\.\./\.\./\.\."\) *$' "$file" ||
       [ ! -d "$(dirname "$file")/../../../../ansible" ]; then
       failed+=("${file#"$BUILDS"/}")
     fi
-  done < <(grep -rl 'data "git-repository"' "$BUILDS" --include='*.pkr.hcl')
+  done < <(grep -rl '^build {' "$BUILDS" --include='*.pkr.hcl')
   [ "$count" -gt 0 ]
   [ "${#failed[@]}" -eq 0 ] || {
-    printf 'path.cwd is used, or repo_root or the git-repository path is not the repository root: %s\n' "${failed[@]}"
+    printf 'path.cwd is used, or repo_root is not the repository root: %s\n' "${failed[@]}"
+    return 1
+  }
+}
+
+@test "every build names the template from vm_name_pattern and the Git values from build.sh" {
+  local file dir failed=() count=0
+  while IFS= read -r file; do
+    count=$((count + 1))
+    dir=$(dirname "$file")
+    if grep -q 'git-repository\|ethanmdavidson/git' "$file" ||
+      ! grep -q 'replace(var\.vm_name_pattern, "{family}", var\.vm_guest_os_family)' "$file" ||
+      grep -qE 'vm_name += "' "$file" ||
+      ! grep -qE '^ *default += "\{family\}-\{os\}-\{version\}(-\{edition\}(-\{experience\})?)?"$' "$dir/variables.pkr.hcl"; then
+      failed+=("${file#"$BUILDS"/}")
+      continue
+    fi
+    for var in build_branch build_commit build_tag vm_name_pattern; do
+      grep -q "^variable \"$var\"" "$dir/variables.pkr.hcl" || failed+=("${file#"$BUILDS"/}: $var")
+    done
+  done < <(grep -rl '^build {' "$BUILDS" --include='*.pkr.hcl')
+  [ "$count" -gt 0 ]
+  [ "${#failed[@]}" -eq 0 ] || {
+    printf 'The template name does not use vm_name_pattern, or the Git plugin is used: %s\n' "${failed[@]}"
     return 1
   }
 }
