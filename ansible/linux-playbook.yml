@@ -6,6 +6,8 @@
   gather_facts: true
   hosts: all
   vars:
+    # The roles that run after the configure role and before the clean role (ansible_extra_roles).
+    ansible_extra_roles: []
     enable_cloudinit: false
     ssh_password_authentication: true
     # The additional users (guest_users): each has a name, one or more public keys (ssh_keys), and, when sudo
@@ -36,4 +38,15 @@
     - base
     - users
     - configure
-    - clean
+  tasks:
+    - name: Running the additional roles.
+      ansible.builtin.include_role:
+        name: "{{ ansible_extra_role }}"
+      loop: "{{ ansible_extra_roles }}"
+      loop_control:
+        loop_var: ansible_extra_role
+    - name: Running the handlers of the additional roles.
+      ansible.builtin.meta: flush_handlers
+    - name: Cleaning the machine image.
+      ansible.builtin.include_role:
+        name: clean

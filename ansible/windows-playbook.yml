@@ -4,10 +4,23 @@
   gather_facts: true
   hosts: all
   vars:
+    # The roles that run after the configure role and before the clean role (ansible_extra_roles).
+    ansible_extra_roles: []
     # The proxy for the build. The base role sets it as the WinHTTP proxy, and the clean role resets it.
     guest_proxy_url: "{{ lookup('ansible.builtin.env', 'GUEST_PROXY_URL') }}"
     guest_no_proxy: "{{ lookup('ansible.builtin.env', 'GUEST_NO_PROXY') }}"
   roles:
     - base
     - configure
-    - clean
+  tasks:
+    - name: Running the additional roles.
+      ansible.builtin.include_role:
+        name: "{{ ansible_extra_role }}"
+      loop: "{{ ansible_extra_roles }}"
+      loop_control:
+        loop_var: ansible_extra_role
+    - name: Running the handlers of the additional roles.
+      ansible.builtin.meta: flush_handlers
+    - name: Cleaning the machine image.
+      ansible.builtin.include_role:
+        name: clean

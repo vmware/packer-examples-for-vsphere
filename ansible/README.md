@@ -35,7 +35,13 @@ names a variable that is missing or has the wrong type. To list the variables of
 ansible-doc --type role --roles-path ansible/roles base
 ```
 
-To change a role default, such as `configure_selinux_state`, add it to the `--extra-vars` of the build.
+To change a role default, such as `configure_selinux_state`, set it in `ansible_extra_vars`.
+
+## Your Own Roles
+
+The playbooks run the roles in `ansible_extra_roles` after the `configure` role and before the `clean`
+role, with the variables in `ansible_extra_vars`. `ansible_extra_roles_path` adds a path to the roles
+path. See the configuration docs for an example.
 
 ## Collections
 
