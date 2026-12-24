@@ -4,7 +4,7 @@
 
 /*
     DESCRIPTION:
-    VMware Photon OS 5 network variables.
+    Photon OS 5 network variables.
     Packer Plugin for VMware vSphere: 'vsphere-iso' builder.
 */
 

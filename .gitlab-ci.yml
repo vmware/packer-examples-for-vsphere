@@ -193,16 +193,16 @@ Oracle-Linux-9:
 CentOS-Stream-10:
     extends: .packer-build
     variables:
-        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/centos/10"
-        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/users.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-centos-10.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/centos-stream/10"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/users.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-centos-stream-10.pkrvars.hcl"
 
 ##############################################################################
 
 CentOS-Stream-9:
     extends: .packer-build
     variables:
-        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/centos/9"
-        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/users.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-centos-9.pkrvars.hcl"
+        BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/centos-stream/9"
+        VAR_FILES: "-var-file=$CONFIG_PATH/vsphere.pkrvars.hcl -var-file=$CONFIG_PATH/build.pkrvars.hcl -var-file=$CONFIG_PATH/users.pkrvars.hcl -var-file=$CONFIG_PATH/proxy.pkrvars.hcl -var-file=$CONFIG_PATH/common.pkrvars.hcl -var-file=$CONFIG_PATH/network.pkrvars.hcl -var-file=$CONFIG_PATH/linux-storage.pkrvars.hcl -var-file=$CONFIG_PATH/linux-centos-stream-9.pkrvars.hcl"
 
 ##############################################################################
 
@@ -230,7 +230,7 @@ SUSE-Linux-Enterprise-Server-16:
 
 ##############################################################################
 
-VMware-Photon-OS-4:
+Photon-OS-4:
     extends: .packer-build
     variables:
         BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/photon/4"
@@ -238,7 +238,7 @@ VMware-Photon-OS-4:
 
 ##############################################################################
 
-VMware-Photon-OS-5:
+Photon-OS-5:
     extends: .packer-build
     variables:
         BUILD_PATH: "$CI_PROJECT_DIR/builds/linux/photon/5"

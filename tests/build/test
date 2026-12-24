@@ -309,9 +309,9 @@ project_git() {
 
 @test "build.sh offers All in the edition menu" {
   INPUT=$(printf '%s\n' 3 c q)
-  build --os Windows --dist "Windows Desktop" --version 11 "$CONFIG"
+  build --os Windows --dist "Windows 11" --version 11 "$CONFIG"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"2: Windows Desktop Enterprise"*"3: Windows Desktop All"* ]] || false
+  [[ "$output" == *"2: Windows 11 Enterprise"*"3: Windows 11 All"* ]] || false
   [[ "$(packer_builds)" == *"[--only=vsphere-iso.windows-desktop-ent,vsphere-iso.windows-desktop-pro]"* ]] || false
 }
 

@@ -12,7 +12,7 @@ setup() {
 # Prints the installer that reads the templates of a distribution.
 installer() {
   case "$1" in
-  almalinux | centos | fedora | oracle | rhel | rocky) echo kickstart ;;
+  almalinux | centos-stream | fedora | oracle | rhel | rocky) echo kickstart ;;
   debian) echo preseed ;;
   photon) echo photon ;;
   ubuntu) echo autoinstall ;;
@@ -108,7 +108,7 @@ check() {
   # The installer needs the address on the kernel command line (ip=) to download the kickstart without
   # DHCP, so each build must define the same command as the others.
   local file first="" failed=()
-  for file in "$ROOT"/builds/linux/{almalinux,centos,fedora,oracle,rhel,rocky}/*/linux-*.pkr.hcl; do
+  for file in "$ROOT"/builds/linux/{almalinux,centos-stream,fedora,oracle,rhel,rocky}/*/linux-*.pkr.hcl; do
     block=$(awk '/^  http_ks_command +=/, /^  data_source_command +=/' "$file")
     if [[ "$block" != *'ip=%s::%s:%s::%s:none'* ]]; then
       failed+=("${file#"$ROOT"/}: no ip= boot argument")

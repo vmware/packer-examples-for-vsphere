@@ -34,7 +34,7 @@ variable "ethernets" {
     dns_search   = optional(list(string))
   }))
   description = <<-EOT
-    The network interfaces, by their name in the guest: ens33 for most templates, and eth0 for VMware Photon OS and SUSE
+    The network interfaces, by their name in the guest: ens33 for most templates, and eth0 for Photon OS and SUSE
     Linux Enterprise Server 15. An interface without an ipv4_address uses DHCP. Addresses use prefix notation, such as
     172.16.100.192/24. dns_servers and dns_search default to the module inputs of the same name.
   EOT

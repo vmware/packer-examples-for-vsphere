@@ -4,7 +4,7 @@
 
 /*
     DESCRIPTION:
-    VMware Photon OS 4 build definition.
+    Photon OS 4 build definition.
     Packer Plugin for VMware vSphere: 'vsphere-iso' builder.
 */
 
@@ -44,9 +44,11 @@ locals {
     "Built on: ${local.build_date}",
     local.build_by,
   ]))
+  build_path         = trimprefix(abspath(path.root), "${local.repo_root}/builds/")
+  iso_datastore_path = var.iso_datastore_path != "" ? var.iso_datastore_path : "${var.common_iso_datastore_root}/${local.build_path}/amd64"
   iso_paths = {
     content_library = "${var.common_iso_content_library}/${var.iso_content_library_item}/${var.iso_file}",
-    datastore       = "[${var.common_iso_datastore}] ${var.iso_datastore_path}/${var.iso_file}"
+    datastore       = "[${var.common_iso_datastore}] ${local.iso_datastore_path}/${var.iso_file}"
   }
   manifest_date   = formatdate("YYYYMMDD'T'hhmmss'Z'", timestamp())
   manifest_path   = "${local.repo_root}/manifests/"

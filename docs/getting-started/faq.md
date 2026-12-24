@@ -15,13 +15,13 @@ icon: octicons/comment-discussion-24
     device-wide Windows proxy for Windows Update, and removes both before the virtual machine shuts
     down. See [Proxy](configure.md#proxy-optional).
 
-???+ question "Why can't I build a Windows Desktop Professional template using the default evaluation mode?"
+???+ question "Why can't I build a Windows 11 Pro template using the default evaluation mode?"
 
-    The project defaults all builds of Windows Server and Windows Desktop editions to use evaluations
-    (or Insider Preview). Unfortunately, Windows Desktop Professional Edition does not support evaluation mode.
+    The project defaults all builds of Windows Server and Windows 11 editions to use evaluations
+    (or Insider Preview). Unfortunately, Windows 11 Pro does not support evaluation mode.
     The ISO provided by the Microsoft Evaluation Center only provides support for Enterprise Edition.
 
-    For Windows Desktop Professional Edition, set:
+    For Windows 11 Pro, set:
 
     ```hcl linenums="11"  hl_lines="1 5"
     vm_inst_os_eval      = true

@@ -133,3 +133,37 @@ build_sources() {
     return 1
   fi
 }
+
+# Prints the value of a variable from the example file of a build, or its default.
+build_value() {
+  local dir=$1 name=$2 value
+  value=$(sed -nE "s/^${name}[[:space:]]*=[[:space:]]*\"([^\"]*)\".*/\1/p" "$dir"/*.pkrvars.hcl.example | head -n 1)
+  if [[ -z "$value" ]]; then
+    value=$(sed -n "/^variable \"${name}\" {/,/^}/p" "$dir/variables.pkr.hcl" |
+      sed -nE 's/^[[:space:]]*default[[:space:]]*=[[:space:]]*"([^"]*)".*/\1/p')
+  fi
+  printf '%s' "$value"
+}
+
+@test "every build uses one name for its family and operating system: path, project.json, and template" {
+  local wrong=() os slug path family name
+  while IFS=$'\t' read -r os slug path; do
+    [[ "$path" == "builds/$os/$slug/"* ]] || wrong+=("$path: not under builds/$os/$slug")
+    family=$(build_value "$ROOT/$path" vm_guest_os_family)
+    name=$(build_value "$ROOT/$path" vm_guest_os_name)
+    [[ "$family" == "$os" ]] || wrong+=("$path: vm_guest_os_family is $family")
+    [[ "$name" == "$slug" ]] || wrong+=("$path: vm_guest_os_name is $name")
+  done < <(jq -r '.os[] | (.name | ascii_downcase) as $os | (.distributions // .types)[] |
+    (.name // .type) as $slug | .versions[][] | [$os, $slug, .path] | @tsv' "$PROJECT")
+  [ "${#wrong[@]}" -eq 0 ] || { printf '%s\n' "${wrong[@]}"; false; }
+}
+
+@test "every build finds its ISO on the datastore from its build directory" {
+  local missing=() file
+  while read -r file; do
+    grep -qF '${local.iso_datastore_path}/${var.iso_file}' "$file" || missing+=("$file")
+    grep -qF 'trimprefix(abspath(path.root), "${local.repo_root}/builds/")' "$file" || missing+=("$file")
+  done < <(grep -l '^build {' "$ROOT"/builds/*/*/*/*.pkr.hcl)
+  [ "${#missing[@]}" -eq 0 ] || { printf 'missing: %s\n' "${missing[@]}"; false; }
+  ! grep -l '^iso_datastore_path' "$ROOT"/builds/*/*/*/*.pkrvars.hcl.example || false
+}

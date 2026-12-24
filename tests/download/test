@@ -129,7 +129,7 @@ write_project() {
       "distributions": [
         {
           "description": "Debian",
-          "versions": { "13": [{ "version": "13", "architectures": [{
+          "versions": { "13": [{ "version": "13", "path": "builds/linux/debian/13", "architectures": [{
             "architecture": "amd64",
             "download_link": "https://cdimage.example.com/debian-13-amd64-netinst.iso",
             "checksum_algorithm": "sha256",
@@ -138,7 +138,7 @@ write_project() {
         },
         {
           "description": "Red Hat Enterprise Linux",
-          "versions": { "10": [{ "version": "10", "architectures": [{
+          "versions": { "10": [{ "version": "10", "path": "builds/linux/rhel/10", "architectures": [{
             "architecture": "amd64",
             "checksum_algorithm": "sha256",
             "checksum": "$(checksum "$SERVER/rhel-test.iso")"
@@ -146,7 +146,7 @@ write_project() {
         },
         {
           "description": "Test Linux",
-          "versions": { "1": [{ "version": "1", "architectures": [
+          "versions": { "1": [{ "version": "1", "path": "builds/linux/test/1", "architectures": [
             {
               "architecture": "amd64",
               "download_link": "https://mirror.example.com/test-1-amd64.iso",
@@ -163,7 +163,7 @@ write_project() {
         },
         {
           "description": "Test Linux BSD",
-          "versions": { "1": [{ "version": "1", "architectures": [{
+          "versions": { "1": [{ "version": "1", "path": "builds/linux/test-bsd/1", "architectures": [{
             "architecture": "amd64",
             "download_link": "https://mirror.example.com/test-bsd-1.iso",
             "checksum_algorithm": "SHA256",
@@ -177,7 +177,7 @@ write_project() {
       "types": [
         {
           "description": "Windows Server",
-          "versions": { "2025": [{ "version": "2025", "architectures": [{
+          "versions": { "2025": [{ "version": "2025", "path": "builds/windows/server/2025", "architectures": [{
             "architecture": "amd64",
             "download_link": "https://go.example.com/windows-eval.iso?linkid=1",
             "filename": "windows-server-2025-evaluation.iso"
@@ -202,7 +202,7 @@ run_download() {
 }
 
 DEBIAN_ISO=linux/debian/13/amd64/debian-13-amd64-netinst.iso
-RHEL_ISO=linux/red-hat-enterprise-linux/10/amd64/rhel-test.iso
+RHEL_ISO=linux/rhel/10/amd64/rhel-test.iso
 
 # Copies the script and the shared functions it sources to a project directory.
 copy_script() {
@@ -249,14 +249,14 @@ copy_script() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"1: amd64"*"2: arm64"* ]] || false
   [[ "$output" != *"command not found"* ]] || false
-  [ -f "$TMP/iso/linux/test-linux/1/arm64/test-1-arm64.iso" ]
+  [ -f "$TMP/iso/linux/test/1/arm64/test-1-arm64.iso" ]
 }
 
-@test "download.sh selects a version by its key, and saves the ISO under its version name" {
-  # Ubuntu versions are keyed 24.04 and named 24-04-LTS, which names the ISO directory and file.
+@test "download.sh selects a version by its key, and saves the ISO under its build directory" {
+  # Ubuntu versions are keyed 24.04 and built in 24-04-lts, which names the ISO directory and file.
   jq --arg sum "$(checksum "$SERVER/test-1-amd64.iso")" '.os[0].distributions += [{
     "description": "Test Ubuntu",
-    "versions": { "24.04": [{ "version": "24-04-LTS", "architectures": [{
+    "versions": { "24.04": [{ "version": "24-04-LTS", "path": "builds/linux/test-ubuntu/24-04-lts", "architectures": [{
       "architecture": "amd64",
       "download_link": "https://mirror.example.com/test-1-amd64.iso",
       "checksum_algorithm": "sha256",
@@ -267,7 +267,7 @@ copy_script() {
   [[ "$output" == *"1: Test Ubuntu 24.04"* ]] || false
   run_download '' "$SCRIPT" --json "$TMP/versions.json" --os Linux --dist "Test Ubuntu" --version 24.04 --auto-continue
   [ "$status" -eq 0 ]
-  [ -f "$TMP/iso/linux/test-ubuntu/24-04-lts/amd64/test-ubuntu-24-04-lts-x86-64.iso" ]
+  [ -f "$TMP/iso/linux/test-ubuntu/24-04-lts/amd64/linux-test-ubuntu-24-04-lts-amd64.iso" ]
   run_download '' "$SCRIPT" --json "$TMP/versions.json" --os Linux --dist "Test Ubuntu" --version 24-04-LTS --auto-continue
   [ "$status" -eq 2 ]
   [[ "$output" == *"Unsupported version: 24-04-LTS."* ]] || false
@@ -303,7 +303,7 @@ copy_script() {
 @test "download.sh downloads Windows media to the filename in the project file" {
   run_download '2\n1\n1\nq\n' "$SCRIPT" --json "$TMP/project.json"
   [ "$status" -eq 0 ]
-  [ -f "$TMP/iso/windows/windows-server/2025/amd64/windows-server-2025-evaluation.iso" ]
+  [ -f "$TMP/iso/windows/server/2025/amd64/windows-server-2025-evaluation.iso" ]
   [[ "$output" == *"Download completed successfully for Windows Server 2025 amd64."* ]] || false
 }
 
@@ -324,7 +324,7 @@ copy_script() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"Existing ISO file found"* ]] || false
   [ "$(cat "$TMP/iso/$DEBIAN_ISO")" = "old" ]
-  [ -f "$TMP/iso/linux/test-linux/1/amd64/test-1-amd64.iso" ]
+  [ -f "$TMP/iso/linux/test/1/amd64/test-1-amd64.iso" ]
   [ "$(grep -c -- ' -o [^ ]*test-1-amd64.iso' "$CALLS")" -eq 1 ]
   refute_grep '-fL -o .*debian-13-amd64-netinst.iso' "$CALLS"
 }
@@ -375,7 +375,7 @@ copy_script() {
 @test "download.sh reads a checksum list in ALGO (file) = hash format" {
   run_download '1\n4\n1\nq\n' "$SCRIPT" --json "$TMP/project.json"
   [ "$status" -eq 0 ]
-  [ -f "$TMP/iso/linux/test-linux-bsd/1/amd64/test-bsd-1.iso" ]
+  [ -f "$TMP/iso/linux/test-bsd/1/amd64/test-bsd-1.iso" ]
   [[ "$output" == *"Download completed successfully for Test Linux BSD 1 amd64."* ]] || false
 }
 
@@ -384,7 +384,7 @@ copy_script() {
   run_download '1\n4\n1\nq\n' "$SCRIPT" --json "$TMP/project.json"
   [[ "$output" == *"No checksum for"*"test-bsd-1.iso"* ]] || false
   refute_grep ' -o [^ ]*test-bsd-1.iso' "$CALLS"
-  [ ! -e "$TMP/iso/linux/test-linux-bsd/1/amd64/test-bsd-1.iso" ]
+  [ ! -e "$TMP/iso/linux/test-bsd/1/amd64/test-bsd-1.iso" ]
 }
 
 @test "download.sh skips the download when an existing ISO matches the checksum list" {
@@ -482,7 +482,7 @@ copy_script() {
   run_download 'q\n' "$SCRIPT" --json "$TMP/project.json" --os Linux --dist "Test Linux" --version 1 --arch arm64
   [ "$status" -eq 0 ]
   [[ "$output" != *"Select an architecture"* ]] || false
-  [ -f "$TMP/iso/linux/test-linux/1/arm64/test-1-arm64.iso" ]
+  [ -f "$TMP/iso/linux/test/1/arm64/test-1-arm64.iso" ]
 }
 
 ## Output

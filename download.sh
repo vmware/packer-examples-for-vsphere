@@ -238,11 +238,13 @@ arch_entry() {
         "$json_path" | head -n 1
 }
 
-# Prints the version field of the selected version, such as 26-04-LTS for 26.04, which names the
-# ISO directory and the renamed file.
-version_name() {
-    jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" \
-        "$dist_filter"' | .versions[$version][0].version // $version' "$json_path" | head -n 1
+# Prints the build directory of the selected version below builds/, such as linux/rocky/10, which
+# names the ISO directory and the renamed file.
+build_name() {
+    local path
+    path=$(jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" \
+        "$dist_filter"' | .versions[$version][0].path // empty' "$json_path" | head -n 1)
+    printf '%s' "${path#builds/}"
 }
 
 # Prints a field of the architecture entry, or nothing if it is missing.
@@ -415,17 +417,11 @@ verify_download() {
     return 1
 }
 
-# Renames the downloaded file after the distribution or type, version, and architecture.
+# Renames the downloaded file after the build and architecture, such as linux-rocky-10-amd64.iso.
 rename_file() {
-    local iso_name
-    case "$arch" in
-    amd64) iso_name=$(lower "$dist-$(version_name)-x86-64.iso" | tr ' ' '-') ;;
-    arm64) iso_name=$(lower "$dist-$(version_name)-aarch64.iso" | tr ' ' '-') ;;
-    *)
-        print_message error "Unsupported architecture: ${color_blue}$arch${color_reset}"
-        return 0
-        ;;
-    esac
+    local name iso_name
+    name=$(build_name)
+    iso_name="${name//\//-}-$arch.iso"
     if mv -- "$full_path" "$download_dir/$iso_name"; then
         print_message info "Renaming: ${color_blue}$file_name${color_reset} => ${color_blue}$iso_name${color_reset}."
     else
@@ -441,7 +437,7 @@ download_iso() {
     entry=$(arch_entry)
     checksum_value=$(entry_field "$entry" checksum)
     checksum_algorithm=$(lower "$(entry_field "$entry" checksum_algorithm)")
-    download_dir="$iso_base_path/$(lower "$os/$dist/$(version_name)/$arch" | tr ' ' '-')"
+    download_dir="$iso_base_path/$(build_name)/$arch"
 
     # Find the download link and filename.
     if [[ "$dist" == *"Red Hat"* ]]; then

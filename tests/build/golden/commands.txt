@@ -50,11 +50,11 @@ packer [build] [-force] [-on-error=cleanup] [-var-file=<CONFIG>/vsphere.pkrvars.
 packer [init] [<ROOT>/builds/linux/oracle/8/]
 packer [build] [-force] [-on-error=cleanup] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/users.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/linux-storage.pkrvars.hcl] [-var-file=<CONFIG>/linux-oracle-8.pkrvars.hcl] [<ROOT>/builds/linux/oracle/8/]
 # Linux|CentOS Stream|10| status=0
-packer [init] [<ROOT>/builds/linux/centos/10/]
-packer [build] [-force] [-on-error=cleanup] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/users.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/linux-storage.pkrvars.hcl] [-var-file=<CONFIG>/linux-centos-10.pkrvars.hcl] [<ROOT>/builds/linux/centos/10/]
+packer [init] [<ROOT>/builds/linux/centos-stream/10/]
+packer [build] [-force] [-on-error=cleanup] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/users.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/linux-storage.pkrvars.hcl] [-var-file=<CONFIG>/linux-centos-stream-10.pkrvars.hcl] [<ROOT>/builds/linux/centos-stream/10/]
 # Linux|CentOS Stream|9| status=0
-packer [init] [<ROOT>/builds/linux/centos/9/]
-packer [build] [-force] [-on-error=cleanup] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/users.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/linux-storage.pkrvars.hcl] [-var-file=<CONFIG>/linux-centos-9.pkrvars.hcl] [<ROOT>/builds/linux/centos/9/]
+packer [init] [<ROOT>/builds/linux/centos-stream/9/]
+packer [build] [-force] [-on-error=cleanup] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/users.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/linux-storage.pkrvars.hcl] [-var-file=<CONFIG>/linux-centos-stream-9.pkrvars.hcl] [<ROOT>/builds/linux/centos-stream/9/]
 # Linux|Fedora Server|45| status=0
 packer [init] [<ROOT>/builds/linux/fedora/45/]
 packer [build] [-force] [-on-error=cleanup] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/users.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/linux-storage.pkrvars.hcl] [-var-file=<CONFIG>/linux-fedora-45.pkrvars.hcl] [<ROOT>/builds/linux/fedora/45/]
@@ -64,10 +64,10 @@ packer [build] [-force] [-on-error=cleanup] [-var-file=<CONFIG>/vsphere.pkrvars.
 # Linux|SUSE Linux Enterprise Server|16| status=0
 packer [init] [<ROOT>/builds/linux/sles/16/]
 packer [build] [-force] [-on-error=cleanup] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/users.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/scc.pkrvars.hcl] [-var-file=<CONFIG>/linux-sles-16.pkrvars.hcl] [<ROOT>/builds/linux/sles/16/]
-# Linux|VMware Photon OS|5| status=0
+# Linux|Photon OS|5| status=0
 packer [init] [<ROOT>/builds/linux/photon/5/]
 packer [build] [-force] [-on-error=cleanup] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/users.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/linux-photon-5.pkrvars.hcl] [<ROOT>/builds/linux/photon/5/]
-# Linux|VMware Photon OS|4| status=0
+# Linux|Photon OS|4| status=0
 packer [init] [<ROOT>/builds/linux/photon/4/]
 packer [build] [-force] [-on-error=cleanup] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/users.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/linux-photon-4.pkrvars.hcl] [<ROOT>/builds/linux/photon/4/]
 # Windows|Windows Server|2025|Standard status=0
@@ -88,9 +88,9 @@ packer [build] [-force] [-on-error=cleanup] [--only=vsphere-iso.windows-server-s
 # Windows|Windows Server|2019|Datacenter status=0
 packer [init] [<ROOT>/builds/windows/server/2019/]
 packer [build] [-force] [-on-error=cleanup] [--only=vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/windows-server-2019.pkrvars.hcl] [<ROOT>/builds/windows/server/2019/]
-# Windows|Windows Desktop|11|Enterprise status=0
+# Windows|Windows 11|11|Enterprise status=0
 packer [init] [<ROOT>/builds/windows/desktop/11/]
 packer [build] [-force] [-on-error=cleanup] [--only=vsphere-iso.windows-desktop-ent] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/windows-desktop-11.pkrvars.hcl] [<ROOT>/builds/windows/desktop/11/]
-# Windows|Windows Desktop|11|Professional status=0
+# Windows|Windows 11|11|Professional status=0
 packer [init] [<ROOT>/builds/windows/desktop/11/]
 packer [build] [-force] [-on-error=cleanup] [--only=vsphere-iso.windows-desktop-pro] [-var-file=<CONFIG>/vsphere.pkrvars.hcl] [-var-file=<CONFIG>/build.pkrvars.hcl] [-var-file=<CONFIG>/proxy.pkrvars.hcl] [-var-file=<CONFIG>/common.pkrvars.hcl] [-var-file=<CONFIG>/network.pkrvars.hcl] [-var-file=<CONFIG>/windows-desktop-11.pkrvars.hcl] [<ROOT>/builds/windows/desktop/11/]
