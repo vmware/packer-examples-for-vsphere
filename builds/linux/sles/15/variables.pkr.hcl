@@ -585,6 +585,38 @@ variable "guest_users" {
   }
 }
 
+// Ansible Settings
+
+variable "ansible_extra_roles_path" {
+  type        = string
+  description = "A path to more Ansible roles, such as your own. Separate more than one path with a colon."
+  default     = ""
+}
+
+variable "ansible_extra_roles" {
+  type        = list(string)
+  description = "The Ansible roles to run after the configure role and before the clean role."
+  default     = []
+  validation {
+    condition     = !strcontains(jsonencode(var.ansible_extra_roles), "{{")
+    error_message = "The ansible_extra_roles must not contain \"{{\", which the Packer plugins read as the start of a template."
+  }
+}
+
+variable "ansible_extra_vars" {
+  type        = any
+  description = "The variables for the ansible_extra_roles, as a map. The variables that the build sets take precedence."
+  default     = {}
+  validation {
+    condition     = can(keys(var.ansible_extra_vars))
+    error_message = "The ansible_extra_vars must be a map."
+  }
+  validation {
+    condition     = !strcontains(jsonencode(var.ansible_extra_vars), "{{")
+    error_message = "The ansible_extra_vars must not contain \"{{\", which the Packer plugins read as the start of a template."
+  }
+}
+
 // HCP Packer Settings
 
 variable "common_hcp_packer_registry_enabled" {

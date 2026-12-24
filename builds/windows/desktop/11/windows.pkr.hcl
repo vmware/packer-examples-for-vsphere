@@ -247,12 +247,15 @@ build {
     roles_path             = "${local.repo_root}/ansible/roles"
     ansible_env_vars = [
       "ANSIBLE_CONFIG=${local.repo_root}/ansible/ansible.cfg",
+      "ANSIBLE_ROLES_PATH=${join(":", compact(["${local.repo_root}/ansible/roles", var.ansible_extra_roles_path]))}",
       "GUEST_PROXY_URL=${var.guest_proxy_url == null ? "" : var.guest_proxy_url}",
       "GUEST_NO_PROXY=${var.guest_no_proxy}",
       "OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES",
       "BUILD_PASSWORD=${var.build_password}",
     ]
     extra_arguments = [
+      "--extra-vars", jsonencode(var.ansible_extra_vars),
+      "--extra-vars", jsonencode({ ansible_extra_roles = var.ansible_extra_roles }),
       "--extra-vars", "use_proxy=false",
       "--extra-vars", "ansible_connection=winrm",
       "--extra-vars", "ansible_shell_type=cmd",

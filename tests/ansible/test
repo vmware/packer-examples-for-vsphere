@@ -56,3 +56,20 @@ role_variables() {
   done
   [ "${#missing[@]}" -eq 0 ] || { printf 'missing: %s\n' "${missing[@]}"; false; }
 }
+
+@test "every build passes the additional roles, their path, and their variables to Ansible" {
+  local missing=()
+  while read -r file; do
+    grep -qF 'var.ansible_extra_roles_path]))}",' "$file" || missing+=("$file: ansible_extra_roles_path")
+    grep -qF 'jsonencode({ ansible_extra_roles = var.ansible_extra_roles })' "$file" || missing+=("$file: ansible_extra_roles")
+    grep -qF 'jsonencode(var.ansible_extra_vars)' "$file" || missing+=("$file: ansible_extra_vars")
+  done < <(grep -rl 'provisioner "ansible"' "$ROOT/builds" --include='*.pkr.hcl')
+  [ "${#missing[@]}" -eq 0 ] || { printf 'missing: %s\n' "${missing[@]}"; false; }
+}
+
+@test "the playbooks run the additional roles before the clean role" {
+  for playbook in linux windows; do
+    awk '/name: "\{\{ ansible_extra_role \}\}"/ { extra = NR } /name: clean$/ { clean = NR }
+      END { exit !(extra && clean && extra < clean) }' "$ROOT/ansible/$playbook-playbook.yml"
+  done
+}

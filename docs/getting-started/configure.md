@@ -330,6 +330,29 @@ unpartitioned. Partition and format them on the virtual machines, for example wi
 cloud-init. On Windows Server, the default SAN policy also keeps them offline, so bring them online
 first, for example with `Set-Disk -Number 1 -IsOffline $false`.
 
+#### Your Own Ansible Roles
+
+To add your own configuration, such as agents, hardening, or more packages, without changing the
+project files, run your own Ansible roles in the build. They run after the `configure` role and before
+the `clean` role, with the same connection and privileges.
+
+```hcl title="config/linux-rocky-10.pkrvars.hcl"
+ansible_extra_roles_path = "/home/user/ansible/roles"
+ansible_extra_roles      = ["monitoring_agent", "hardening"]
+ansible_extra_vars = {
+  monitoring_agent_server = "monitor.example.com"
+}
+```
+
+- `ansible_extra_roles_path` adds a path to the roles path. Separate more than one path with a colon.
+- `ansible_extra_roles` can also name a role in a collection, such as `example.security.hardening`.
+  Install the collections the roles need with `ansible-galaxy collection install`.
+- `ansible_extra_vars` passes variables to the roles. It can also change a default of the project
+  roles, such as `configure_selinux_state`. The variables that the build sets take precedence. Set it in a
+  variables file, not with `-var`, so that it stays a map.
+- Set the variables in `config/common.pkrvars.hcl` for every build, or in the file of a build for
+  that build only. A role in `config/common.pkrvars.hcl` runs on Linux and Windows.
+
 ### Linux Specific
 
 #### Additional Packages
