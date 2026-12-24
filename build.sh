@@ -10,6 +10,7 @@
 #   ./build.sh [options] [config_path]
 #
 # - Each of --os, --dist, --version, and --edition skips its menu. The others are shown as menus.
+# - --edition All builds every enabled edition of the version in one Packer run.
 # - With --auto-continue, nothing is prompted and the script exits with the Packer exit status. When a
 #   build fails, its virtual machine is deleted.
 # - config_path defaults to config/ next to this script. Create it with ./config.sh.
@@ -39,6 +40,8 @@ os=""
 dist=""
 version=""
 edition=""
+# The edition item that builds every enabled edition.
+all_editions="All"
 auto_continue=false
 debug=false
 show_command=false
@@ -58,6 +61,7 @@ show_help() {
     printf '  --dist               Specify the distribution (e.g., Ubuntu Server, Windows Server).\n'
     printf '  --version            Specify the version (e.g., 24.04, 2025).\n'
     printf '  --edition            Specify the edition for Windows (e.g., Standard, Datacenter).\n'
+    printf '                       All builds every edition of the version.\n'
     printf '  --auto-continue      Build without prompts.\n'
     printf '                       Requires --os, --dist, --version, and --edition for Windows.\n'
     printf '  --show, -s, -S       Display the Packer command for the build.\n'
@@ -105,6 +109,9 @@ while (($#)); do
     --edition)
         require_value "$@"
         edition=$2
+        case "$edition" in
+        [aA][lL][lL]) edition=$all_editions ;;
+        esac
         shift 2
         ;;
     --auto-continue)
@@ -238,31 +245,41 @@ list_versions() {
         "$dist_filter"' | .versions | to_entries[] | select(any(.value[]; (.enabled | tostring) == "true")) | .key' "$json_path" | sort -V -r
 }
 
+# Prints the enabled editions of the version, then All when there is more than one.
 list_editions() {
-    jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" \
-        "$dist_filter"' | .versions[$version] // [] | .[] | .editions[]? | select((.enabled | tostring) == "true") | .edition' "$json_path" | sort -r
+    local editions
+    editions=$(jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" \
+        "$dist_filter"' | .versions[$version] // [] | .[] | .editions[]? | select((.enabled | tostring) == "true") | .edition' "$json_path" | sort -r)
+    if [[ -n "$editions" ]]; then
+        printf '%s\n' "$editions"
+    fi
+    if [[ "$editions" == *$'\n'* ]]; then
+        printf '%s\n' "$all_editions"
+    fi
 }
 
 # The jq filter for the selected build: its path, its Packer --only list, and its variables files. The
 # build_files of the operating system, the distribution or Windows type, the version, and the edition
 # are merged in that order. A version with editions needs an edition, and one without needs none.
-# shellcheck disable=SC2016 # $os, $dist, $version, and $edition are jq variables.
+# All selects every enabled edition, and merges their --only lists and build_files.
+# shellcheck disable=SC2016 # $os, $dist, $version, $edition, and $all are jq variables.
 build_filter='[.os[] | select(.name == $os) | . as $o | (.distributions // .types // [])[] | select(.description == $dist) | . as $d
     | .versions[$version] // [] | .[] | select((.enabled | tostring) == "true") | . as $v
     | select(has("editions") == ($edition != ""))
-    | (if $edition == "" then {} else (.editions[] | select(.edition == $edition and (.enabled | tostring) == "true")) end) as $e
-    | {path: $v.path, only: ($e.only // []), files: ([$o, $d, $v, $e] | map(.build_files // {}) | add | [.[]])}]
+    | (if $edition == "" then [{}] else [.editions[] | select((.edition == $edition or $edition == $all) and (.enabled | tostring) == "true")] end)
+    | select(length > 0) as $e
+    | {path: $v.path, only: ($e | map(.only // []) | add), files: ([$o, $d, $v] + $e | map(.build_files // {}) | add | [.[]])}]
     | first // {path: null, only: [], files: []}'
 
 # Prints the build directory for the selection, relative to the project, then each variables file.
 list_build_files() {
-    jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" --arg edition "$edition" \
+    jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" --arg edition "$edition" --arg all "$all_editions" \
         "$build_filter"' | (.path // empty), .files[]' "$json_path"
 }
 
 # Prints the Packer --only filter for the selection, or nothing when the build has no editions.
 only_filter() {
-    jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" --arg edition "$edition" \
+    jq -r --arg os "$os" --arg dist "$dist" --arg version "$version" --arg edition "$edition" --arg all "$all_editions" \
         "$build_filter"' | .only | join(",")' "$json_path"
 }
 
@@ -332,6 +349,9 @@ prepare_build() {
 
     build_path="$script_path/builds/$relative/"
     build_label="$dist $version${edition:+ $edition}"
+    if [[ "$edition" == "$all_editions" ]]; then
+        build_label="$dist $version (all editions)"
+    fi
     var_files+=("${relative//\//-}.pkrvars.hcl")
 
     if [[ ! -d "$build_path" ]]; then

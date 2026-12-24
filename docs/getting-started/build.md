@@ -76,12 +76,11 @@ icon: octicons/play-24
 
 ![](../assets/images/build.gif)
 
-
 ### Command-Line Mode
 
 You can also run the build script using command-line options to specify the operating system, distribution, version, and edition, allowing for non-interactive builds. This is useful for automation or scripting purposes.
 
-#### Examples:
+#### Examples
 
 - Build an Ubuntu Server 26.04 LTS image:
 
@@ -94,9 +93,18 @@ You can also run the build script using command-line options to specify the oper
 
 - Build a Windows Server 2022 Standard edition image:
 
-```
+```shell
 ./build.sh --os "Windows" --dist "Windows Server" --version "2022" --edition "Standard" --auto-continue
 ```
+
+- Build every edition of Windows Server 2025 in one run:
+
+```shell
+./build.sh --os "Windows" --dist "Windows Server" --version "2025" --edition "All" --auto-continue
+```
+
+???+ note "Info"
+    `All` is also offered in the edition menu when a version has more than one edition. Packer builds the editions in parallel.
 
 ## Build Script Options
 
@@ -111,7 +119,7 @@ You can use the following options with the script.
 | `--os`            |                | Specify the operating system (`Linux` or `Windows`).            |
 | `--dist`          |                | Specify the distribution (e.g., `Ubuntu Server`).               |
 | `--version`       |                | Specify the version of the distribution.                        |
-| `--edition`       |                | Specify the edition if applicable (e.g., `Standard`).           |
+| `--edition`       |                | Specify the edition if applicable (e.g., `Standard`, or `All`). |
 | `--auto-continue` |                | Automatically continue without user prompts.                    |
 
 The script uses colours only on a terminal. Set the `NO_COLOR` environment variable to turn them off.
@@ -172,6 +180,7 @@ You can add the environmental variables using the `set-envvars.sh` script.
   guest uses for package downloads and updates. The HTTP proxy lasts only for the build.
 - Variables are only changed after every prompt is answered.
 - Secrets are masked when you display the environment variables.
+
 ---
 
 ???+ note "Content Library"

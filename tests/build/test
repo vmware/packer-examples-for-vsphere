@@ -254,6 +254,35 @@ project_build_commands() {
   [[ "$(packer_builds)" == *"[--only=vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core]"* ]] || false
 }
 
+@test "build.sh builds every edition with --edition All" {
+  auto_build --os Windows --dist "Windows Server" --version 2025 --edition all
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Build a Windows Server 2025 (all editions) virtual machine image"* ]] || false
+  [ "$(packer_builds | wc -l)" -eq 1 ]
+  [[ "$(packer_builds)" == *"[--only=vsphere-iso.windows-server-standard-dexp,vsphere-iso.windows-server-standard-core,vsphere-iso.windows-server-datacenter-dexp,vsphere-iso.windows-server-datacenter-core]"* ]] || false
+  [[ "$(packer_builds)" == *"[-var-file=$CONFIG/windows-server-2025.pkrvars.hcl]"* ]] || false
+}
+
+@test "build.sh offers All in the edition menu" {
+  INPUT=$(printf '%s\n' 3 c q)
+  build --os Windows --dist "Windows Desktop" --version 11 "$CONFIG"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"2: Windows Desktop Enterprise"*"3: Windows Desktop All"* ]] || false
+  [[ "$(packer_builds)" == *"[--only=vsphere-iso.windows-desktop-ent,vsphere-iso.windows-desktop-pro]"* ]] || false
+}
+
+@test "build.sh skips the disabled editions and offers All only for more than one edition" {
+  local json="$PROJECT/project.json"
+  jq '(.os[].types[]?.versions["2025"][]?.editions[]? | select(.edition == "Datacenter")).enabled = false' "$json" >"$json.new"
+  mv "$json.new" "$json"
+  auto_build --os Windows --dist "Windows Server" --version 2025 --edition All
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"Unsupported edition: All."* ]] || false
+  [[ "$output" != *"- All"* ]] || false
+  auto_build --os Windows --dist "Windows Server" --version 2025 --edition Standard
+  [ "$status" -eq 0 ]
+}
+
 @test "build.sh does not build the old selection after going back" {
   INPUT=$(printf '%s\n' b 1 c q)
   build --os Linux --dist "Rocky Linux" --version 9 "$CONFIG"
