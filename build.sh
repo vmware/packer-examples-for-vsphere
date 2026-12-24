@@ -501,7 +501,7 @@ choose_build() {
 
 # Runs packer init and packer build for the prepared build, and sets build_status.
 run_build() {
-    local validate_username username
+    local validate_username username requirements
     build_status=0
 
     validate_username=validate_linux_username
@@ -520,6 +520,19 @@ run_build() {
     if ((build_status != 0)); then
         error "packer init failed with exit status $build_status."
         return 0
+    fi
+
+    # Installs the Ansible collections once, so the parallel builds of a run do not install them at once.
+    requirements="$script_path/ansible/$(tr '[:upper:]' '[:lower:]' <<<"$os")-requirements.yml"
+    if [[ -f "$requirements" ]]; then
+        printf 'Installing the Ansible collections...\n'
+        log_message info "Running: ansible-galaxy collection install -r $requirements"
+        ANSIBLE_CONFIG="$script_path/ansible/ansible.cfg" ansible-galaxy collection install -r "$requirements" ||
+            build_status=$?
+        if ((build_status != 0)); then
+            error "ansible-galaxy failed with exit status $build_status."
+            return 0
+        fi
     fi
 
     printf 'Starting the build of %s...\n\n' "$build_label"
