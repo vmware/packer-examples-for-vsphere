@@ -203,10 +203,9 @@ build {
   sources = ["source.vsphere-iso.linux-sles"]
 
   provisioner "ansible" {
-    galaxy_file            = "${local.repo_root}/ansible/linux-requirements.yml"
-    galaxy_force_with_deps = true
-    playbook_file          = "${local.repo_root}/ansible/linux-playbook.yml"
-    roles_path             = "${local.repo_root}/ansible/roles"
+    galaxy_file   = "${local.repo_root}/ansible/linux-requirements.yml"
+    playbook_file = "${local.repo_root}/ansible/linux-playbook.yml"
+    roles_path    = "${local.repo_root}/ansible/roles"
     ansible_env_vars = [
       "ANSIBLE_CONFIG=${local.repo_root}/ansible/ansible.cfg",
       "ANSIBLE_ROLES_PATH=${join(":", compact(["${local.repo_root}/ansible/roles", var.ansible_extra_roles_path]))}",
