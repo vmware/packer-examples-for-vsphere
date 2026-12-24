@@ -1,0 +1,4 @@
+---
+# Trim the free space at the end of the build, so that the blocks freed by the build are returned to the
+# datastore and the templates and OVF exports are smaller.
+clean_trim: true

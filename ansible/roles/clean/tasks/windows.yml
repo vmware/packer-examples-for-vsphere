@@ -165,6 +165,13 @@
           $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -RunLevel Highest
           Register-ScheduledTask -TaskName 'packer-sysprep' -Action $action -Principal $principal -Force | Out-Null
 
+# Task to trim the free space. Runs after the removals, so that their blocks are returned to the datastore.
+- name: Trimming the free space.
+  when: clean_trim | bool
+  ansible.windows.win_powershell:
+    script: Optimize-Volume -DriveLetter C -ReTrim -Verbose 4>&1 | ForEach-Object { "$_" }
+    error_action: stop
+
 # Runs last, so that the earlier tasks still have the network the build used. Only the persistent
 # configuration changes, so the connection to Packer stays up until the virtual machine shuts down.
 - name: Resetting the static IP address to DHCP.
