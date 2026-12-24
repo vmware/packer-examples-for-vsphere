@@ -20,6 +20,9 @@ don't share them.
 - **Windows:** resets the build proxy, and removes the answer files, the automatic logon values, the
   downloaded updates, the temporary files, and the event logs, and cleans the component store. When
   `windows_sysprep` is true, adds the script that generalizes Windows with Sysprep at the end of the build.
+- **Linux and Windows:** trims the free space when `clean_trim` is true (`fstrim` on Linux,
+  `Optimize-Volume -ReTrim` on Windows), so that the blocks freed by the build are returned to the
+  datastore and the templates and OVF exports are smaller.
 - **Linux and Windows:** resets the static IP address of the build to DHCP when `reset_static_ip` is set.
   This runs last.
 
@@ -33,3 +36,4 @@ don't share them.
 | `reset_static_ip`             | str  | Empty               | The static IP address of the build, reset to DHCP. Empty to keep it.                             |
 | `guest_proxy_url`             | str  | Set by the playbook | The proxy for the build, removed from Windows. Empty for none.                                   |
 | `windows_sysprep`             | bool | `false`             | Add the script that generalizes Windows with Sysprep, which Packer runs at the end of the build. |
+| `clean_trim`                  | bool | `true`              | Trim the free space at the end of the build.                                                     |

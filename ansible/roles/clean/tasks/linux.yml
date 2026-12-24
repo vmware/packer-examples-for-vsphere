@@ -154,3 +154,13 @@
   loop: "{{ clean_find_journal.files }}"
   loop_control:
     label: "{{ item.path }}"
+
+# Task to trim the free space. Runs after the removals, so that their blocks are returned to the datastore.
+# fstrim exits with 1 when a file system doesn't support discard, and the others are still trimmed.
+- name: Trimming the free space.
+  when: clean_trim | bool
+  ansible.builtin.command:
+    cmd: fstrim --all --verbose
+  register: clean_fstrim
+  changed_when: clean_fstrim.stdout | length > 0
+  failed_when: clean_fstrim.rc > 1

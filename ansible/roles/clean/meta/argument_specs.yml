@@ -24,3 +24,7 @@ argument_specs:
         type: bool
         default: false
         description: Add the script that generalizes Windows with Sysprep at the end of the build.
+      clean_trim:
+        type: bool
+        default: true
+        description: Trim the free space at the end of the build, so that the templates and OVF exports are smaller.
