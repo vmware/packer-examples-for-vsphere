@@ -152,6 +152,17 @@ The builds find the `ansible`, `scripts`, `manifests`, and `artifacts` directori
 directory, so you can run Packer from any directory. Give the paths of the build and the variable files
 from that directory.
 
+Packer doesn't read Git, so the `{branch}`, `{commit}`, and `{tag}` tokens of the template name are a
+timestamp. To set them as `build.sh` does, add the following before `packer build`:
+
+```shell
+export PKR_VAR_build_branch=$(git symbolic-ref --short -q HEAD)
+export PKR_VAR_build_commit=$(git rev-parse --short HEAD)
+export PKR_VAR_build_tag=$(git describe --tags --always)
+```
+
+Refer to [Template Names](configure.md#template-names).
+
 ## Build with Environmental Variables
 
 Use environment variables instead of providing sensitive credentials in clear-text files.

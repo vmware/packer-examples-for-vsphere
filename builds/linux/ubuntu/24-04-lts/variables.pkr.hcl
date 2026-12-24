@@ -275,6 +275,40 @@ variable "common_remote_cache_cleanup" {
   default     = true
 }
 
+// Template Name Settings
+
+variable "build_branch" {
+  type        = string
+  description = "The branch for the notes and the {branch} token. Set by build.sh."
+  default     = ""
+}
+
+variable "build_commit" {
+  type        = string
+  description = "The short commit SHA for the notes and the {commit} token. Set by build.sh."
+  default     = ""
+  validation {
+    condition     = can(regex("^[A-Za-z0-9._-]*$", var.build_commit))
+    error_message = "The build_commit can contain only letters, digits, \".\", \"_\", and \"-\"."
+  }
+}
+
+variable "build_tag" {
+  type        = string
+  description = "The output of 'git describe --tags --always' for the notes and the {tag} token. Set by build.sh."
+  default     = ""
+}
+
+variable "vm_name_pattern" {
+  type        = string
+  description = "The name of the virtual machine and template. Tokens: {family}, {os}, {version}, {branch}, {commit}, {tag}, and {date}. Other text is kept."
+  default     = "{family}-{os}-{version}"
+  validation {
+    condition     = can(regex("^[A-Za-z0-9._-]+$", regex_replace(var.vm_name_pattern, "[{](family|os|version|branch|commit|tag|date)[}]", "x")))
+    error_message = "The vm_name_pattern can contain only the tokens, letters, digits, \".\", \"_\", and \"-\"."
+  }
+}
+
 // Template and Content Library Settings
 
 variable "common_template_conversion" {

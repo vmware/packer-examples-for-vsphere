@@ -231,10 +231,14 @@ fi
 project_name=$(jq -r '.project.name // ""' "$json_path")
 project_version=$(jq -r '.project.version // ""' "$json_path")
 
-# The branch name, or the commit when the HEAD is detached.
-branch_name=$(git -C "$script_path" symbolic-ref --short -q HEAD 2>/dev/null) ||
-    branch_name=$(git -C "$script_path" rev-parse --short HEAD 2>/dev/null) ||
-    branch_name=""
+# The branch, commit, and tag for the template name and notes. Packer prefers a value from a variables
+# file or -var, and a value already in the environment is kept.
+if git -C "$script_path" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    : "${PKR_VAR_build_branch=$(git -C "$script_path" symbolic-ref --short -q HEAD || true)}"
+    : "${PKR_VAR_build_commit=$(git -C "$script_path" rev-parse --short HEAD 2>/dev/null || true)}"
+    : "${PKR_VAR_build_tag=$(git -C "$script_path" describe --tags --always 2>/dev/null || true)}"
+    export PKR_VAR_build_branch PKR_VAR_build_commit PKR_VAR_build_tag
+fi
 
 # Run from the project root. The builds find the manifests, artifacts, and Ansible from their own
 # directory, so this only keeps relative paths in the output the same as before.
@@ -463,9 +467,6 @@ choose_build() {
             fi
 
             printf '\nBuild a %s virtual machine image for VMware vSphere?\n' "$build_label"
-            if [[ "$branch_name" == */* ]]; then
-                printf "\n%sWarning:%s The branch name contains a slash ('%s/%s') which may cause issues with the build.\n\n" "$color_yellow" "$color_reset" "$color_yellow" "$color_reset"
-            fi
 
             if [[ "$auto_continue" == true ]]; then
                 printf '\nAuto-continue is enabled. Skipping user prompt...\n'

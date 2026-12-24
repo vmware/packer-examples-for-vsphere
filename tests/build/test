@@ -238,15 +238,43 @@ project_build_commands() {
   [ -z "$(packer_builds)" ]
 }
 
-@test "build.sh warns about a slash in the branch name only when there is one" {
+# Installs a fake packer that records the Git values it gets from the environment.
+fake_packer_env() {
+  cat >"$BIN/packer" <<EOF
+#!/usr/bin/env bash
+case "\$1" in --version | version) echo 'Packer v1.16.2'; exit 0 ;; build) ;; *) exit 0 ;; esac
+for v in PKR_VAR_build_branch PKR_VAR_build_commit PKR_VAR_build_tag; do
+  printf '%s=%s\n' "\$v" "\${!v-unset}"
+done >"$TMP/env.log"
+EOF
+  chmod +x "$BIN/packer"
+}
+
+# Runs git in the test project without the user's Git configuration.
+project_git() {
+  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C "$PROJECT" -c user.name=test -c user.email=test@example.com "$@"
+}
+
+@test "build.sh passes the branch, commit, and tag from Git to Packer" {
+  local commit
+  fake_packer_env
   auto_build --os Linux --dist "Rocky Linux" --version 9
-  [[ "$output" != *"branch name contains a slash"* ]] || false
-  git -C "$PROJECT" init -q -b main
+  [ "$status" -eq 0 ]
+  [ "$(cat "$TMP/env.log")" = "$(printf '%s\n' PKR_VAR_build_branch=unset PKR_VAR_build_commit=unset PKR_VAR_build_tag=unset)" ]
+
+  project_git init -q -b main
+  project_git commit -q --allow-empty -m init
+  project_git tag v1.0.0
+  project_git checkout -q -b feature/test
+  commit=$(project_git rev-parse --short HEAD)
   auto_build --os Linux --dist "Rocky Linux" --version 9
-  [[ "$output" != *"branch name contains a slash"* ]] || false
-  git -C "$PROJECT" checkout -q -b feature/test
-  auto_build --os Linux --dist "Rocky Linux" --version 9
-  [[ "$output" == *"branch name contains a slash"* ]] || false
+  [ "$status" -eq 0 ]
+  [ "$(cat "$TMP/env.log")" = "$(printf '%s\n' PKR_VAR_build_branch=feature/test "PKR_VAR_build_commit=$commit" PKR_VAR_build_tag=v1.0.0)" ]
+
+  project_git checkout -q --detach
+  PKR_VAR_build_commit=custom auto_build --os Linux --dist "Rocky Linux" --version 9
+  [ "$status" -eq 0 ]
+  [ "$(cat "$TMP/env.log")" = "$(printf '%s\n' PKR_VAR_build_branch= PKR_VAR_build_commit=custom PKR_VAR_build_tag=v1.0.0)" ]
 }
 
 @test "build.sh builds the selection made in the menus" {
