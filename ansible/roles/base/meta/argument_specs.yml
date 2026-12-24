@@ -3,6 +3,11 @@ argument_specs:
   main:
     short_description: Updates the operating system and installs the additional packages.
     options:
+      additional_packages:
+        type: list
+        elements: str
+        default: []
+        description: The packages to install on Linux with C(base_additional_packages). Packer sets it from C(additional_packages).
       enable_cloudinit:
         type: bool
         description: Install cloud-init on Linux. Set by the playbook from C(vm_guest_os_cloudinit).

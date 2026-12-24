@@ -64,7 +64,6 @@ locals {
         gateway = var.vm_ip_gateway
         dns     = var.vm_dns_list
       })
-      additional_packages = var.additional_packages
     })
   }
   data_source_command = var.common_data_source == "http" ? "ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ks.json" : "ks=/dev/sr1:/ks.json"
@@ -224,6 +223,7 @@ build {
       "--extra-vars", "build_username=${var.build_username}",
       "--extra-vars", "build_key='${var.build_key}'",
       "--extra-vars", jsonencode({ guest_users = var.guest_users }),
+      "--extra-vars", jsonencode({ additional_packages = var.additional_packages }),
       "--extra-vars", "enable_cloudinit=${var.vm_guest_os_cloudinit}",
       "--extra-vars", "ssh_password_authentication=${var.build_ssh_password_authentication}",
       "--extra-vars", "reset_static_ip=${local.reset_static_ip}",

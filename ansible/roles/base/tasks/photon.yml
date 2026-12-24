@@ -56,7 +56,7 @@
       changed_when: "'Nothing to do' not in base_tdnf_update.stderr"
 
 - name: Installing additional packages.
-  ansible.builtin.command: tdnf -y install {{ base_additional_packages[ansible_facts['os_family']] | join(' ') }}
+  ansible.builtin.command: tdnf -y install {{ (base_additional_packages[ansible_facts['os_family']] + (additional_packages | default([]))) | join(' ') }}
   register: base_tdnf_install
   changed_when: "'Nothing to do' not in base_tdnf_install.stderr"
 

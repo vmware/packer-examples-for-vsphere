@@ -394,17 +394,45 @@ ansible_extra_vars = {
 - Set the variables in `config/common.pkrvars.hcl` for every build, or in the file of a build for
   that build only. A role in `config/common.pkrvars.hcl` runs on Linux and Windows.
 
+The project doesn't include a package manager for Windows. To install software on Windows, use a role
+of your own. For example, a role that downloads an installer, checks it, and installs it:
+
+```yaml title="roles/example_agent/tasks/main.yml"
+- name: Downloading the agent installer.
+  ansible.windows.win_get_url:
+    url: https://downloads.example.com/agent/agent-x64.msi
+    dest: C:\Windows\Temp\agent-x64.msi
+    checksum: "<SHA-256 checksum of the installer>"
+    checksum_algorithm: sha256
+
+- name: Installing the agent.
+  ansible.windows.win_package:
+    path: C:\Windows\Temp\agent-x64.msi
+    state: present
+
+- name: Removing the agent installer.
+  ansible.windows.win_file:
+    path: C:\Windows\Temp\agent-x64.msi
+    state: absent
+```
+
+Install and use a package manager, such as Chocolatey or WinGet, the same way, in a role of your own.
+
 ### Linux Specific
 
 #### Additional Packages
 
-Edit the `config/linux-<build>-<version>.pkrvars.hcl` file to configure the additional packages to
-be installed on the Linux guest operating system during the build.
+Set `additional_packages` in the variables file of a build to install more packages. Ansible installs
+them after the updates, from any repository that the build sets up, such as EPEL on Red Hat Enterprise
+Linux and its derivatives.
 
-```hcl title="config/linux-ubuntu.pkrvars.hcl"
-// Additional Settings
+```hcl title="config/<build>.pkrvars.hcl"
 additional_packages = ["git", "make", "vim"]
 ```
+
+The `base` role also installs a list of packages for each distribution (`base_additional_packages`).
+To install a different list, replace it in `ansible_extra_vars` with a map by operating system family.
+Refer to [Your Own Ansible Roles](#your-own-ansible-roles).
 
 #### cloud-init
 

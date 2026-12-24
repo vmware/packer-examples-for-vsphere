@@ -640,6 +640,6 @@ variable "common_hcp_packer_registry_enabled" {
 
 variable "additional_packages" {
   type        = list(string)
-  description = "Additional packages to install."
+  description = "Additional packages that Ansible installs after the updates, from any configured repository."
   default     = []
 }

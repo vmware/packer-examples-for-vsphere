@@ -78,3 +78,13 @@ role_variables() {
   ! grep -rn 'ansible\.builtin\.hostname' "$ROLES" || false
   grep -A2 -- '- name: Emptying the /etc/hostname\.' "$ROLES/clean/tasks/linux.yml" | grep -q 'path: /etc/hostname'
 }
+
+@test "every Linux build passes additional_packages to Ansible, and no installer template installs them" {
+  local missing=()
+  while read -r file; do
+    grep -qF 'jsonencode({ additional_packages = var.additional_packages })' "$file" || missing+=("$file")
+  done < <(grep -rl 'provisioner "ansible"' "$ROOT/builds/linux" --include='*.pkr.hcl')
+  [ "${#missing[@]}" -eq 0 ] || { printf 'missing: %s\n' "${missing[@]}"; false; }
+  ! grep -rl 'additional_packages' "$ROOT/builds" --include='*.pkrtpl.hcl' || false
+  grep -qF '+ (additional_packages | default([]))' "$ROOT/ansible/roles/base/tasks/redhat.yml"
+}
