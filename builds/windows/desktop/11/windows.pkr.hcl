@@ -239,12 +239,11 @@ build {
   }
 
   provisioner "ansible" {
-    user                   = var.build_username
-    galaxy_file            = "${local.repo_root}/ansible/windows-requirements.yml"
-    galaxy_force_with_deps = true
-    use_proxy              = false
-    playbook_file          = "${local.repo_root}/ansible/windows-playbook.yml"
-    roles_path             = "${local.repo_root}/ansible/roles"
+    user          = var.build_username
+    galaxy_file   = "${local.repo_root}/ansible/windows-requirements.yml"
+    use_proxy     = false
+    playbook_file = "${local.repo_root}/ansible/windows-playbook.yml"
+    roles_path    = "${local.repo_root}/ansible/roles"
     ansible_env_vars = [
       "ANSIBLE_CONFIG=${local.repo_root}/ansible/ansible.cfg",
       "ANSIBLE_ROLES_PATH=${join(":", compact(["${local.repo_root}/ansible/roles", var.ansible_extra_roles_path]))}",
