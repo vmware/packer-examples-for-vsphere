@@ -26,9 +26,6 @@
 %{ if vm_guest_os_cloudinit ~}
       , "cloud-init"
 %{ endif ~}
-%{ for package in additional_packages ~}
-      , "${package}"
-%{ endfor ~}
     ]
   },
   "storage": {

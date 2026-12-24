@@ -62,7 +62,6 @@ locals {
       vm_guest_os_keyboard     = var.vm_guest_os_keyboard
       vm_guest_os_timezone     = var.vm_guest_os_timezone
       vm_guest_os_cloudinit    = var.vm_guest_os_cloudinit
-      additional_packages      = var.additional_packages
       device                   = var.vm_network_device
       ip                       = var.vm_ip_address
       netmask                  = var.vm_ip_netmask
@@ -217,6 +216,7 @@ build {
       "--extra-vars", "build_username=${var.build_username}",
       "--extra-vars", "build_key='${var.build_key}'",
       "--extra-vars", jsonencode({ guest_users = var.guest_users }),
+      "--extra-vars", jsonencode({ additional_packages = var.additional_packages }),
       "--extra-vars", "enable_cloudinit=${var.vm_guest_os_cloudinit}",
       "--extra-vars", "ssh_password_authentication=${var.build_ssh_password_authentication}",
       "--extra-vars", "reset_static_ip=${local.reset_static_ip}",

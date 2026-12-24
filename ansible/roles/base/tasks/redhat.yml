@@ -118,7 +118,7 @@
     - name: Installing additional packages.
       become: true
       ansible.builtin.dnf:
-        name: "{{ base_additional_packages[ansible_facts['os_family']] }}"
+        name: "{{ base_additional_packages[ansible_facts['os_family']] + (additional_packages | default([])) }}"
         state: latest # noqa package-latest
 
     - name: Installing cloud-init.

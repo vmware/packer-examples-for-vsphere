@@ -73,7 +73,6 @@ locals {
         partitions = var.vm_disk_partitions
         lvm        = var.vm_disk_lvm
       })
-      additional_packages = join(" ", var.additional_packages)
     })
   }
   http_ks_command = "inst.ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ks.cfg"
@@ -240,6 +239,7 @@ build {
       "--extra-vars", "build_username=${var.build_username}",
       "--extra-vars", "build_key='${var.build_key}'",
       "--extra-vars", jsonencode({ guest_users = var.guest_users }),
+      "--extra-vars", jsonencode({ additional_packages = var.additional_packages }),
       "--extra-vars", "enable_cloudinit=${var.vm_guest_os_cloudinit}",
       "--extra-vars", "ssh_password_authentication=${var.build_ssh_password_authentication}",
       "--extra-vars", "reset_static_ip=${local.reset_static_ip}",

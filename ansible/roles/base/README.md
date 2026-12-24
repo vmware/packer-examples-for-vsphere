@@ -11,7 +11,8 @@ Updates the operating system and installs the additional packages.
 ## Tasks
 
 - **Linux:** updates every package and installs the additional packages for the distribution
-  (`base_additional_packages` in `vars/main.yml`). Installs cloud-init when `enable_cloudinit` is true.
+  (`base_additional_packages` in `vars/main.yml`) and those of the build (`additional_packages`), after
+  the repositories, such as EPEL, are set up. Installs cloud-init when `enable_cloudinit` is true.
 - **Red Hat Enterprise Linux:** registers with Red Hat Subscription Manager and enables the CodeReady
   Builder repository. The `clean` role unregisters it. Without an activation key, it doesn't register and
   uses the repositories that are already configured, and doesn't install EPEL.
@@ -28,6 +29,7 @@ Updates the operating system and installs the additional packages.
 
 | Variable                          | Type | Default                                                                    | Description                                                                                                         |
 | --------------------------------- | ---- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `additional_packages`             | list | Set by the playbook                                                        | The packages to install on Linux. Packer sets it from `additional_packages`.                                        |
 | `enable_cloudinit`                | bool | Set by the playbook                                                        | Install cloud-init on Linux. Packer sets it from `vm_guest_os_cloudinit`.                                           |
 | `guest_proxy_url`                 | str  | Set by the playbook                                                        | The proxy for the build. Empty for none.                                                                            |
 | `guest_no_proxy`                  | str  | Set by the playbook                                                        | The hosts and domains that bypass the proxy, separated by commas.                                                   |

@@ -769,9 +769,6 @@
       <package>open-vm-tools</package>
       <package>perl</package>
       <package>python311</package>
-%{ for package in additional_packages ~}
-      <package>${package}</package>
-%{ endfor ~}
     </packages>
     <patterns t="list">
       <pattern>apparmor</pattern>
