@@ -1,11 +1,6 @@
 ---
 # VMware Photon OS specific tasks.
 
-# Tasks for setting the hostname.
-- name: Setting the hostname.
-  ansible.builtin.hostname:
-    name: localhost
-
 # Tasks for restarting IPv6.
 - name: Disabling IPv6.
   ansible.posix.sysctl:

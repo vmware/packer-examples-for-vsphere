@@ -1,11 +1,6 @@
 ---
 # Debian or derivative specific tasks.
 
-# Task for setting the hostname.
-- name: Setting the hostname.
-  ansible.builtin.hostname:
-    name: localhost
-
 # Tasks for keeping the contents of /tmp at boot. Where the systemd tmp.conf empties /tmp at boot (a "D"
 # line, as on Debian 12), a copy in /etc/tmpfiles.d without that line takes its place. Package upgrades
 # replace the file in /usr/lib/tmpfiles.d, but not the copy.

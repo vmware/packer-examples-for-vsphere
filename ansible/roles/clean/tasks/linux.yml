@@ -74,6 +74,13 @@
     path: /etc/machine-id
     size: 0
 
+# Tasks to clean the static hostname. The virtual machines take the name from guest customization,
+# cloud-init, or DHCP.
+- name: Emptying the /etc/hostname.
+  community.general.filesize:
+    path: /etc/hostname
+    size: 0
+
 # Enterprise Linux 9 and later, Fedora, and SUSE Linux Enterprise Server don't need the D-Bus link.
 - name: Linking the D-Bus machine-id to /etc/machine-id.
   when: >-
