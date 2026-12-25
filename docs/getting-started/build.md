@@ -91,10 +91,10 @@ You can also run the build script using command-line options to specify the oper
 ???+ note "Info"
     This will start the build process for Ubuntu Server 26.04 LTS without any user prompts.
 
-- Build a Windows Server 2022 Standard edition image:
+- Build a Windows Server 2025 Standard edition image:
 
 ```shell
-./build.sh --os "Windows" --dist "Windows Server" --version "2022" --edition "Standard" --auto-continue
+./build.sh --os "Windows" --dist "Windows Server" --version "2025" --edition "Standard" --auto-continue
 ```
 
 - Build every edition of Windows Server 2025 in one run:
@@ -128,13 +128,13 @@ The script uses colours only on a terminal. Set the `NO_COLOR` environment varia
 
 You can also start a build based on a specific source for some of the virtual machine images.
 
-For example, if you simply want to build only Microsoft Windows Server 2022 Standard Core, run the
+For example, if you simply want to build only Microsoft Windows Server 2025 Standard Core, run the
 following:
 
 Initialize the plugins:
 
 ```shell
-packer init builds/windows/server/2022/.
+packer init builds/windows/server/2025/.
 ```
 
 Build the specific machine image:
@@ -145,7 +145,7 @@ packer build -force on-error=ask \
     -var-file="config/build.pkrvars.hcl" \
     -var-file="config/common.pkrvars.hcl" \
     -var-file="config/vsphere.pkrvars.hcl" \
-    builds/windows/server/2022
+    builds/windows/server/2025
 ```
 
 The builds find the `ansible`, `scripts`, `manifests`, and `artifacts` directories from their own

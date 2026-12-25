@@ -56,7 +56,7 @@ machine images.
     Packer plugins read as the start of a template. Packer rejects a value that contains it.
 
 ```hcl linenums="1" title="config/build.pkrvars.hcl" hl_lines="1"
---8<-- "./builds/build.pkrvars.hcl.example:10:100"
+--8<-- "./builds/build.pkrvars.hcl.example:12"
 ```
 
 You can also override the `build_key` value with contents of a file.
@@ -163,8 +163,8 @@ the machine images don't keep them. This needs a machine image built with
 
 Edit the `config/common.pkrvars.hcl` file to configure the following common variables:
 
-```hcl linenums="1" title="config/common.pkrvars.hcl" hl_lines="1 7 15 20 25 34"
---8<-- "./builds/common.pkrvars.hcl.example:11:46"
+```hcl linenums="1" title="config/common.pkrvars.hcl" hl_lines="1 7 15 20 26 35"
+--8<-- "./builds/common.pkrvars.hcl.example:11"
 ```
 
 ### Data Source
@@ -250,15 +250,15 @@ The guest proxy lasts only for the build.
 blank to keep the value from this file.
 
 ```hcl linenums="1" title="config/proxy.pkrvars.hcl" hl_lines="1"
---8<-- "./builds/proxy.pkrvars.hcl.example:10:100"
+--8<-- "./builds/proxy.pkrvars.hcl.example:11"
 ```
 
 ### VMware vSphere
 
-Edit the `builds/vsphere.pkrvars.hcl` file to configure the following:
+Edit the `config/vsphere.pkrvars.hcl` file to configure the following:
 
 ```hcl linenums="1" title="config/vsphere.pkrvars.hcl" hl_lines="1 7"
---8<-- "./builds/vsphere.pkrvars.hcl.example:10:42"
+--8<-- "./builds/vsphere.pkrvars.hcl.example:11"
 ```
 
 ???- note "vSphere Distributed Resource Scheduler Disabled or Standalone ESXi Hosts"
@@ -299,7 +299,7 @@ Edit each `config/<type>-<build>-<version>.pkrvars.hcl` files to configure the f
 machine hardware settings, as required:
 
 ```hcl linenums="1" title="config/linux-photon-5.pkrvars.hcl" hl_lines="1 5 8 11"
---8<-- "./builds/linux/photon/5/linux-photon.pkrvars.hcl.example:10:100"
+--8<-- "./builds/linux/photon/5/linux-photon.pkrvars.hcl.example:11"
 ```
 
 ???+ note
@@ -458,7 +458,7 @@ Edit the `config/rhsm.pkrvars.hcl` file to configure the activation key and orga
 Red Hat Subscription Manager account.
 
 ```hcl linenums="1" title="config/rhsm.pkrvars.hcl" hl_lines="1"
---8<-- "./builds/rhsm.pkrvars.hcl.example:11:100"
+--8<-- "./builds/rhsm.pkrvars.hcl.example:12"
 ```
 
 These variables are **only** used if you are performing a Red Hat Enterprise Linux Server build and
@@ -482,7 +482,7 @@ Edit the `config/scc.pkrvars.hcl` file to configure the following credentials fo
 Connect account.
 
 ```hcl linenums="1" title="config/scc.pkrvars.hcl" hl_lines="1"
---8<-- "./builds/scc.pkrvars.hcl.example:10:100"
+--8<-- "./builds/scc.pkrvars.hcl.example:11"
 ```
 
 These variables are **only** used if you are performing a SUSE Linux Enterprise Server build and are
@@ -535,7 +535,7 @@ Edit the `config/linux-storage.pkrvars.hcl` file to configure a partitioning sch
 - Logical volumes and related settings (optional).
 
 ```hcl linenums="1" title="config/linux-storage.pkrvars.hcl" hl_lines="1"
---8<-- "./builds/linux-storage.pkrvars.hcl.example:10:100"
+--8<-- "./builds/linux-storage.pkrvars.hcl.example:11"
 ```
 
 ???+ note
