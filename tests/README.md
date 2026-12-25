@@ -20,8 +20,8 @@ The `build/`, `config/`, `download/`, `manifest/`, and `set-envvars/` directorie
 `config.sh`, `download.sh`, the build manifests, and `set-envvars.sh`. Run them from the project root, for example
 `bats tests/download/test`. The `common/` directory tests `scripts/lib/common.sh`, the functions that
 `build.sh`, `config.sh`, and `download.sh` share. The Zsh and Packer tests are skipped when those tools are missing.
-The `Tests` workflow (`.github/workflows/tests.yml`) runs every suite on pull requests and fails if any
-test is skipped.
+The `Tests` workflow (`.github/workflows/tests.yml`) runs every suite in the devcontainer on pull requests
+and fails if any test is skipped.
 
 The `secrets/` directory checks that no build passes a sensitive variable on the Ansible command line,
 where other users of the build host can see it. A build passes a secret in `ansible_env_vars`, and reads
