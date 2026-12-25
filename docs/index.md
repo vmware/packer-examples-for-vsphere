@@ -22,7 +22,7 @@ This project supports the following guest operating systems:
 ::spantable::
 | Operating System                                           | Version | Customization: VMTools             | Customization: cloud-init          | Network: DHCP or Static            | Storage: Customize                 |
 | :---:                                                      |         | :---:                              | :---:                              | :---:                              | :---:                              |
-| :simple-broadcom: VMware Photon OS @span                   | 5.0     | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-x-circle-16:{.red}       |
+| :simple-broadcom: Photon OS @span                          | 5.0     | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-x-circle-16:{.red}       |
 |                                                            | 4.0     | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-x-circle-16:{.red}       |
 | :fontawesome-brands-debian: Debian @span                   | 13      | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} |
 |                                                            | 12      | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} | :octicons-check-circle-16:{.green} |

@@ -407,9 +407,16 @@ variable "common_iso_datastore" {
   description = "The name of the target vSphere datastore for the guest operating system ISO."
 }
 
+variable "common_iso_datastore_root" {
+  type        = string
+  description = "The directory on the datastore for the guest operating system ISOs. Each build uses <root>/<family>/<os>/<version>/amd64."
+  default     = "iso"
+}
+
 variable "iso_datastore_path" {
   type        = string
-  description = "The path on the source vSphere datastore for the guest operating system ISO."
+  description = "The path on the datastore for the guest operating system ISO. Empty to use the path from common_iso_datastore_root and the build directory."
+  default     = ""
 }
 
 variable "iso_file" {

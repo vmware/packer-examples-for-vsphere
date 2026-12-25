@@ -115,7 +115,7 @@ variable "vm_efi_secure_boot_enabled" {
 
 variable "vm_network_interface" {
   type        = string
-  description = "The name of the network interface in the guest operating system: ens33 for most templates, and eth0 for VMware Photon OS and SUSE Linux Enterprise Server 15."
+  description = "The name of the network interface in the guest operating system: ens33 for most templates, and eth0 for Photon OS and SUSE Linux Enterprise Server 15."
   default     = "ens33"
   validation {
     condition     = can(regex("^[A-Za-z0-9_.-]{1,15}$", var.vm_network_interface))

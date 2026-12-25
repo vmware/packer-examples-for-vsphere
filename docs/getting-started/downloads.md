@@ -9,7 +9,7 @@ Download the guest operating system ISOs using the download script (`./download.
 ::spantable::
 | Operating System                                            | Version   | Automated Download                                                    |
 | :---                                                        | :---      | :---                                                                  |
-| :simple-broadcom: VMware Photon OS @span                    | 5.0       | :octicons-check-circle-16:{ .green }                                  |
+| :simple-broadcom: Photon OS @span                           | 5.0       | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 4.0       | :octicons-check-circle-16:{ .green }                                  |
 | :fontawesome-brands-debian: Debian @span                    | 13        | :octicons-check-circle-16:{ .green }                                  |
 |                                                             | 12        | :octicons-check-circle-16:{ .green }                                  |
@@ -70,11 +70,11 @@ Download the guest operating system ISOs using the download script (`./download.
       3: Debian
       4: Fedora Server
       5: Oracle Linux
-      6: Red Hat Enterprise Linux
-      7: Rocky Linux
-      8: SUSE Linux Enterprise Server
-      9: Ubuntu Server
-      10: VMware Photon OS
+      6: Photon OS
+      7: Red Hat Enterprise Linux
+      8: Rocky Linux
+      9: SUSE Linux Enterprise Server
+      10: Ubuntu Server
 
       Enter b to go back, or q to quit.
       ```
@@ -96,7 +96,7 @@ Download the guest operating system ISOs using the download script (`./download.
 5. The download will start.
 
       ```shell
-      Downloading: ubuntu-26.04.1-live-server-amd64.iso => iso/linux/ubuntu-server/26-04-lts/amd64.
+      Downloading: ubuntu-26.04.1-live-server-amd64.iso => iso/linux/ubuntu/26-04-lts/amd64.
 
         % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
                                        Dload  Upload   Total   Spent    Left  Speed
@@ -135,6 +135,11 @@ You can use the following options with the script.
 Each of `--os`, `--dist`, `--version`, and `--arch` skips its menu, and the menus are shown for the
 others. The values are the names that the menus show.
 
+The script saves each ISO to `iso/<family>/<os>/<version>/<architecture>/`, the same path as the
+build directory under `builds/`, for example `iso/linux/rocky/10/amd64/` for `builds/linux/rocky/10`.
+With `rename_iso` set to `true` in `project.json`, the file is renamed the same way, for example
+`linux-rocky-10-amd64.iso`.
+
 With `--auto-continue`, the script downloads one ISO without prompts, and replaces an existing ISO
 that doesn't match its checksum. It requires `--os`, `--dist`, and `--version`, and `--arch` when a
 version has more than one architecture. It exits with status 0 when the ISO is downloaded and
@@ -156,12 +161,15 @@ Set the `NO_COLOR` environment variable to turn off the colours.
 The project allows the use of a datastore or a content library to store your guest
 operating system [ISO][iso] files. The content library is disabled by default.
 
-Upload the guest operating system ISO files and update the path in the configuration variables.
+Upload the ISO files to the datastore with the same layout that the download script uses:
+`<root>/<family>/<os>/<version>/amd64/`, for example `iso/linux/rocky/10/amd64/`. Each build finds
+its ISO there from its build directory, so only the root and the filename are set.
 
 === ":material-database: &nbsp; Datastore (Default)"
 
     ```hcl title="config/common.pkrvars.hcl"
     common_iso_datastore               = "sfo-w01-cl01-ds-nfs01"
+    common_iso_datastore_root          = "iso"
     common_iso_content_library         = ""
     common_iso_content_library_enabled = false
     ```
@@ -174,12 +182,12 @@ Upload the guest operating system ISO files and update the path in the configura
     common_iso_content_library_enabled = true
     ```
 
-Update the ISO path and file for each guest operating system in the configuration variables.
+Update the ISO file for each guest operating system in the configuration variables. To keep an ISO
+somewhere else on the datastore, set `iso_datastore_path` to its directory.
 
-   ```hcl title="config/linux-ubuntu-16-04-lts.pkrvars.hcl"
-   iso_datastore_path       = "iso/linux/ubuntu"
-   iso_content_library_item = "ubuntu-16.04-live-server-amd64"
-   iso_file                 = "ubuntu-16.04-live-server-amd64.iso"
+   ```hcl title="config/<build>.pkrvars.hcl"
+   iso_content_library_item = "<content library item name>"
+   iso_file                 = "<ISO filename>"
    ```
 
 [//]: Links

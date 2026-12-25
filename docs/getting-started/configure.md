@@ -164,7 +164,7 @@ the machine images don't keep them. This needs a machine image built with
 Edit the `config/common.pkrvars.hcl` file to configure the following common variables:
 
 ```hcl linenums="1" title="config/common.pkrvars.hcl" hl_lines="1 7 15 20 25 34"
---8<-- "./builds/common.pkrvars.hcl.example:11:45"
+--8<-- "./builds/common.pkrvars.hcl.example:11:46"
 ```
 
 ### Data Source
@@ -184,7 +184,7 @@ common_data_source = "http"
     If a firewall is enabled on your Packer host, you will need to open `common_http_port_min` through
     `common_http_port_max` ports.
 
-    :fontawesome-brands-linux: **VMware Photon OS**
+    :fontawesome-brands-linux: **Photon OS**
 
        ```shell
        iptables -A INPUT -p tcp --match multiport --dports 8000:8099 -j ACCEPT

@@ -19,6 +19,5 @@ vm_guest_os_type = "rhel8_64Guest"
 vm_firmware = "efi-secure"
 
 // Removable Media Settings
-iso_datastore_path       = "iso/linux/red-hat-enterprise-linux/8/amd64"
 iso_content_library_item = "rhel-8.10-x86_64-dvd"
 iso_file                 = "rhel-8.10-x86_64-dvd.iso"

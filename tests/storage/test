@@ -13,7 +13,7 @@ setup() {
 # Prints the installer that reads the templates of a distribution.
 installer() {
   case "$1" in
-  almalinux | centos | fedora | oracle | rhel | rocky) echo kickstart ;;
+  almalinux | centos-stream | fedora | oracle | rhel | rocky) echo kickstart ;;
   debian) echo preseed ;;
   ubuntu) echo autoinstall ;;
   *) return 1 ;;

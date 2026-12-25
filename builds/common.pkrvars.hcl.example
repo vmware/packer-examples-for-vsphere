@@ -29,6 +29,7 @@ common_ovf_export_image_files = true
 
 // Removable Media Settings
 common_iso_datastore               = "sfo-w01-cl01-ds-nfs01"
+common_iso_datastore_root          = "iso"
 common_iso_content_library         = "sfo-w01-lib01"
 common_iso_content_library_enabled = false
 

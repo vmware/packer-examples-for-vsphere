@@ -37,15 +37,15 @@ icon: octicons/play-24
       Select a Linux distribution:
 
       1: AlmaLinux OS
-      2: CentOS
+      2: CentOS Stream
       3: Debian
       4: Fedora Server
       5: Oracle Linux
-      6: Red Hat Enterprise Linux
-      7: Rocky Linux
-      8: SUSE Linux Enterprise Server
-      9: Ubuntu Server
-      10: VMware Photon OS
+      6: Photon OS
+      7: Red Hat Enterprise Linux
+      8: Rocky Linux
+      9: SUSE Linux Enterprise Server
+      10: Ubuntu Server
 
       Enter b to go back, or q to quit.
       ```

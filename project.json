@@ -77,7 +77,7 @@
                     }
                 },
                 {
-                    "name": "ubuntu-server",
+                    "name": "ubuntu",
                     "description": "Ubuntu Server",
                     "enabled": true,
                     "publisher": {
@@ -196,7 +196,7 @@
                     }
                 },
                 {
-                    "name": "rocky-linux",
+                    "name": "rocky",
                     "description": "Rocky Linux",
                     "enabled": true,
                     "publisher": {
@@ -314,7 +314,7 @@
                     }
                 },
                 {
-                    "name": "oracle-linux",
+                    "name": "oracle",
                     "description": "Oracle Linux",
                     "enabled": true,
                     "publisher": {
@@ -373,7 +373,7 @@
                     }
                 },
                 {
-                    "name": "centos",
+                    "name": "centos-stream",
                     "description": "CentOS Stream",
                     "enabled": true,
                     "publisher": {
@@ -388,7 +388,7 @@
                             {
                                 "version": "10",
                                 "enabled": true,
-                                "path": "builds/linux/centos/10",
+                                "path": "builds/linux/centos-stream/10",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -403,7 +403,7 @@
                             {
                                 "version": "9",
                                 "enabled": true,
-                                "path": "builds/linux/centos/9",
+                                "path": "builds/linux/centos-stream/9",
                                 "architectures": [
                                     {
                                         "architecture": "amd64",
@@ -417,7 +417,7 @@
                     }
                 },
                 {
-                    "name": "fedora-server",
+                    "name": "fedora",
                     "description": "Fedora Server",
                     "enabled": true,
                     "publisher": {
@@ -491,7 +491,7 @@
                 },
                 {
                     "name": "photon",
-                    "description": "VMware Photon OS",
+                    "description": "Photon OS",
                     "enabled": true,
                     "publisher": {
                         "name": "VMware",
@@ -664,7 +664,7 @@
                 },
                 {
                     "type": "desktop",
-                    "description": "Windows Desktop",
+                    "description": "Windows 11",
                     "enabled": true,
                     "publisher": {
                         "name": "Microsoft",

@@ -25,7 +25,7 @@ This project supports the following guest operating systems:
 
 | Operating System             | Version   |
 |:-----------------------------|:----------|
-| VMware Photon OS             | 5         |
+| Photon OS                    | 5         |
 |                              | 4         |
 | Debian                       | 13        |
 |                              | 12        |
