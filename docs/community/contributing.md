@@ -111,6 +111,10 @@ table, and the PowerShell modules. On macOS, Docker Desktop reports every file i
 executable, so the devcontainer sets `core.fileMode` to `false` and Git reads the executable bit from
 the index. To make a script executable in the devcontainer, run `git add --chmod=+x <file>`.
 
+The Tests and Validate workflows run in the same devcontainer, so `.devcontainer/Dockerfile` sets the
+tool versions for both. The Pester tests are the exception: they run in Windows PowerShell 5.1, and the
+Tests workflow sets their version.
+
 On macOS, you can instead install the tools with Homebrew and the PowerShell modules from the PowerShell Gallery:
 
 ```shell

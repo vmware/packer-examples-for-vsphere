@@ -8,6 +8,7 @@ FROM mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu26.04
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Tool versions. Update these to upgrade a tool; each download is verified before it is installed.
+# The Tests and Validate workflows run in this image, so these are also the versions in CI.
 # Each version is declared just before the layer that uses it, so a change rebuilds only that layer and later ones.
 ARG PWSH_VERSION=7.7.1
 # pre-commit installs actionlint, yamllint, ansible-lint, and textlint at the versions in

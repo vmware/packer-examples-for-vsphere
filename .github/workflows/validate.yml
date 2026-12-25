@@ -5,8 +5,9 @@ on:
   push:
     branches: [develop]
     paths:
+      - .devcontainer/**
       - .github/workflows/validate.yml
-      - .github/scripts/packer-validate.sh
+      - .github/scripts/**
       - .gitlab-ci.yml
       - ansible/**
       - build-ci.tmpl
@@ -25,11 +26,6 @@ concurrency:
 
 permissions:
   contents: read
-
-env:
-  GOMPLATE_VERSION: 5.3.1
-  PACKER_VERSION: 1.16.3
-  TERRAFORM_VERSION: 1.17.3
 
 jobs:
   changes:
@@ -52,7 +48,7 @@ jobs:
           # Keep the paths the same as the push paths.
           validate=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
-            .github/workflows/validate.yml .github/scripts/packer-validate.sh .gitlab-ci.yml ansible build-ci.tmpl \
+            .devcontainer .github/workflows/validate.yml .github/scripts .gitlab-ci.yml ansible build-ci.tmpl \
             project.json builds config.sh scripts/lib terraform; then
             validate=false
           fi
@@ -70,37 +66,50 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Packer
-        uses: hashicorp/setup-packer@v3.4.0
-        with:
-          version: ${{ env.PACKER_VERSION }}
-      - name: Install Ansible
-        # packer validate runs ansible-playbook --version for the ansible provisioner.
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ansible-core
-      - name: Check Formatting
-        shell: bash
-        run: |
-          failed=0
-          packer fmt -check -diff -recursive builds || failed=1
-          # packer fmt skips the .example files, so check them through stdin.
-          while IFS= read -r -d '' file; do
-            packer fmt - <"$file" >"$RUNNER_TEMP/formatted"
-            if ! diff -u --label "$file" --label "$file (formatted)" "$file" "$RUNNER_TEMP/formatted"; then
-              failed=1
-            fi
-          done < <(git ls-files -z '*.pkrvars.hcl.example')
-          if [ "$failed" -ne 0 ]; then
-            echo "::error::Run packer fmt on the files above."
-            exit 1
-          fi
+      - name: Setup Docker Buildx
+        # The Actions cache needs a Buildx builder.
+        uses: docker/setup-buildx-action@v4.4.1
       - name: Validate Builds
-        shell: bash
-        run: .github/scripts/packer-validate.sh
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          cacheFrom: type=gha
+          cacheTo: type=gha,mode=max
+          env: GITHUB_ACTIONS
+          runCmd: |
+            set -e
+            packer version
+            .github/scripts/packer-fmt-check.sh
+            .github/scripts/packer-validate.sh
 
   terraform:
     name: Validate Terraform
+    needs: changes
+    if: needs.changes.outputs.validate == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Docker Buildx
+        # The Actions cache needs a Buildx builder.
+        uses: docker/setup-buildx-action@v4.4.1
+      - name: Validate Modules
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          cacheFrom: type=gha
+          cacheTo: type=gha,mode=max
+          env: GITHUB_ACTIONS
+          runCmd: |
+            set -e
+            terraform version
+            .github/scripts/terraform-check.sh
+
+  gitlab-ci:
+    name: Validate GitLab CI
     needs: changes
     if: needs.changes.outputs.validate == 'true'
     runs-on: ubuntu-latest
@@ -110,90 +119,17 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v4.0.1
-        with:
-          terraform_version: ${{ env.TERRAFORM_VERSION }}
-          terraform_wrapper: false
-      - name: Validate Modules
-        shell: bash
-        run: |
-          # Share the providers between the modules.
-          export TF_PLUGIN_CACHE_DIR="$RUNNER_TEMP/plugins"
-          mkdir -p "$TF_PLUGIN_CACHE_DIR"
-          mapfile -t modules < <(find terraform -name '*.tf' -exec dirname {} \; | sort -u)
-          if [ "${#modules[@]}" -eq 0 ]; then
-            echo "::error::No modules found."
-            exit 1
-          fi
-          failed=()
-          for module in "${modules[@]}"; do
-            echo "::group::${module}"
-            if ! terraform -chdir="$module" init -backend=false -input=false || ! terraform -chdir="$module" validate; then
-              echo "::error::${module} is not valid."
-              failed+=("$module")
-            fi
-            echo "::endgroup::"
-          done
-          echo "Validated ${#modules[@]} modules; ${#failed[@]} failed."
-          if [ "${#failed[@]}" -ne 0 ]; then
-            printf 'Failed: %s\n' "${failed[@]}"
-            exit 1
-          fi
-      - name: Test Modules
-        shell: bash
-        run: |
-          # Runs terraform test with mocked providers: in a module for its tests/ folder, or in terraform/tests for the examples.
-          export TF_PLUGIN_CACHE_DIR="$RUNNER_TEMP/plugins"
-          mapfile -t suites < <(find terraform -name '*.tftest.hcl' -exec dirname {} \; | sort -u)
-          if [ "${#suites[@]}" -eq 0 ]; then
-            echo "::error::No tests found."
-            exit 1
-          fi
-          failed=()
-          for suite in "${suites[@]}"; do
-            dir="$suite"
-            compgen -G "$dir/*.tf" >/dev/null || dir="$(dirname "$suite")"
-            echo "::group::${dir}"
-            if ! terraform -chdir="$dir" init -backend=false -input=false || ! terraform -chdir="$dir" test; then
-              echo "::error::${dir} failed its tests."
-              failed+=("$dir")
-            fi
-            echo "::endgroup::"
-          done
-          echo "Tested ${#suites[@]} suites; ${#failed[@]} failed."
-          if [ "${#failed[@]}" -ne 0 ]; then
-            printf 'Failed: %s\n' "${failed[@]}"
-            exit 1
-          fi
-
-  gitlab-ci:
-    name: Validate GitLab CI
-    needs: changes
-    if: needs.changes.outputs.validate == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install Gomplate
-        shell: bash
-        run: |
-          base="https://github.com/hairyhenderson/gomplate/releases/download/v${GOMPLATE_VERSION}"
-          cd "$RUNNER_TEMP"
-          curl -fsSLO "${base}/gomplate_linux-amd64"
-          curl -fsSLO "${base}/checksums-v${GOMPLATE_VERSION}_sha256.txt"
-          awk '$2 == "bin/gomplate_linux-amd64" { print $1 "  gomplate_linux-amd64" }' "checksums-v${GOMPLATE_VERSION}_sha256.txt" |
-            sha256sum --check --strict
-          install -m 0755 gomplate_linux-amd64 "$RUNNER_TEMP/gomplate"
+      - name: Setup Docker Buildx
+        # The Actions cache needs a Buildx builder.
+        uses: docker/setup-buildx-action@v4.4.1
       - name: Check Generated File
-        shell: bash
-        run: |
-          # .gitlab-ci.yml is generated from project.json and build-ci.tmpl (make update-gitlab-ci).
-          "$RUNNER_TEMP/gomplate" -d project=project.json -f build-ci.tmpl -o "$RUNNER_TEMP/gitlab-ci.yml"
-          if ! diff -u --label .gitlab-ci.yml --label "generated" .gitlab-ci.yml "$RUNNER_TEMP/gitlab-ci.yml"; then
-            echo "::error::.gitlab-ci.yml is out of date. Run make update-gitlab-ci."
-            exit 1
-          fi
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          cacheFrom: type=gha
+          cacheTo: type=gha,mode=max
+          env: GITHUB_ACTIONS
+          runCmd: |
+            set -e
+            gomplate --version
+            .github/scripts/gitlab-ci-check.sh

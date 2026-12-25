@@ -15,55 +15,38 @@ permissions:
   contents: read
 
 env:
-  PACKER_VERSION: 1.16.3
-  GOMPLATE_VERSION: 5.3.1
+  # The Bats job runs in the devcontainer, which sets the other tool versions. The Pester job runs on
+  # Windows PowerShell 5.1, which the container can't host, so keep this in step with the Dockerfile.
   PESTER_VERSION: 6.3.0
 
 jobs:
   bats:
     name: Run Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Packer
-        uses: hashicorp/setup-packer@v3.4.0
-        with:
-          version: ${{ env.PACKER_VERSION }}
-      - name: Install Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends bats zsh
-          command -v ansible >/dev/null || pipx install ansible-core
-      - name: Install Gomplate
-        run: |
-          base="https://github.com/hairyhenderson/gomplate/releases/download/v${GOMPLATE_VERSION}"
-          cd "$RUNNER_TEMP"
-          curl -fsSLO "${base}/gomplate_linux-amd64"
-          curl -fsSLO "${base}/checksums-v${GOMPLATE_VERSION}_sha256.txt"
-          awk '$2 == "bin/gomplate_linux-amd64" { print $1 "  gomplate_linux-amd64" }' "checksums-v${GOMPLATE_VERSION}_sha256.txt" |
-            sha256sum --check --strict
-          sudo install -m 0755 gomplate_linux-amd64 /usr/local/bin/gomplate
-      - name: Show Versions
-        run: |
-          ansible-playbook --version
-          bats --version
-          gomplate --version
-          packer version
-          zsh --version
-          ansible --version
+      - name: Setup Docker Buildx
+        # The Actions cache needs a Buildx builder.
+        uses: docker/setup-buildx-action@v4.4.1
       - name: Run Tests
-        shell: bash
-        run: |
-          bats --formatter tap tests/*/test | tee "$RUNNER_TEMP/results.tap"
-          # The suites skip tests when a tool is missing, so a skip here means the job lost coverage.
-          if grep -E '^ok .* # skip' "$RUNNER_TEMP/results.tap"; then
-            echo "::error::Tests were skipped. Install the missing tools in this workflow."
-            exit 1
-          fi
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          cacheFrom: type=gha
+          cacheTo: type=gha,mode=max
+          env: GITHUB_ACTIONS
+          runCmd: |
+            set -e
+            ansible --version
+            bats --version
+            gomplate --version
+            packer version
+            zsh --version
+            .github/scripts/run-tests.sh
 
   pester:
     name: Run PowerShell Tests
