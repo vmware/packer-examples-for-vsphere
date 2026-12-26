@@ -1,0 +1,161 @@
+#!/usr/bin/env bats
+
+# Checks the references in the hand-written pages in docs/: the example files they include, the paths
+# and configuration files they name, and the versions in their examples.
+
+setup() {
+  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." >/dev/null 2>&1 && pwd)"
+  cd "$ROOT" || return 1
+}
+
+# Prints each Markdown page in docs/.
+pages() {
+  find docs -type f -name '*.md' | sort
+}
+
+# Prints the first line after the comment header of an example file.
+first_line() {
+  awk '/^\*\//{h=NR} h && NR>h && NF{print NR; exit}' "$1"
+}
+
+# Prints the names that config.sh creates from the examples in builds/.
+config_names() {
+  local f dir
+  for f in builds/*.pkrvars.hcl.example; do
+    f=${f##*/}
+    printf '%s\n' "${f%.example}"
+  done
+  find builds -mindepth 2 -type f -name '*.pkrvars.hcl.example' | while IFS= read -r f; do
+    dir=${f%/*}
+    dir=${dir#builds/}
+    printf '%s.pkrvars.hcl\n' "${dir//\//-}"
+  done
+}
+
+# Prints the newest enabled build directory of each operating system, such as builds/linux/rocky/10.
+newest_paths() {
+  jq -r '.os[] | (.distributions // .types)[] | select(.enabled) | .versions[][] | select(.enabled) | .path' project.json |
+    sort -V | awk -F/ '{key=$2"/"$3; newest[key]=$0} END {for (k in newest) print newest[k]}'
+}
+
+# Fails with the problems, if there are any.
+report() {
+  if [ -n "$1" ]; then
+    printf '%s\n' "$1"
+    return 1
+  fi
+}
+
+@test "every included example starts after its comment header and runs to the end" {
+  local problems="" page line file start rest want
+  while IFS= read -r page; do
+    while IFS=: read -r line file start rest; do
+      want=$(first_line "$file")
+      if [ "$start" != "$want" ]; then
+        problems+="$page:$line: $file starts at line $start; use $file:$want."$'\n'
+      fi
+      if [ -n "$rest" ]; then
+        problems+="$page:$line: $file has an end line; leave it out so the snippet runs to the end."$'\n'
+      fi
+    done < <(grep -noE -- '--8<-- "[^"]+:[0-9]+(:[0-9]+)?"' "$page" |
+      sed -E 's/--8<-- "(\.\/)?//; s/"$//')
+  done < <(pages)
+  report "$problems"
+}
+
+@test "every highlighted line of an included example is a section comment" {
+  local problems="" page line hl file start n text
+  while IFS= read -r page; do
+    while IFS=$'\t' read -r line hl file start; do
+      for n in $hl; do
+        text=$(sed -n "$((start + n - 1))p" "$file")
+        if [[ "$text" != "// "* ]]; then
+          problems+="$page:$line: hl_lines $n of $file is \"$text\", not a section comment."$'\n'
+        fi
+      done
+    done < <(awk '
+      /^[ \t]*```/ && /hl_lines="/ { match($0, /hl_lines="[^"]*"/); hl = substr($0, RSTART + 10, RLENGTH - 11); n = NR; next }
+      hl != "" && /--8<-- "/ {
+        if (match($0, /"[^"]+:[0-9]+/)) {
+          spec = substr($0, RSTART + 1, RLENGTH - 1); sub(/^\.\//, "", spec)
+          split(spec, p, ":"); printf "%s\t%s\t%s\t%s\n", n, hl, p[1], p[2]
+        }
+      }
+      /^[ \t]*```[ \t]*$/ { hl = "" }
+    ' "$page")
+  done < <(pages)
+  report "$problems"
+}
+
+@test "every repository path in the docs exists" {
+  # Placeholders, such as <build> or {os}, and wildcards aren't paths. A path is a word of its own, so
+  # links (../reference/terraform) and URLs aren't checked.
+  local problems="" page line path
+  while IFS= read -r page; do
+    while IFS=: read -r line path; do
+      [[ "$path" == [[:space:]\`\"\(]* ]] && path=${path:1}
+      path=${path#./}
+      [[ "$path" == *[\<\{\*]* ]] && continue
+      [ -e "$path" ] || problems+="$page:$line: $path doesn't exist."$'\n'
+    done < <(grep -noE '(^|[[:space:]`"(])(\./)?(builds|ansible|scripts|terraform|tests)/[A-Za-z0-9_./<>{}*-]*[A-Za-z0-9_<>{}*-]' "$page")
+  done < <(pages)
+  report "$problems"
+}
+
+@test "every configuration file in the docs is one that config.sh creates" {
+  # Removed in an earlier release; the docs tell users to delete it.
+  local retired="ansible.pkrvars.hcl"
+  local problems="" names page line name
+  names=$(config_names)
+  while IFS= read -r page; do
+    while IFS=: read -r line name; do
+      name=${name#config/}
+      [[ "$name" == *[\<\{\*]* || " $retired " == *" $name "* ]] && continue
+      grep -qxF "$name" <<<"$names" || problems+="$page:$line: config.sh doesn't create config/$name."$'\n'
+    done < <(grep -noE 'config/[A-Za-z0-9_.<>{}*-]+\.pkrvars\.hcl' "$page")
+  done < <(pages)
+  report "$problems"
+}
+
+@test "every configuration file for one build in the docs is for its newest version" {
+  local problems="" newest page line name path dir d want
+  newest=$(newest_paths)
+  while IFS= read -r page; do
+    while IFS=: read -r line name; do
+      name=${name#config/}
+      name=${name%.pkrvars.hcl}
+      # A build's file is <family>-<os>-<version>; match the build directory with the same name.
+      path=$(jq -r '.os[] | (.distributions // .types)[] | .versions[][] | .path' project.json |
+        while IFS= read -r dir; do
+          d=${dir#builds/}
+          [ "${d//\//-}" = "$name" ] && printf '%s\n' "$dir"
+        done | head -n 1)
+      [ -n "$path" ] || continue
+      want=$(grep -F "${path%/*}/" <<<"$newest")
+      if [ "$path" != "$want" ]; then
+        d=${want#builds/}
+        problems+="$page:$line: config/$name.pkrvars.hcl isn't the newest version; use config/${d//\//-}.pkrvars.hcl."$'\n'
+      fi
+    done < <(grep -noE 'config/(linux|windows)-[a-z0-9-]+\.pkrvars\.hcl' "$page")
+  done < <(pages)
+  report "$problems"
+}
+
+@test "every build.sh and download.sh example in the docs uses the newest version" {
+  local problems="" page line cmd dist version newest
+  while IFS= read -r page; do
+    while IFS=: read -r line cmd; do
+      dist=$(sed -nE 's/.*--dist "?([^"]+[^" ])"?( --|$).*/\1/p' <<<"$cmd")
+      version=$(sed -nE 's/.*--version "?([^" ]+)"?.*/\1/p' <<<"$cmd")
+      [ -n "$dist" ] && [ -n "$version" ] || continue
+      newest=$(jq -r --arg d "$dist" '.os[] | (.distributions // .types)[] | select(.description == $d)
+        | .versions | to_entries[] | select(any(.value[]; .enabled)) | .key' project.json | sort -V | tail -n 1)
+      if [ -z "$newest" ]; then
+        problems+="$page:$line: no distribution \"$dist\" in project.json."$'\n'
+      elif [ "$version" != "$newest" ]; then
+        problems+="$page:$line: $dist $version isn't the newest version; use $newest."$'\n'
+      fi
+    done < <(grep -noE '\./(build|download)\.sh .*--version .*' "$page")
+  done < <(pages)
+  report "$problems"
+}

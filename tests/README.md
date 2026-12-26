@@ -46,6 +46,13 @@ checksum algorithms, and version requirements have values the scripts accept, th
 names has an example in `builds/`, and that each build's example `iso_file` is the file that `download.sh` saves.
 `project.schema.json` describes the file for editors; the tests don't validate against it.
 
+The `docs/` directory checks the references in the pages in `docs/`. Each included example file starts on
+the first line after its comment header and runs to the end, and each highlighted line is a section
+comment, so a change to an example's header can't cut or shift the snippet. Each `builds/`, `ansible/`,
+`scripts/`, `terraform/`, and `tests/` path exists, each `config/*.pkrvars.hcl` file is one that
+`config.sh` creates, and the examples use the newest version of each operating system in `project.json`.
+A failure lists each page and line to update.
+
 The `gitlab-ci/` directory checks `.gitlab-ci.yml`: that it is what `build-ci.tmpl` generates from
 `project.json` (when `gomplate` is installed), and that its jobs run the same builds, with the same
 configuration files and `--only` filters, as the `build.sh` commands in `tests/build/golden/commands.txt`.
